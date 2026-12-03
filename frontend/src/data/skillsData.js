@@ -770,5 +770,107 @@ export const SKILLS_CATEGORIES = [
         "isCore": false
       }
     ]
+  },
+  {
+    "id": "cybersecurity",
+    "name": "Cybersecurity & Security Testing",
+    "shortName": "Cybersecurity",
+    "icon": "shield",
+    "emoji": "🛡️",
+    "accent": "var(--green-mint)",
+    "description": "Network discovery, packet analysis, web security testing, reverse engineering, threat monitoring, OSINT, and authorized security assessment tools.",
+    "skills": [
+      {
+        "name": "Nmap",
+        "level": "Listed in profile",
+        "icon": "🛰️",
+        "tag": "Network discovery and port scanning",
+        "isCore": false
+      },
+      {
+        "name": "Wireshark",
+        "level": "Listed in profile",
+        "icon": "🦈",
+        "tag": "Network protocol and packet analysis",
+        "isCore": false
+      },
+      {
+        "name": "Burp Suite",
+        "level": "Listed in profile",
+        "icon": "🧰",
+        "tag": "Web application security testing",
+        "isCore": false
+      },
+      {
+        "name": "Kali Linux",
+        "level": "Listed in profile",
+        "icon": "🐉",
+        "tag": "Penetration-testing Linux distribution",
+        "isCore": false
+      },
+      {
+        "name": "Metasploit",
+        "level": "Listed in profile",
+        "icon": "💥",
+        "tag": "Penetration-testing framework",
+        "isCore": false
+      },
+      {
+        "name": "BloodHound",
+        "level": "Listed in profile",
+        "icon": "🩸",
+        "tag": "Active Directory attack-path analysis",
+        "isCore": false
+      },
+      {
+        "name": "Cobalt Strike",
+        "level": "Listed in profile",
+        "icon": "🎯",
+        "tag": "Adversary simulation and red-team operations",
+        "isCore": false
+      },
+      {
+        "name": "Ghidra",
+        "level": "Listed in profile",
+        "icon": "🔬",
+        "tag": "Reverse engineering and binary analysis",
+        "isCore": false
+      },
+      {
+        "name": "Wazuh",
+        "level": "Listed in profile",
+        "icon": "🛡️",
+        "tag": "Security monitoring and threat detection",
+        "isCore": false
+      },
+      {
+        "name": "theHarvester",
+        "level": "Listed in profile",
+        "icon": "🔎",
+        "tag": "OSINT and attack-surface reconnaissance",
+        "isCore": false
+      },
+      {
+        "name": "John the Ripper",
+        "level": "Listed in profile",
+        "icon": "🔐",
+        "tag": "Password security auditing",
+        "isCore": false
+      },
+      {
+        "name": "Hashcat",
+        "level": "Listed in profile",
+        "icon": "#️⃣",
+        "tag": "Password recovery and hash auditing",
+        "isCore": false
+      },
+      {
+        "name": "Hydra",
+        "level": "Listed in profile",
+        "icon": "🔑",
+        "tag": "Network authentication security auditing",
+        "isCore": false
+      }
+    ]
   }
 ];
