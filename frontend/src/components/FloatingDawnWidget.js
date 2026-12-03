@@ -159,6 +159,10 @@ export class FloatingDawnWidget {
     thinking.innerHTML = `<span class="fd-msg-role">DAWN</span><div class="fd-msg-body">Thinking…</div>`;
     this.transcript.appendChild(thinking);
     this.transcript.scrollTop = this.transcript.scrollHeight;
+    const wakeupTimer = setTimeout(() => {
+      const body = thinking.querySelector('.fd-msg-body');
+      if (body && thinking.isConnected) body.textContent = 'Waking DAWN backend… first response can take up to a minute on the free server.';
+    }, 8000);
 
     this.request = new AbortController();
     try {
@@ -170,8 +174,14 @@ export class FloatingDawnWidget {
     } catch (err) {
       thinking.remove();
       if (this.request.signal.aborted) return;
-      this.append('assistant', 'DAWN is unavailable right now. Try the full conversation or email Pavithran.');
+      const detail = err?.message?.startsWith('DAWN_TIMEOUT:')
+        ? 'The free backend did not respond within 2 minutes. Please try again.'
+        : err?.message?.startsWith('Server returned HTTP 5')
+          ? 'DAWN server is temporarily busy. Please retry in a moment.'
+          : 'Could not reach DAWN. Check the connection and try again.';
+      this.append('assistant', detail);
     } finally {
+      clearTimeout(wakeupTimer);
       this.busy = false;
       this.sendBtn.disabled = false;
       if (this.isOpen) this.input?.focus({ preventScroll: true });
