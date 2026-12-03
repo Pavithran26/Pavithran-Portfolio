@@ -20,8 +20,9 @@ export function renderSkillsSection(containerId) {
   // Internal state
   let activeCategoryId = 'all';
   let searchQuery = '';
-  let activeViewMode = 'matrix'; // 'matrix' | 'compact'
-  let activeLevelFilter = 'all'; // 'all' | 'advanced' | 'proficient'
+  let activeViewMode = 'compact'; // 'matrix' | 'compact'
+  let visibleSkillLimit = 12;
+  const skillBatchSize = 12;
 
   // Total skills count
   const totalSkillsCount = SKILLS_CATEGORIES.reduce((acc, cat) => acc + cat.skills.length, 0);
@@ -85,10 +86,10 @@ export function renderSkillsSection(containerId) {
             </div>
 
             <div class="skills-view-toggles">
-              <button class="view-toggle-btn active" id="toggle-view-matrix" title="Detailed Engineering Matrix View">
+              <button class="view-toggle-btn" id="toggle-view-matrix" title="Detailed Engineering Matrix View">
                 <span>📊</span> Matrix View
               </button>
-              <button class="view-toggle-btn" id="toggle-view-compact" title="Compact Pill Cloud View">
+              <button class="view-toggle-btn active" id="toggle-view-compact" title="Compact Pill Cloud View">
                 <span>🏷️</span> Compact Badges
               </button>
             </div>
@@ -175,6 +176,7 @@ export function renderSkillsSection(containerId) {
         resetBtn.addEventListener('click', () => {
           searchQuery = '';
           activeCategoryId = 'all';
+          visibleSkillLimit = skillBatchSize;
           searchInput.value = '';
           clearBtn.style.display = 'none';
           tabButtons.forEach(btn => {
@@ -186,11 +188,21 @@ export function renderSkillsSection(containerId) {
       return;
     }
 
+    // Keep the initial section compact; reveal more skills only on request.
+    const matchingSkillCount = matchingCategories.reduce((count, cat) => count + cat.skills.length, 0);
+    let remainingToShow = query ? matchingSkillCount : visibleSkillLimit;
+    const displayedCategories = matchingCategories.map(cat => {
+      const visibleSkills = cat.skills.slice(0, remainingToShow);
+      remainingToShow -= visibleSkills.length;
+      return { ...cat, skills: visibleSkills };
+    }).filter(cat => cat.skills.length > 0);
+    const visibleSkillCount = displayedCategories.reduce((count, cat) => count + cat.skills.length, 0);
+
     // 1. Detailed Matrix View
     if (activeViewMode === 'matrix') {
       contentContainer.innerHTML = `
         <div class="skills-matrix-grid">
-          ${matchingCategories.map(cat => {
+          ${displayedCategories.map(cat => {
             const skillsCards = cat.skills.map(skill => {
               // Build 4-segment signal bars
               const barsHtml = [1, 2, 3, 4].map(idx => {
@@ -252,7 +264,7 @@ export function renderSkillsSection(containerId) {
       // 2. Compact Interactive Badges View
       contentContainer.innerHTML = `
         <div class="skills-compact-grid">
-          ${matchingCategories.map(cat => {
+          ${displayedCategories.map(cat => {
             const badgesHtml = cat.skills.map(skill => `
               <div class="skill-compact-badge ${skill.isCore ? 'is-core' : ''}" data-skill="${escapeHtml(skill.name)}">
                 <span class="compact-icon">${escapeHtml(skill.icon)}</span>
@@ -278,6 +290,23 @@ export function renderSkillsSection(containerId) {
       `;
     }
 
+    if (!query && matchingSkillCount > skillBatchSize) {
+      const isExpanded = visibleSkillLimit >= matchingSkillCount;
+      contentContainer.insertAdjacentHTML('beforeend', `
+        <div class="skills-load-more-wrap">
+          <span class="skills-results-count">Showing ${visibleSkillCount} of ${matchingSkillCount} skills</span>
+          <button type="button" class="skills-load-more-btn" id="skills-load-more">
+            ${isExpanded ? 'Show less' : 'Load more skills'}
+            <span aria-hidden="true">${isExpanded ? '↑' : '↓'}</span>
+          </button>
+        </div>
+      `);
+      contentContainer.querySelector('#skills-load-more').addEventListener('click', () => {
+        visibleSkillLimit = isExpanded ? skillBatchSize : Math.min(visibleSkillLimit + skillBatchSize, matchingSkillCount);
+        updateView();
+      });
+    }
+
     // Attach interactive click handlers to skill items for feedback
     contentContainer.querySelectorAll('[data-skill]').forEach(el => {
       el.addEventListener('click', () => {
@@ -293,6 +322,7 @@ export function renderSkillsSection(containerId) {
       tabButtons.forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       activeCategoryId = btn.dataset.cat;
+      visibleSkillLimit = skillBatchSize;
       updateView();
     });
   });
@@ -300,6 +330,7 @@ export function renderSkillsSection(containerId) {
   // Event Listeners: Search
   searchInput.addEventListener('input', (e) => {
     searchQuery = e.target.value;
+    visibleSkillLimit = skillBatchSize;
     clearBtn.style.display = searchQuery ? 'block' : 'none';
     updateView();
   });
@@ -307,6 +338,7 @@ export function renderSkillsSection(containerId) {
   clearBtn.addEventListener('click', () => {
     searchInput.value = '';
     searchQuery = '';
+    visibleSkillLimit = skillBatchSize;
     clearBtn.style.display = 'none';
     searchInput.focus();
     updateView();
@@ -327,6 +359,6 @@ export function renderSkillsSection(containerId) {
     updateView();
   });
 
-  // Initial render of matrix view
+  // Initial render uses compact badges and a short first batch.
   updateView();
 }
