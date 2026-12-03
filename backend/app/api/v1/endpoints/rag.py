@@ -1,5 +1,6 @@
 from typing import List
 from fastapi import APIRouter, Depends, HTTPException, status
+from starlette.concurrency import run_in_threadpool
 from app.api.deps import get_rag_service
 from app.services.rag_service import RAGService
 from app.models.schemas import QueryRequest, QueryResponse, SourceChunk
@@ -21,7 +22,8 @@ async def query_rag_pipeline(
     4. Returns grounded answer alongside citation sources.
     """
     try:
-        response = rag_service.answer_query(
+        response = await run_in_threadpool(
+            rag_service.answer_query,
             query=payload.query,
             top_k=payload.top_k
         )

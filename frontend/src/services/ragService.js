@@ -13,7 +13,11 @@ export class RAGService {
     const abort = () => request.abort(signal?.reason);
     if (signal?.aborted) abort();
     else signal?.addEventListener('abort', abort, { once: true });
-    const timeout = setTimeout(() => request.abort(new Error('DAWN request timed out')), 25000);
+    let timedOut = false;
+    const timeout = setTimeout(() => {
+      timedOut = true;
+      request.abort();
+    }, 120000);
     try {
       const apiBase = getApiBase();
       const res = await fetch(`${apiBase}/api/v1/rag/query`, {
@@ -33,6 +37,11 @@ export class RAGService {
       }
 
       return await res.json();
+    } catch (error) {
+      if (timedOut) {
+        throw new Error('DAWN_TIMEOUT: The backend is taking longer than expected to wake up. Please retry.');
+      }
+      throw error;
     } finally {
       clearTimeout(timeout);
       signal?.removeEventListener('abort', abort);
