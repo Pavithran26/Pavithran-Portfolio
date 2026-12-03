@@ -52,3 +52,36 @@ jobs:
       - name: Build frontend
         working-directory: frontend
         run: npm run build
+
+  live-gemini-smoke:
+    needs: [backend-tests, frontend-build]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Wait for Render backend to become healthy
+        run: |
+          for attempt in $(seq 1 36); do
+            if curl --silent --show-error --fail \
+              https://pavithran-portfolio-backend.onrender.com/api/v1/health \
+              --output /tmp/dawn-health.json; then
+              cat /tmp/dawn-health.json
+              exit 0
+            fi
+            echo "Render backend not ready yet (attempt $attempt/36)"
+            sleep 10
+          done
+          echo "Render backend did not become healthy within 6 minutes"
+          exit 1
+      - name: Verify live Gemini-backed RAG response
+        run: |
+          response=$(curl --silent --show-error --fail-with-body \
+            --max-time 150 \
+            -X POST https://pavithran-portfolio-backend.onrender.com/api/v1/rag/query \
+            -H "Content-Type: application/json" \
+            -d '{"query":"Summarize Pavithran’s professional role and key software engineering skills.","top_k":4}')
+          echo "$response" | jq .
+          echo "$response" | jq -e '
+            (.answer | type == "string" and length > 0) and
+            (.model_used | test("gemini"; "i")) and
+            (.total_sources_found | type == "number")
+          ' >/dev/null
+          echo "Live Gemini RAG smoke test passed."
