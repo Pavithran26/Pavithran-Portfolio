@@ -792,6 +792,97 @@ export const ALL_TECHNOLOGIES = [
     "description": "Animated React UI components, staggered layouts and interaction patterns.",
     "search": "VengeanceUI",
     "iconId": null
+  },
+  {
+    "title": "Nmap",
+    "category": "Cybersecurity",
+    "description": "Network discovery and port scanning.",
+    "search": "Nmap",
+    "iconId": null
+  },
+  {
+    "title": "Wireshark",
+    "category": "Cybersecurity",
+    "description": "Network protocol and packet analysis.",
+    "search": "Wireshark",
+    "iconId": null
+  },
+  {
+    "title": "Burp Suite",
+    "category": "Cybersecurity",
+    "description": "Web application security testing.",
+    "search": "Burp Suite",
+    "iconId": null
+  },
+  {
+    "title": "Kali Linux",
+    "category": "Cybersecurity",
+    "description": "Penetration-testing Linux distribution.",
+    "search": "Kali Linux",
+    "iconId": null
+  },
+  {
+    "title": "Metasploit",
+    "category": "Cybersecurity",
+    "description": "Penetration-testing framework.",
+    "search": "Metasploit",
+    "iconId": null
+  },
+  {
+    "title": "BloodHound",
+    "category": "Cybersecurity",
+    "description": "Active Directory attack-path analysis.",
+    "search": "BloodHound",
+    "iconId": null
+  },
+  {
+    "title": "Cobalt Strike",
+    "category": "Cybersecurity",
+    "description": "Adversary simulation and red-team operations.",
+    "search": "Cobalt Strike",
+    "iconId": null
+  },
+  {
+    "title": "Ghidra",
+    "category": "Cybersecurity",
+    "description": "Reverse engineering and binary analysis.",
+    "search": "Ghidra",
+    "iconId": null
+  },
+  {
+    "title": "Wazuh",
+    "category": "Cybersecurity",
+    "description": "Security monitoring and threat detection.",
+    "search": "Wazuh",
+    "iconId": null
+  },
+  {
+    "title": "theHarvester",
+    "category": "Cybersecurity",
+    "description": "OSINT and attack-surface reconnaissance.",
+    "search": "theHarvester",
+    "iconId": null
+  },
+  {
+    "title": "John the Ripper",
+    "category": "Cybersecurity",
+    "description": "Password security auditing.",
+    "search": "John the Ripper",
+    "iconId": null
+  },
+  {
+    "title": "Hashcat",
+    "category": "Cybersecurity",
+    "description": "Password recovery and hash auditing.",
+    "search": "Hashcat",
+    "iconId": null
+  },
+  {
+    "title": "Hydra",
+    "category": "Cybersecurity",
+    "description": "Network authentication security auditing.",
+    "search": "Hydra",
+    "iconId": null
   }
 ];
 
