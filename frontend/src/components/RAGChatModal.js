@@ -206,12 +206,14 @@ export class RAGChatModal {
 
     } catch (err) {
       if (answerBody) {
+        const message = err?.message?.startsWith('DAWN_TIMEOUT:')
+          ? 'The free backend is still waking up or taking longer than expected. Please try the question again.'
+          : err?.message?.startsWith('Server returned HTTP 5')
+            ? 'DAWN server is temporarily busy. Please retry in a moment.'
+            : 'Could not reach DAWN. Check the connection and try again.';
         answerBody.innerHTML = `
           <div style="color: #f87171; padding: 1rem; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 12px;">
-            <strong>Service Notice:</strong> Could not connect to DAWN's local RAG backend. 
-            <p style="font-size: 0.825rem; margin-top: 0.35rem; color: #fca5a5;">
-              Ensure FastAPI backend is running via <code>python app/main.py</code>.
-            </p>
+            <strong>Service Notice:</strong> ${escapeHtml(message)}
           </div>
         `;
       }
