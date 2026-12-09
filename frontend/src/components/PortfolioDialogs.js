@@ -222,21 +222,61 @@ export class PortfolioDialogs {
       });
     };
 
+    let visibleSkillLimit = 12;
+    const skillBatchSize = 12;
+
     const render = () => {
       const query = search.value.toLocaleLowerCase().trim();
       let count = 0;
-      const content = categories.filter(category => categoryInput.value === 'all' || categoryInput.value === category.id).map(category => {
-        const matches = category.skills.filter(skill => [skill.name, skill.tag, skill.level, category.name].filter(Boolean).join(' ').toLocaleLowerCase().includes(query));
-        count += matches.length;
-        if (!matches.length) return '';
-        return `<section class="skill-group"><h3>${html(category.name)}</h3><p>${html(category.description)}</p><div class="skill-grid">${matches.map(skill => `<article><div class="skill-heading">${technologyIcons(skill.name)}<strong>${html(skill.name)}</strong></div><span class="skill-level">${html(skill.level)}</span><p>${html(skill.tag || '')}</p></article>`).join('')}</div></section>`;
-      }).join('');
-      this.body.querySelector('#skill-count').textContent = `${count} ${count === 1 ? 'skill' : 'skills'} found`;
-      this.body.querySelector('#skills-results').innerHTML = content || '<p class="empty-result">No matching skills. Try another term or choose a different category.</p>';
+      let remainingToShow = query ? Number.POSITIVE_INFINITY : visibleSkillLimit;
+      const content = categories
+        .filter(category => categoryInput.value === 'all' || categoryInput.value === category.id)
+        .map(category => {
+          const matches = category.skills.filter(skill =>
+            [skill.name, skill.tag, skill.level, category.name]
+              .filter(Boolean)
+              .join(' ')
+              .toLocaleLowerCase()
+              .includes(query)
+          );
+          count += matches.length;
+          if (!matches.length) return '';
+
+          const visibleMatches = matches.slice(0, remainingToShow);
+          remainingToShow -= visibleMatches.length;
+          if (!visibleMatches.length) return '';
+
+          return `<section class="skill-group"><h3>${html(category.name)}</h3><p>${html(category.description)}</p><div class="skill-grid">${visibleMatches.map(skill => `<article><div class="skill-heading">${technologyIcons(skill.name)}<strong>${html(skill.name)}</strong></div><span class="skill-level">${html(skill.level)}</span><p>${html(skill.tag || '')}</p></article>`).join('')}</div></section>`;
+        })
+        .join('');
+
+      const visibleCount = query ? count : Math.min(visibleSkillLimit, count);
+      this.body.querySelector('#skill-count').textContent = query
+        ? `${count} ${count === 1 ? 'skill' : 'skills'} found`
+        : `Showing ${visibleCount} of ${count} skills`;
+      const results = this.body.querySelector('#skills-results');
+      results.innerHTML = content || '<p class="empty-result">No matching skills. Try another term or choose a different category.</p>';
+
+      if (!query && count > skillBatchSize) {
+        const expanded = visibleSkillLimit >= count;
+        results.insertAdjacentHTML('beforeend', `
+          <div class="skill-pagination" style="display:flex;align-items:center;justify-content:center;gap:1rem;flex-wrap:wrap;margin:1.5rem 0 0;">
+            <button type="button" class="button button-light" id="skill-load-more">${expanded ? 'Show less' : 'Load more skills'} <span aria-hidden="true">${expanded ? '↑' : '↓'}</span></button>
+          </div>
+        `);
+        results.querySelector('#skill-load-more').addEventListener('click', () => {
+          visibleSkillLimit = expanded
+            ? skillBatchSize
+            : Math.min(visibleSkillLimit + skillBatchSize, count);
+          render();
+        });
+      }
+
       renderSuggestions();
     };
     openSearchButton.addEventListener('click', showSearchInput);
     search.addEventListener('input', () => {
+      visibleSkillLimit = skillBatchSize;
       suggestionsDismissed = false;
       render();
     });
@@ -262,7 +302,10 @@ export class PortfolioDialogs {
       render();
       openSearchButton.focus({ preventScroll: true });
     });
-    categoryInput.addEventListener('change', render);
+    categoryInput.addEventListener('change', () => {
+      visibleSkillLimit = skillBatchSize;
+      render();
+    });
     render();
   }
 
