@@ -130,45 +130,51 @@ root.innerHTML = `
 
   <section class="space-learning space-section" id="education" aria-labelledby="education-title">
     <div class="space-content education-content">
-      <p class="space-kicker">THE FOUNDATIONS</p>
-      <h2 id="education-title">Learning,<br><em>layer by layer.</em></h2>
-      <p class="education-orbit-intro">Four places that shaped the way I learn, think, and build.</p>
       <div class="education-orbit" data-education-orbit>
         <div class="education-orbit__stage">
           <div class="education-orbit__atmosphere" aria-hidden="true"></div>
           <div class="education-orbit__halo" aria-hidden="true"></div>
           <div class="education-orbit__core" aria-hidden="true">
-            <span class="education-orbit__core-glint"></span>
-            <span class="education-orbit__core-ring education-orbit__core-ring--one"></span>
-            <span class="education-orbit__core-ring education-orbit__core-ring--two"></span>
-            <span class="education-orbit__core-label">A JOURNEY<br>OF LEARNING</span>
+            <span class="education-portal__ring education-portal__ring--1"></span>
+            <span class="education-portal__ring education-portal__ring--2"></span>
+            <span class="education-portal__ring education-portal__ring--3"></span>
+            <span class="education-portal__ring education-portal__ring--4"></span>
+            <span class="education-portal__ring education-portal__ring--5"></span>
+            <span class="education-portal__ring education-portal__ring--6"></span>
+            <span class="education-portal__core-bloom"></span>
           </div>
-          <div class="education-orbit__cards">
-            ${profile.education.map((education, index) => {
-              const visuals = [
-                { src: '/images/education/graduate-800.webp', alt: 'Graduate student illustration' },
-                { src: '/images/education/student-800.webp', alt: 'Undergraduate student illustration' },
-                { src: '/images/education/kongu-school.svg', alt: 'Kongu school illustration' },
-                { src: '/images/education/government-school.svg', alt: 'Village school illustration' }
-              ];
-              const visual = visuals[index] || visuals[3];
-              return `
-                <button class="education-orbit-card education-orbit-card--${index + 1}" type="button"
-                  data-education-card="${index}" aria-controls="education-detail" aria-expanded="false">
-                  <span class="education-orbit-card__visual">
-                    <img src="${visual.src}" alt="${html(visual.alt)}" loading="lazy" decoding="async">
-                    <span class="education-orbit-card__visual-wash" aria-hidden="true"></span>
-                    <span class="education-orbit-card__index">0${index + 1} / 04</span>
-                    <span class="education-orbit-card__arrow" aria-hidden="true">↗</span>
-                  </span>
-                  <span class="education-orbit-card__copy">
-                    <small>${html(education.badge || 'Education')}</small>
-                    <strong>${html(education.institution)}</strong>
-                    <span>${html(education.degree)}</span>
-                  </span>
-                </button>
-              `;
-            }).join('')}
+          <div class="education-orbit__portal-inner">
+            <header class="education-orbit__header">
+              <p class="space-kicker">THE FOUNDATIONS</p>
+              <h2 id="education-title">Learning, layer by layer.<br><span>Four places that shaped me...</span></h2>
+            </header>
+            <div class="education-orbit__cards">
+              ${profile.education.map((education, index) => {
+                const visuals = [
+                  { src: '/images/education/graduate-800.webp', alt: 'Graduate student illustration' },
+                  { src: '/images/education/student-800.webp', alt: 'Undergraduate student illustration' },
+                  { src: '/images/education/kongu-school.svg', alt: 'Kongu school illustration' },
+                  { src: '/images/education/government-school.svg', alt: 'Village school illustration' }
+                ];
+                const visual = visuals[index] || visuals[3];
+                return `
+                  <button class="education-orbit-card education-orbit-card--${index + 1}" type="button"
+                    data-education-card="${index}" aria-controls="education-detail" aria-expanded="false">
+                    <span class="education-orbit-card__visual">
+                      <img src="${visual.src}" alt="${html(visual.alt)}" loading="lazy" decoding="async">
+                      <span class="education-orbit-card__visual-wash" aria-hidden="true"></span>
+                      <span class="education-orbit-card__index">0${index + 1} / 04</span>
+                      <span class="education-orbit-card__arrow" aria-hidden="true">↗</span>
+                    </span>
+                    <span class="education-orbit-card__copy">
+                      <small>${html(education.badge || 'Education')}</small>
+                      <strong>${html(education.institution)}</strong>
+                      <span>${html(education.degree)}</span>
+                    </span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
           </div>
         </div>
         <p class="education-orbit-hint">SELECT AN INSTITUTION TO EXPLORE</p>
