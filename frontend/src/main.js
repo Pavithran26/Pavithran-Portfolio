@@ -34,6 +34,7 @@ import TypingKeyboard from './components/ui/typing-keyboard.jsx';
 
 
 const root = document.querySelector('#portfolio');
+import './styles/education-orbit.css';
 
 const sunMoonThemeToggleMount = document.querySelector('#sun-moon-theme-toggle-mount');
 let sunMoonThemeToggleRoot = null;
@@ -131,58 +132,37 @@ root.innerHTML = `
     <div class="space-content">
       <p class="space-kicker">THE FOUNDATIONS</p>
       <h2 id="education-title">Learning,<br><em>layer by layer.</em></h2>
-      <div class="space-education">
-        ${profile.education.map((education, index) => {
-          const educationPhoto = index === 0
-            ? {
-                src: 'https://cache.careers360.mobi/media/colleges/social-media/media-gallery/15415/2018/9/25/Campus%20view%20of%20Dr%20NGP%20Arts%20and%20Science%20College%20Coimbatore_Campus-view.jpg',
-                alt: 'Dr. N.G.P. Arts and Science College campus',
-                source: 'https://www.careers360.com/colleges/dr-ngp-arts-and-science-college-coimbatore',
-                sourceName: 'Careers360'
-              }
-            : index === 1
-              ? {
-                  src: 'https://images.bhaskarassets.com/web2images/521/2024/09/13/uvpvt2sgaug1edlj_1726243861.jpeg',
-                  alt: 'PSG College of Arts and Science campus',
-                  source: 'https://www.bhaskar.com/career/news/top-10-commerce-colleges-in-the-country-133638088.html',
-                  sourceName: 'Dainik Bhaskar'
-                }
-              : index === 2
-                ? {
-                    src: '/images/education/kongu-school.svg',
-                    alt: 'Kongu Matric Higher Secondary School, Morappur campus',
-                    source: null,
-                    sourceName: null
-                  }
-                : index === 3
-                  ? {
-                      src: '/images/education/government-school.svg',
-                      alt: 'Government school campus',
-                      source: null,
-                      sourceName: null
-                    }
-                  : null;
-          const visualMark = ['NGP', 'PSG', 'KONGU', 'GOVT'][index] || 'EDU';
-          const visualClass = educationPhoto ? 'has-campus-photo' : 'is-academic-illustration';
-          return `
-            <article id="education-${index}" class="education-milestone education-milestone--${education.visualStage || 'foundation'}" data-education-index="${index}">
-              <div class="education-copy">
-                <p class="space-kicker">${html(education.period)}</p>
-                <h3>${html(education.degree)}</h3>
-                <p class="experience-company">${html(education.institution)}</p>
-                <p class="education-highlights">${html(education.highlights)}</p>
-                <span class="education-level-badge">${html(education.badge || 'Education')}</span>
-              </div>
-              <div class="education-visual ${visualClass}">
-                ${educationPhoto ? `<img class="education-campus-image" src="${educationPhoto.src}" alt="${html(educationPhoto.alt || education.institution)}" loading="eager" fetchpriority="high" decoding="async">` : ''}
-                <span class="education-visual-glow" aria-hidden="true"></span>
-                <span class="education-visual-mark" aria-hidden="true">${visualMark}</span>
-                <span class="education-visual-caption" aria-hidden="true">${html(education.badge || 'Learning journey')}</span>
-                ${educationPhoto?.source ? `<a class="education-image-source" href="${educationPhoto.source}" target="_blank" rel="noopener noreferrer" aria-label="Open ${educationPhoto.sourceName} campus image source">Campus photo · ${educationPhoto.sourceName} ↗</a>` : `<span class="education-visual-note" aria-hidden="true">${educationPhoto ? 'CAMPUS PHOTO' : `FOUNDATION / ${index + 1}`}</span>`}
-              </div>
-            </article>
-          `;
-        }).join('')}
+      <p class="education-orbit-intro">Four places that shaped the way I learn, think, and build.</p>
+      <div class="education-orbit" data-education-orbit>
+        <div class="education-orbit__scene">
+          <div class="education-orbit__halo" aria-hidden="true"></div>
+          <div class="education-orbit__core" aria-hidden="true">
+            <span class="education-orbit__core-ring"></span>
+            <span class="education-orbit__core-label">LEARNING<br>UNIVERSE</span>
+          </div>
+          ${profile.education.map((education, index) => `
+            <button class="education-orbit-card education-orbit-card--${index + 1}" type="button"
+              data-education-card="${index}" aria-controls="education-detail" aria-expanded="false">
+              <span class="education-orbit-card__index">0${index + 1}</span>
+              <span class="education-orbit-card__mark">${['NGP', 'PSG', 'KONGU', 'MVS'][index] || 'EDU'}</span>
+              <span class="education-orbit-card__copy">
+                <strong>${html(education.institution)}</strong>
+                <small>${html(education.badge || 'Education')}</small>
+              </span>
+              <span class="education-orbit-card__arrow" aria-hidden="true">↗</span>
+            </button>
+          `).join('')}
+        </div>
+        <p class="education-orbit-hint">SELECT A PLACE TO EXPLORE</p>
+        <article class="education-detail" id="education-detail" hidden aria-live="polite">
+          <button class="education-detail__back" type="button" data-education-back>← Back to all places</button>
+          <p class="space-kicker" data-education-period></p>
+          <h3 data-education-institution></h3>
+          <p class="education-detail__degree" data-education-degree></p>
+          <p data-education-location></p>
+          <p class="education-detail__highlights" data-education-highlights></p>
+          <a class="education-detail__map" data-education-map target="_blank" rel="noopener noreferrer" hidden>Open location in Maps ↗</a>
+        </article>
       </div>
       <h3 class="story-subheading" id="recognition" style="margin-top: 48px; font-family: var(--font-display); font-size: 2.2rem; font-weight: 400;">Recognition & achievements</h3>
       <div class="space-recognition">
@@ -343,6 +323,69 @@ const lenis = new Lenis({
   touchMultiplier: 1.4,
   infinite: false,
 });
+
+// Interactive education orbit: cards remain available while a selected institution is expanded.
+const educationOrbit = root.querySelector('[data-education-orbit]');
+if (educationOrbit) {
+  const educationCards = [...educationOrbit.querySelectorAll('[data-education-card]')];
+  const educationDetail = educationOrbit.querySelector('#education-detail');
+  const educationFields = {
+    period: educationDetail.querySelector('[data-education-period]'),
+    institution: educationDetail.querySelector('[data-education-institution]'),
+    degree: educationDetail.querySelector('[data-education-degree]'),
+    location: educationDetail.querySelector('[data-education-location]'),
+    highlights: educationDetail.querySelector('[data-education-highlights]'),
+    map: educationDetail.querySelector('[data-education-map]')
+  };
+  const openEducation = index => {
+    const item = profile.education[index];
+    if (!item) return;
+    educationOrbit.dataset.active = String(index);
+    educationOrbit.classList.add('has-selection');
+    educationCards.forEach((card, cardIndex) => {
+      const selected = cardIndex === index;
+      card.classList.toggle('is-selected', selected);
+      card.setAttribute('aria-expanded', String(selected));
+      card.tabIndex = selected ? 0 : -1;
+    });
+    educationFields.period.textContent = item.period || item.badge || 'Education';
+    educationFields.institution.textContent = item.institution;
+    educationFields.degree.textContent = item.degree;
+    educationFields.location.textContent = item.location || 'Location not listed';
+    educationFields.highlights.textContent = item.highlights || '';
+    const mapsQuery = item.location ? encodeURIComponent(`${item.institution}, ${item.location}`) : '';
+    educationFields.map.hidden = !mapsQuery;
+    if (mapsQuery) educationFields.map.href = `https://www.google.com/maps/search/?api=1&query=${mapsQuery}`;
+    educationDetail.hidden = false;
+    educationDetail.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'nearest' });
+  };
+  const closeEducation = () => {
+    educationOrbit.classList.remove('has-selection');
+    delete educationOrbit.dataset.active;
+    educationDetail.hidden = true;
+    educationCards.forEach(card => {
+      card.classList.remove('is-selected');
+      card.setAttribute('aria-expanded', 'false');
+      card.tabIndex = 0;
+    });
+  };
+  educationCards.forEach(card => card.addEventListener('click', () => openEducation(Number(card.dataset.educationCard))));
+  educationDetail.querySelector('[data-education-back]').addEventListener('click', closeEducation);
+  const educationSection = root.querySelector('#education');
+  if ('IntersectionObserver' in window) {
+    const educationReveal = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          educationSection.classList.add('is-education-visible');
+          educationReveal.unobserve(educationSection);
+        }
+      });
+    }, { threshold: 0.18 });
+    educationReveal.observe(educationSection);
+  } else {
+    educationSection.classList.add('is-education-visible');
+  }
+}
 
 // Skills-only technology navigator. Guard optional effects so they cannot block startup.
 try {
@@ -550,7 +593,6 @@ if (certificationGrid) {
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const horizontalRailDefinitions = [
   ['.space-experience', 'WORK EXPERIENCE'],
-  ['.space-education', 'STUDIES'],
   ['.space-recognition', 'RECOGNITION & ACHIEVEMENTS'],
 
 ];
