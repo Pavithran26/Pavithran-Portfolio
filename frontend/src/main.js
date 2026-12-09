@@ -129,31 +129,49 @@ root.innerHTML = `
   <div id="journey-finish" aria-hidden="true"></div>
 
   <section class="space-learning space-section" id="education" aria-labelledby="education-title">
-    <div class="space-content">
+    <div class="space-content education-content">
       <p class="space-kicker">THE FOUNDATIONS</p>
       <h2 id="education-title">Learning,<br><em>layer by layer.</em></h2>
       <p class="education-orbit-intro">Four places that shaped the way I learn, think, and build.</p>
       <div class="education-orbit" data-education-orbit>
-        <div class="education-orbit__scene">
+        <div class="education-orbit__stage">
+          <div class="education-orbit__atmosphere" aria-hidden="true"></div>
           <div class="education-orbit__halo" aria-hidden="true"></div>
           <div class="education-orbit__core" aria-hidden="true">
-            <span class="education-orbit__core-ring"></span>
-            <span class="education-orbit__core-label">LEARNING<br>UNIVERSE</span>
+            <span class="education-orbit__core-glint"></span>
+            <span class="education-orbit__core-ring education-orbit__core-ring--one"></span>
+            <span class="education-orbit__core-ring education-orbit__core-ring--two"></span>
+            <span class="education-orbit__core-label">A JOURNEY<br>OF LEARNING</span>
           </div>
-          ${profile.education.map((education, index) => `
-            <button class="education-orbit-card education-orbit-card--${index + 1}" type="button"
-              data-education-card="${index}" aria-controls="education-detail" aria-expanded="false">
-              <span class="education-orbit-card__index">0${index + 1}</span>
-              <span class="education-orbit-card__mark">${['NGP', 'PSG', 'KONGU', 'MVS'][index] || 'EDU'}</span>
-              <span class="education-orbit-card__copy">
-                <strong>${html(education.institution)}</strong>
-                <small>${html(education.badge || 'Education')}</small>
-              </span>
-              <span class="education-orbit-card__arrow" aria-hidden="true">↗</span>
-            </button>
-          `).join('')}
+          <div class="education-orbit__cards">
+            ${profile.education.map((education, index) => {
+              const visuals = [
+                { src: '/images/education/graduate-800.webp', alt: 'Graduate student illustration' },
+                { src: '/images/education/student-800.webp', alt: 'Undergraduate student illustration' },
+                { src: '/images/education/kongu-school.svg', alt: 'Kongu school illustration' },
+                { src: '/images/education/government-school.svg', alt: 'Village school illustration' }
+              ];
+              const visual = visuals[index] || visuals[3];
+              return `
+                <button class="education-orbit-card education-orbit-card--${index + 1}" type="button"
+                  data-education-card="${index}" aria-controls="education-detail" aria-expanded="false">
+                  <span class="education-orbit-card__visual">
+                    <img src="${visual.src}" alt="${html(visual.alt)}" loading="lazy" decoding="async">
+                    <span class="education-orbit-card__visual-wash" aria-hidden="true"></span>
+                    <span class="education-orbit-card__index">0${index + 1} / 04</span>
+                    <span class="education-orbit-card__arrow" aria-hidden="true">↗</span>
+                  </span>
+                  <span class="education-orbit-card__copy">
+                    <small>${html(education.badge || 'Education')}</small>
+                    <strong>${html(education.institution)}</strong>
+                    <span>${html(education.degree)}</span>
+                  </span>
+                </button>
+              `;
+            }).join('')}
+          </div>
         </div>
-        <p class="education-orbit-hint">SELECT A PLACE TO EXPLORE</p>
+        <p class="education-orbit-hint">SELECT AN INSTITUTION TO EXPLORE</p>
         <article class="education-detail" id="education-detail" hidden aria-live="polite">
           <button class="education-detail__back" type="button" data-education-back>← Back to all places</button>
           <p class="space-kicker" data-education-period></p>
@@ -164,7 +182,7 @@ root.innerHTML = `
           <a class="education-detail__map" data-education-map target="_blank" rel="noopener noreferrer" hidden>Open location in Maps ↗</a>
         </article>
       </div>
-      <h3 class="story-subheading" id="recognition" style="margin-top: 48px; font-family: var(--font-display); font-size: 2.2rem; font-weight: 400;">Recognition & achievements</h3>
+      <h3 class="story-subheading" id="recognition" style="margin-top: 64px; font-family: var(--font-display); font-size: 2.2rem; font-weight: 400;">Recognition & achievements</h3>
       <div class="space-recognition">
         ${profile.achievements.map(item => `
           <article>
@@ -178,7 +196,7 @@ root.innerHTML = `
     </div>
   </section>
 
-  <section class="space-certifications space-section" id="certifications" aria-labelledby="certifications-title">
+    <section class="space-certifications space-section" id="certifications" aria-labelledby="certifications-title">
     <div class="space-content">
       <p class="space-kicker">CREDENTIALS & CONTINUOUS LEARNING</p>
       <h2 id="certifications-title">Certifications,<br><em>earned and documented.</em></h2>
