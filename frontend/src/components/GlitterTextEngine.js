@@ -229,7 +229,7 @@ export class GlitterTextEngine {
    */
   initScrollGlitterHeadings() {
     const headings = document.querySelectorAll(
-      '#intro-title, #work-title, #about-title, #education-title, #dawn-title, .space-contact h2'
+      '#intro-title, #work-title, #about-title, #dawn-title, .space-contact h2'
     );
 
     this.glitterHeadings = [];

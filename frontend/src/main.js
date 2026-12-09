@@ -135,26 +135,37 @@ root.innerHTML = `
           <div class="education-orbit__atmosphere" aria-hidden="true"></div>
           <div class="education-orbit__halo" aria-hidden="true"></div>
           <div class="education-orbit__core" aria-hidden="true">
+            <span class="education-portal__core-bloom"></span>
             <span class="education-portal__ring education-portal__ring--1"></span>
             <span class="education-portal__ring education-portal__ring--2"></span>
             <span class="education-portal__ring education-portal__ring--3"></span>
             <span class="education-portal__ring education-portal__ring--4"></span>
             <span class="education-portal__ring education-portal__ring--5"></span>
             <span class="education-portal__ring education-portal__ring--6"></span>
-            <span class="education-portal__core-bloom"></span>
           </div>
           <div class="education-orbit__portal-inner">
             <header class="education-orbit__header">
-              <p class="space-kicker">THE FOUNDATIONS</p>
-              <h2 id="education-title">Learning, layer by layer.<br><span>Four places that shaped me...</span></h2>
+              <h2 id="education-title">Learning, layer by layer.<br><span class="education-portal-subtitle">Four places that shaped me...</span></h2>
             </header>
             <div class="education-orbit__cards">
               ${profile.education.map((education, index) => {
                 const visuals = [
-                  { src: '/images/education/graduate-800.webp', alt: 'Graduate student illustration' },
-                  { src: '/images/education/student-800.webp', alt: 'Undergraduate student illustration' },
-                  { src: '/images/education/kongu-school.svg', alt: 'Kongu school illustration' },
-                  { src: '/images/education/government-school.svg', alt: 'Village school illustration' }
+                  {
+                    src: 'https://cache.careers360.mobi/media/colleges/social-media/media-gallery/15415/2018/9/25/Campus%20view%20of%20Dr%20NGP%20Arts%20and%20Science%20College%20Coimbatore_Campus-view.jpg',
+                    alt: 'Dr. N.G.P. Arts and Science College campus'
+                  },
+                  {
+                    src: 'https://images.bhaskarassets.com/web2images/521/2024/09/13/uvpvt2sgaug1edlj_1726243861.jpeg',
+                    alt: 'PSG College of Arts and Science campus'
+                  },
+                  {
+                    src: '/images/education/kongu-school.svg',
+                    alt: 'Kongu Matric Higher Secondary School, Morappur campus'
+                  },
+                  {
+                    src: '/images/education/government-school.svg',
+                    alt: 'M. Vellampatti Village School campus'
+                  }
                 ];
                 const visual = visuals[index] || visuals[3];
                 return `
@@ -163,9 +174,9 @@ root.innerHTML = `
                     <span class="education-orbit-card__visual">
                       <img src="${visual.src}" alt="${html(visual.alt)}" loading="lazy" decoding="async">
                       <span class="education-orbit-card__visual-wash" aria-hidden="true"></span>
-                      <span class="education-orbit-card__index">0${index + 1} / 04</span>
-                      <span class="education-orbit-card__arrow" aria-hidden="true">↗</span>
                     </span>
+                    <span class="education-orbit-card__index">0${index + 1} / 04</span>
+                    <span class="education-orbit-card__arrow" aria-hidden="true">↗</span>
                     <span class="education-orbit-card__copy">
                       <small>${html(education.badge || 'Education')}</small>
                       <strong>${html(education.institution)}</strong>
@@ -401,11 +412,11 @@ if (educationOrbit) {
       entries.forEach(entry => {
         if (entry.isIntersecting) {
           educationSection.classList.add('is-education-visible');
-          educationReveal.unobserve(educationSection);
+          educationReveal.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.18 });
-    educationReveal.observe(educationSection);
+    }, { threshold: 0.05 });
+    educationReveal.observe(educationOrbit);
   } else {
     educationSection.classList.add('is-education-visible');
   }
@@ -566,9 +577,13 @@ const on = (target, type, handler, options = {}) => {
 // designed academic side panel instead of leaving a broken image icon.
 on(root, 'error', event => {
   const image = event.target;
-  if (!(image instanceof HTMLImageElement) || !image.matches('.education-campus-image')) return;
-  image.remove();
-  image.closest('.education-visual')?.classList.add('is-image-fallback');
+  if (!(image instanceof HTMLImageElement)) return;
+  if (image.matches('.education-campus-image')) {
+    image.remove();
+    image.closest('.education-visual')?.classList.add('is-image-fallback');
+  } else if (image.matches('.education-orbit-card__visual img')) {
+    image.remove();
+  }
 }, { capture: true });
 
 // Keep work-company logos visible and provide a clean branded fallback if the
