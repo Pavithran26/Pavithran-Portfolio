@@ -17,7 +17,7 @@ export class RAGService {
     const timeout = setTimeout(() => {
       timedOut = true;
       request.abort();
-    }, 120000);
+    }, 25000);
     try {
       const apiBase = getApiBase();
       const res = await fetch(`${apiBase}/api/v1/rag/query`, {

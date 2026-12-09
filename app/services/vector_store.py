@@ -78,10 +78,16 @@ class InMemoryVectorStore:
 class PGVectorStore:
     """PostgreSQL Vector Store implementation using pgvector extension."""
 
+    # Allowlist for table names to prevent SQL injection via config
+    _VALID_TABLE_RE = __import__('re').compile(r'^[a-zA-Z_][a-zA-Z0-9_]{0,62}$')
+
     def __init__(self, settings: Settings):
         self.settings = settings
         self.conn_str = settings.postgres_connection_string
-        self.table_name = settings.PGVECTOR_TABLE_NAME
+        table = settings.PGVECTOR_TABLE_NAME
+        if not self._VALID_TABLE_RE.match(table):
+            raise ValueError(f"Invalid PGVECTOR_TABLE_NAME: '{table}'")
+        self.table_name = table
         self._init_db()
 
     def _get_connection(self):
@@ -167,8 +173,8 @@ class PGVectorStore:
             sql += " AND doc_id = %s"
             params.append(where_filter["doc_id"])
 
-        sql += " ORDER BY embedding <=> %s ASC LIMIT %s;"
-        params.extend([query_embedding, top_k])
+        sql += " ORDER BY distance ASC LIMIT %s;"
+        params.append(top_k)
 
         results: List[SourceChunk] = []
         try:

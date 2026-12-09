@@ -84,4 +84,9 @@ async def get_collection_statistics(rag_service: RAGService = Depends(get_rag_se
 async def delete_document(doc_id: str, rag_service: RAGService = Depends(get_rag_service)):
     """Deletes all chunks associated with the specified document ID."""
     deleted = rag_service.vector_store.delete_by_doc_id(doc_id)
-    return {"message": f"Successfully deleted chunks for document '{doc_id}'", "status": "ok"}
+    if deleted == 0:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"No chunks found for document '{doc_id}'"
+        )
+    return {"message": f"Successfully deleted {deleted} chunk(s) for document '{doc_id}'", "status": "ok"}

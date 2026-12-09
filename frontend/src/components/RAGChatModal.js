@@ -199,7 +199,7 @@ export class RAGChatModal {
         sourcesSection.style.display = 'block';
         sourcesChips.innerHTML = response.sources.map(s => `
           <div class="rag-source-chip">
-            <strong>${escapeHtml(s.title || 'Knowledge Base Chunk')}</strong>: ${escapeHtml(s.snippet || '')}
+            <strong>${escapeHtml(s.metadata?.title || s.metadata?.source || 'Knowledge Base Chunk')}</strong>: ${escapeHtml((s.content || '').slice(0, 120))}...
           </div>
         `).join('');
       }

@@ -29,56 +29,47 @@ class DocumentProcessor:
         separators = ["\n\n", "\n", ". ", " ", ""]
         return self._recursive_split(text, separators)
 
-    def _recursive_split(self, text: str, separators: List[str]) -> List[str]:
-        final_chunks: List[str] = []
-        separator = separators[-1]
-        new_separators = []
-
+    def _find_separator(self, text: str, separators: List[str]):
+        """Returns (separator, remaining_separators) for the first match in text."""
         for i, s in enumerate(separators):
-            if s == "":
-                separator = s
-                break
-            if s in text:
-                separator = s
-                new_separators = separators[i + 1:]
-                break
+            if s == "" or s in text:
+                return s, separators[i + 1:]
+        return separators[-1], []
 
-        splits = text.split(separator) if separator else list(text)
-        good_splits: List[str] = []
+    def _collect_splits(self, text: str, separator: str) -> List[str]:
+        """Splits text and filters empty strings."""
+        parts = text.split(separator) if separator else list(text)
+        return [s for s in parts if s]
 
-        for s in splits:
-            if separator and s:
-                good_splits.append(s)
-            elif not separator:
-                good_splits.append(s)
-
+    def _merge_pieces(self, pieces: List[str], separator: str, new_separators: List[str]) -> List[str]:
+        """Merges split pieces into chunks respecting chunk_size and overlap."""
+        final_chunks: List[str] = []
         current_chunk = ""
-        for piece in good_splits:
+
+        for piece in pieces:
             candidate = (current_chunk + separator + piece).strip() if current_chunk else piece.strip()
             if len(candidate) <= self.chunk_size:
                 current_chunk = candidate
+                continue
+
+            if current_chunk:
+                final_chunks.append(current_chunk)
+                overlap = current_chunk[-self.chunk_overlap:].strip() if self.chunk_overlap > 0 and len(current_chunk) > self.chunk_overlap else ""
+                current_chunk = (overlap + " " + piece).strip() if overlap else piece
+            elif new_separators:
+                final_chunks.extend(self._recursive_split(piece, new_separators))
             else:
-                if current_chunk:
-                    final_chunks.append(current_chunk)
-                    # Handle overlap if possible
-                    if self.chunk_overlap > 0 and len(current_chunk) > self.chunk_overlap:
-                        overlap_part = current_chunk[-self.chunk_overlap:].strip()
-                        current_chunk = overlap_part + " " + piece if overlap_part else piece
-                    else:
-                        current_chunk = piece
-                else:
-                    # Single piece is larger than chunk_size, split further down hierarchy
-                    if new_separators:
-                        sub_chunks = self._recursive_split(piece, new_separators)
-                        final_chunks.extend(sub_chunks)
-                    else:
-                        final_chunks.append(piece)
-                    current_chunk = ""
+                final_chunks.append(piece)
 
         if current_chunk:
             final_chunks.append(current_chunk)
+        return final_chunks
 
-        return [c.strip() for c in final_chunks if c.strip()]
+    def _recursive_split(self, text: str, separators: List[str]) -> List[str]:
+        separator, new_separators = self._find_separator(text, separators)
+        pieces = self._collect_splits(text, separator)
+        chunks = self._merge_pieces(pieces, separator, new_separators)
+        return [c.strip() for c in chunks if c.strip()]
 
     def process_document(
         self,

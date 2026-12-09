@@ -9,8 +9,9 @@ class Settings(BaseSettings):
     APP_NAME: str = "FastAPI RAG Service"
     APP_ENV: str = "development"
     DEBUG: bool = True
-    HOST: str = "0.0.0.0"
+    HOST: str = "127.0.0.1"
     PORT: int = 8000
+    ALLOWED_ORIGINS: str = "http://localhost:5173,http://127.0.0.1:5173"
 
     # Framework Engine ("langchain" or "native")
     RAG_ENGINE: str = "langchain"

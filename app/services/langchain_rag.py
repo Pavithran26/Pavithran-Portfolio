@@ -73,7 +73,10 @@ class LangChainRAGService:
     def _init_vector_store(self):
         """Initializes LangChain VectorStore using PostgreSQL PGVector."""
         try:
-            from langchain_community.vectorstores.pgvector import PGVector
+            try:
+                from langchain_postgres.vectorstores import PGVector
+            except ImportError:
+                from langchain_community.vectorstores.pgvector import PGVector  # type: ignore[no-redef]
             logger.info("Initializing LangChain PGVector store...")
             store = PGVector(
                 connection_string=self.settings.postgres_connection_string,
@@ -219,7 +222,11 @@ class LangChainRAGService:
         # Generate answer through LCEL chain
         answer = rag_chain.invoke(query)
 
-        model_name = getattr(self.llm, "model_name", getattr(self.llm, "model", "langchain-llm"))
+        model_name = (
+            getattr(self.llm, "model_name", None)
+            or getattr(self.llm, "model", None)
+            or "langchain-llm"
+        )
 
         return QueryResponse(
             query=query,

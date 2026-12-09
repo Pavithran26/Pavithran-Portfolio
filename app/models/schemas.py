@@ -16,7 +16,7 @@ class DocumentChunk(BaseModel):
 
 
 class IngestTextRequest(BaseModel):
-    text: str = Field(..., min_length=5, description="Raw text content to be chunked and indexed")
+    text: str = Field(..., min_length=5, max_length=500_000, description="Raw text content to be chunked and indexed")
     title: Optional[str] = Field(None, description="Optional title or label for this document")
     metadata: Optional[Dict[str, Any]] = Field(default_factory=dict, description="Custom metadata key-values")
 
