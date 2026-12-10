@@ -1,0 +1,198 @@
+@property --gb-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+.gb-wrapper {
+  --gb-hue: 210;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  border-radius: 999px;
+  isolation: isolate;
+}
+
+html body .reading-tools .gb-wrapper .gb-button,
+html body .gb-wrapper .gb-button {
+  position: relative !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 10px !important;
+  min-width: 240px !important;
+  min-height: 48px !important;
+  padding: 13px 40px !important;
+  border: 1px solid hsla(var(--gb-hue), 90%, 72%, 0.48) !important;
+  border-radius: 999px !important;
+  background:
+    radial-gradient(
+      120% 100% at 50% 0%,
+      hsla(var(--gb-hue), 95%, 65%, 0.28),
+      transparent 60%
+    ),
+    linear-gradient(
+      180deg,
+      hsl(var(--gb-hue), 34%, 15%) 0%,
+      hsl(var(--gb-hue), 40%, 9%) 100%
+    ) !important;
+  color: #f4f9ff !important;
+  -webkit-text-fill-color: #f4f9ff !important;
+  font: 600 0.9rem/1 "Outfit", system-ui, sans-serif !important;
+  letter-spacing: 0.025em !important;
+  text-shadow: none !important;
+  white-space: nowrap !important;
+  cursor: pointer !important;
+  overflow: hidden !important;
+  box-shadow:
+    0 12px 30px hsla(var(--gb-hue), 85%, 42%, 0.24),
+    0 0 0 1px hsla(var(--gb-hue), 90%, 70%, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.26) !important;
+  transition:
+    transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.28s ease,
+    border-color 0.28s ease,
+    background 0.28s ease !important;
+}
+
+/* Rotating hue border beam */
+.gb-button::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  z-index: -1;
+  border-radius: inherit;
+  padding: 2px;
+  background: conic-gradient(
+    from var(--gb-angle),
+    transparent 0deg 230deg,
+    hsla(var(--gb-hue), 100%, 72%, 0.45) 265deg,
+    hsla(calc(var(--gb-hue) + 32), 100%, 78%, 0.98) 310deg,
+    #ffffff 336deg,
+    transparent 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0.72;
+  animation: gb-beam-spin 3.6s linear infinite;
+  transition: opacity 0.28s ease;
+}
+
+/* Soft inner radial glow */
+.gb-button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    circle at 50% 120%,
+    hsla(var(--gb-hue), 100%, 66%, 0.34),
+    transparent 65%
+  );
+  opacity: 0.6;
+  pointer-events: none;
+  transition: opacity 0.28s ease;
+}
+
+html body .reading-tools .gb-wrapper .gb-button:hover,
+html body .reading-tools .gb-wrapper .gb-button:focus-visible,
+html body .gb-wrapper .gb-button:hover,
+html body .gb-wrapper .gb-button:focus-visible {
+  transform: translateY(-2px) scale(1.018) !important;
+  border-color: hsla(var(--gb-hue), 100%, 76%, 0.85) !important;
+  background:
+    radial-gradient(
+      120% 100% at 50% 0%,
+      hsla(var(--gb-hue), 95%, 68%, 0.38),
+      transparent 62%
+    ),
+    linear-gradient(
+      180deg,
+      hsl(var(--gb-hue), 38%, 19%) 0%,
+      hsl(var(--gb-hue), 44%, 11%) 100%
+    ) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  box-shadow:
+    0 18px 40px hsla(var(--gb-hue), 92%, 48%, 0.36),
+    0 0 28px hsla(var(--gb-hue), 100%, 66%, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.38) !important;
+  outline: none !important;
+}
+
+.gb-button:hover::before,
+.gb-button:focus-visible::before {
+  opacity: 1;
+}
+
+.gb-button:hover::after,
+.gb-button:focus-visible::after {
+  opacity: 1;
+}
+
+html body .reading-tools .gb-wrapper .gb-button:active,
+html body .gb-wrapper .gb-button:active {
+  transform: translateY(0) scale(0.975) !important;
+}
+
+.gb-button:disabled {
+  opacity: 0.55 !important;
+  cursor: not-allowed !important;
+  transform: none !important;
+}
+
+.gb-icon {
+  position: relative;
+  z-index: 1;
+  width: 17px;
+  height: 17px;
+  flex: 0 0 auto;
+  color: hsl(var(--gb-hue), 100%, 78%);
+  filter: drop-shadow(0 0 8px hsla(var(--gb-hue), 100%, 68%, 0.65));
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.gb-button:hover .gb-icon,
+.gb-button:focus-visible .gb-icon {
+  transform: rotate(18deg) scale(1.12);
+}
+
+.gb-label {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.gb-badge {
+  position: relative;
+  z-index: 1;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: hsla(var(--gb-hue), 95%, 64%, 0.2);
+  border: 1px solid hsla(var(--gb-hue), 95%, 74%, 0.38);
+  color: hsl(var(--gb-hue), 100%, 84%);
+  font: 700 0.72rem/1 "Fira Code", monospace;
+}
+
+@keyframes gb-beam-spin {
+  to {
+    --gb-angle: 360deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gb-button,
+  .gb-button::before,
+  .gb-icon {
+    animation: none !important;
+    transition: none !important;
+  }
+}

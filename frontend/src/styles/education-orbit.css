@@ -1,10 +1,17 @@
-/* Education: Brittany Chiang Time-Machine-inspired iridescent portal orb + 2x2 perspective cards */
+/* Education: Iridescent luminous 3D portal orb on clean white tone matching the portfolio */
 html body #education.space-learning {
   position: relative;
   isolation: isolate;
   overflow-x: clip;
   overflow-y: visible;
   padding-block: clamp(76px, 8.5vw, 126px);
+  border-bottom: 1px solid #e2ece4 !important;
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(255, 255, 255, 0.98), rgba(245, 250, 246, 0.94) 58%, #f5faf6 100%) !important;
+  color: #193b28 !important;
+}
+
+html[data-appearance="dark"] body #education.space-learning {
   border-bottom: 1px solid rgba(186, 214, 232, 0.1) !important;
   background:
     radial-gradient(ellipse at 50% 42%, rgba(44, 62, 80, 0.72), transparent 56%),
@@ -14,7 +21,7 @@ html body #education.space-learning {
   color: #e6eef5 !important;
 }
 
-/* Soft blurred backdrop shapes mimicking an out-of-focus studio UI behind the portal */
+/* Soft ambient glow behind the portal orb */
 #education.space-learning::before,
 #education.space-learning::after {
   content: "";
@@ -30,8 +37,8 @@ html body #education.space-learning {
   transform: translateX(-50%);
   border-radius: 28px;
   background:
-    radial-gradient(circle at 22% 40%, rgba(120, 174, 198, 0.12), transparent 44%),
-    radial-gradient(circle at 78% 58%, rgba(204, 152, 168, 0.1), transparent 42%);
+    radial-gradient(circle at 24% 40%, rgba(168, 86, 134, 0.08), transparent 44%),
+    radial-gradient(circle at 76% 58%, rgba(64, 174, 186, 0.09), transparent 44%);
   filter: blur(55px);
 }
 #education.space-learning::after {
@@ -41,7 +48,7 @@ html body #education.space-learning {
   top: 42%;
   transform: translate(-50%, -50%);
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.12), transparent 68%);
+  background: radial-gradient(circle, rgba(132, 198, 168, 0.1), transparent 68%);
   filter: blur(70px);
 }
 
@@ -84,6 +91,8 @@ html body #education .education-orbit::after {
   perspective: 920px;
   perspective-origin: 50% 48%;
   transform-style: preserve-3d;
+  transform: translate3d(var(--portal-scroll-x, 0vw), 0, 0) scale(var(--portal-scroll-scale, 1));
+  will-change: transform;
   isolation: isolate;
   overflow: visible;
 }
@@ -111,18 +120,18 @@ html body #education .education-orbit::after {
   aspect-ratio: 1;
   border-radius: 50%;
   background:
-    radial-gradient(circle at 42% 18%, rgba(176, 78, 128, 0.4), transparent 46%),
-    radial-gradient(circle at 82% 44%, rgba(70, 182, 194, 0.4), transparent 46%),
-    radial-gradient(circle at 48% 84%, rgba(146, 192, 86, 0.38), transparent 46%),
-    radial-gradient(circle at 18% 54%, rgba(230, 152, 92, 0.36), transparent 46%),
-    radial-gradient(circle, rgba(255, 255, 255, 0.42) 38%, transparent 74%);
+    radial-gradient(circle at 42% 18%, rgba(176, 78, 128, 0.36), transparent 48%),
+    radial-gradient(circle at 82% 44%, rgba(56, 174, 188, 0.36), transparent 48%),
+    radial-gradient(circle at 48% 84%, rgba(132, 186, 76, 0.34), transparent 48%),
+    radial-gradient(circle at 18% 54%, rgba(226, 146, 86, 0.34), transparent 48%),
+    radial-gradient(circle, rgba(255, 255, 255, 0.9) 38%, transparent 74%);
   filter: blur(28px);
-  opacity: 1;
+  opacity: var(--portal-scroll-opacity, 1);
   transform: scale(1);
-  transition: opacity 1s ease 0.06s, transform 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.06s;
+  transition: opacity 0.16s linear, transform 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.06s;
 }
 #education.is-education-visible .education-orbit__halo {
-  opacity: 1;
+  opacity: var(--portal-scroll-opacity, 1);
   transform: scale(1);
 }
 
@@ -137,10 +146,16 @@ html body #education .education-orbit::after {
   border-radius: 50%;
   overflow: visible;
   transform-style: preserve-3d;
-  opacity: 1;
-  transform: translateZ(-95px) rotateX(calc(var(--portal-rx, 0deg) * 0.45)) rotateY(calc(var(--portal-ry, 0deg) * 0.45)) scale(1.06);
-  transition: opacity 0.95s ease 0.1s, transform 0.28s ease-out;
+  opacity: var(--portal-scroll-opacity, 1);
+  transform: translateZ(-95px) rotateX(calc(var(--portal-rx, 0deg) * 0.45)) rotateY(calc(var(--portal-ry, 0deg) * 0.45 + var(--portal-scroll-ry, 0deg) * 0.55)) scale(1.06);
+  transition: opacity 0.16s linear, transform 0.24s ease-out;
   pointer-events: none;
+  box-shadow:
+    0 24px 72px rgba(24, 54, 48, 0.12),
+    0 0 65px rgba(124, 198, 164, 0.22),
+    0 0 110px rgba(204, 132, 166, 0.14);
+}
+html[data-appearance="dark"] #education .education-orbit__core {
   box-shadow:
     0 0 70px rgba(255, 255, 255, 0.34),
     0 0 130px rgba(210, 232, 245, 0.2);
@@ -159,7 +174,7 @@ html body #education .education-orbit::after {
   pointer-events: none;
 }
 #education.is-education-visible .education-orbit__core {
-  opacity: 1;
+  opacity: var(--portal-scroll-opacity, 1);
 }
 
 /* White luminous center sits underneath the sweeping outer pastel crescents */
@@ -195,10 +210,10 @@ html body #education .education-orbit::after {
   border-radius: 47% 53% 50% 50% / 53% 46% 54% 47%;
   background:
     radial-gradient(ellipse at 44% 4%, rgba(168, 62, 118, 0.86) 0%, rgba(212, 108, 136, 0.62) 24%, rgba(242, 168, 152, 0.3) 44%, rgba(255, 255, 255, 0) 64%);
-  border: 1.5px solid rgba(255, 255, 255, 0.52);
+  border: 1.5px solid rgba(255, 255, 255, 0.78);
   box-shadow:
-    inset 0 20px 36px -12px rgba(255, 255, 255, 0.72),
-    inset 0 -8px 24px rgba(255, 255, 255, 0.25);
+    inset 0 20px 36px -12px rgba(255, 255, 255, 0.78),
+    0 0 18px rgba(168, 62, 118, 0.14);
   animation: portal-orbit-cw 24s linear infinite;
 }
 
@@ -209,10 +224,10 @@ html body #education .education-orbit::after {
   border-radius: 53% 47% 52% 48% / 47% 54% 46% 53%;
   background:
     radial-gradient(ellipse at 96% 42%, rgba(58, 174, 186, 0.85) 0%, rgba(72, 148, 202, 0.58) 26%, rgba(126, 204, 198, 0.28) 46%, rgba(255, 255, 255, 0) 64%);
-  border: 1.5px solid rgba(255, 255, 255, 0.5);
+  border: 1.5px solid rgba(255, 255, 255, 0.76);
   box-shadow:
-    inset -20px 0 36px -12px rgba(255, 255, 255, 0.7),
-    inset 10px 0 24px rgba(255, 255, 255, 0.22);
+    inset -20px 0 36px -12px rgba(255, 255, 255, 0.74),
+    0 0 18px rgba(58, 174, 186, 0.14);
   animation: portal-orbit-ccw 30s linear infinite;
 }
 
@@ -223,10 +238,10 @@ html body #education .education-orbit::after {
   border-radius: 49% 51% 45% 55% / 51% 48% 52% 49%;
   background:
     radial-gradient(ellipse at 48% 96%, rgba(142, 188, 76, 0.86) 0%, rgba(88, 184, 134, 0.6) 26%, rgba(168, 212, 142, 0.26) 46%, rgba(255, 255, 255, 0) 64%);
-  border: 1.5px solid rgba(255, 255, 255, 0.5);
+  border: 1.5px solid rgba(255, 255, 255, 0.76);
   box-shadow:
-    inset 0 -20px 36px -12px rgba(255, 255, 255, 0.7),
-    inset 0 8px 24px rgba(255, 255, 255, 0.22);
+    inset 0 -20px 36px -12px rgba(255, 255, 255, 0.74),
+    0 0 18px rgba(88, 184, 134, 0.14);
   animation: portal-orbit-cw 34s linear infinite;
 }
 
@@ -237,10 +252,10 @@ html body #education .education-orbit::after {
   border-radius: 52% 48% 53% 47% / 48% 53% 47% 52%;
   background:
     radial-gradient(ellipse at 4% 52%, rgba(226, 148, 86, 0.82) 0%, rgba(232, 118, 118, 0.52) 26%, rgba(244, 198, 144, 0.24) 46%, rgba(255, 255, 255, 0) 64%);
-  border: 1.5px solid rgba(255, 255, 255, 0.48);
+  border: 1.5px solid rgba(255, 255, 255, 0.74);
   box-shadow:
-    inset 20px 0 36px -12px rgba(255, 255, 255, 0.68),
-    inset -8px 0 22px rgba(255, 255, 255, 0.2);
+    inset 20px 0 36px -12px rgba(255, 255, 255, 0.72),
+    0 0 18px rgba(226, 148, 86, 0.12);
   animation: portal-orbit-ccw 22s linear infinite;
 }
 
@@ -249,9 +264,9 @@ html body #education .education-orbit::after {
   --ring-z: 36px;
   inset: -2.5% 0.5% 1.5% -2%;
   border-radius: 46% 54% 51% 49% / 53% 45% 55% 47%;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0) 60%, rgba(255, 255, 255, 0.22) 84%, rgba(255, 255, 255, 0.52) 100%);
-  border: 1.5px solid rgba(255, 255, 255, 0.58);
-  box-shadow: inset 0 0 28px rgba(255, 255, 255, 0.46);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0) 60%, rgba(255, 255, 255, 0.28) 84%, rgba(255, 255, 255, 0.62) 100%);
+  border: 1.5px solid rgba(162, 196, 206, 0.36);
+  box-shadow: inset 0 0 28px rgba(255, 255, 255, 0.52);
   animation: portal-orbit-cw 18s linear infinite;
 }
 
@@ -259,9 +274,9 @@ html body #education .education-orbit::after {
   --ring-z: 50px;
   inset: 1.5% -2% -2.5% 0.5%;
   border-radius: 54% 46% 48% 52% / 46% 54% 46% 54%;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0) 62%, rgba(255, 255, 255, 0.2) 86%, rgba(255, 255, 255, 0.46) 100%);
-  border: 1.5px solid rgba(255, 255, 255, 0.52);
-  box-shadow: inset 0 0 24px rgba(255, 255, 255, 0.4);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0) 62%, rgba(255, 255, 255, 0.24) 86%, rgba(255, 255, 255, 0.56) 100%);
+  border: 1.5px solid rgba(196, 174, 206, 0.32);
+  box-shadow: inset 0 0 24px rgba(255, 255, 255, 0.48);
   animation: portal-orbit-ccw 26s linear infinite;
 }
 
@@ -276,8 +291,9 @@ html body #education .education-orbit::after {
   gap: clamp(18px, 2.5vw, 26px);
   padding: clamp(14px, 2vw, 22px) 10px;
   transform-style: preserve-3d;
-  transform: rotateX(var(--portal-rx, 0deg)) rotateY(var(--portal-ry, 0deg));
-  transition: transform 0.24s ease-out;
+  opacity: var(--portal-scroll-opacity, 1);
+  transform: rotateX(var(--portal-rx, 0deg)) rotateY(calc(var(--portal-ry, 0deg) + var(--portal-scroll-ry, 0deg)));
+  transition: opacity 0.16s linear, transform 0.22s ease-out;
 }
 
 #education .education-orbit__header {
@@ -579,21 +595,27 @@ html body #education.space-learning #education-title .education-portal-subtitle 
 #education .education-orbit-hint {
   margin: 10px 0 0;
   text-align: center;
-  color: rgba(204, 222, 236, 0.72) !important;
-  -webkit-text-fill-color: rgba(204, 222, 236, 0.72) !important;
+  color: rgba(25, 59, 40, 0.66) !important;
+  -webkit-text-fill-color: rgba(25, 59, 40, 0.66) !important;
   font: 600 10px ui-monospace, monospace;
   letter-spacing: 0.22em;
+}
+html[data-appearance="dark"] #education .education-orbit-hint {
+  color: rgba(204, 222, 236, 0.72) !important;
+  -webkit-text-fill-color: rgba(204, 222, 236, 0.72) !important;
 }
 
 /* Selection state: smoothly inspect the chosen institution */
 #education .education-orbit.has-selection .education-orbit__stage {
   min-height: 360px;
+  transform: none !important;
 }
 #education .education-orbit.has-selection .education-orbit__core {
   opacity: 0.34;
   transform: translateZ(-95px) scale(0.84);
 }
 #education .education-orbit.has-selection .education-orbit__portal-inner {
+  opacity: 1;
   transform: none;
 }
 #education .education-orbit.has-selection .education-orbit__header {
@@ -623,11 +645,10 @@ html body #education.space-learning #education-title .education-portal-subtitle 
   width: min(100%, 720px);
   margin: 18px auto 0;
   padding: clamp(22px, 4vw, 36px);
-  border: 1px solid rgba(205, 226, 240, 0.22);
+  border: 1px solid #d4e5d9;
   border-radius: 20px;
-  background: linear-gradient(145deg, rgba(18, 28, 39, 0.94), rgba(11, 18, 26, 0.97));
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.42);
-  backdrop-filter: blur(18px);
+  background: linear-gradient(145deg, #ffffff, #f0f8f2);
+  box-shadow: 0 18px 46px rgba(24, 80, 44, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.96);
   animation: education-detail-in 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 #education .education-detail[hidden] {
@@ -637,44 +658,45 @@ html body #education.space-learning #education-title .education-portal-subtitle 
 #education .education-detail__map {
   display: inline-flex;
   align-items: center;
-  color: #cfe8dc;
-  border: 1px solid rgba(176, 224, 200, 0.3);
+  color: #176c3d;
+  border: 1px solid #b9d8c1;
   border-radius: 999px;
   padding: 9px 15px;
-  background: rgba(124, 198, 164, 0.14);
+  background: #edf7ef;
   font: inherit;
   font-size: 12px;
+  font-weight: 500;
   text-decoration: none;
   cursor: pointer;
   transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 #education .education-detail__back:hover,
 #education .education-detail__map:hover {
-  background: rgba(124, 198, 164, 0.24);
-  border-color: rgba(176, 224, 200, 0.55);
+  background: #dff1e4;
+  border-color: #16834b;
 }
 #education .education-detail__back {
   margin-bottom: 20px;
 }
 #education .education-detail .space-kicker {
-  color: #9edec0 !important;
-  -webkit-text-fill-color: #9edec0 !important;
+  color: #39764f !important;
+  -webkit-text-fill-color: #39764f !important;
 }
 #education .education-detail h3 {
   margin: 8px 0 10px;
-  color: #f3f8fb !important;
-  -webkit-text-fill-color: #f3f8fb !important;
+  color: #183b28 !important;
+  -webkit-text-fill-color: #183b28 !important;
   font-size: clamp(1.5rem, 3.6vw, 2.25rem);
   line-height: 1.15;
 }
 #education .education-detail p {
-  color: #c2d1dc !important;
-  -webkit-text-fill-color: #c2d1dc !important;
+  color: #536b5b !important;
+  -webkit-text-fill-color: #536b5b !important;
   line-height: 1.75;
 }
 #education .education-detail__degree {
-  color: #9fe2c2 !important;
-  -webkit-text-fill-color: #9fe2c2 !important;
+  color: #16834b !important;
+  -webkit-text-fill-color: #16834b !important;
   font-weight: 600;
 }
 #education .education-detail__highlights {
@@ -684,31 +706,443 @@ html body #education.space-learning #education-title .education-portal-subtitle 
   margin-top: 10px;
 }
 
-/* Keep Recognition & Achievements cohesive inside the dark portal section */
+/* Recognition & Achievements: Milestone strip + 3D Glass Honor Plaques */
+#education .recognition-showcase {
+  margin-top: clamp(56px, 7vw, 88px);
+}
+#education .recognition-showcase__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px 28px;
+}
+html body #education.space-learning .recognition-showcase__header .space-kicker {
+  margin: 0 0 8px !important;
+  color: #39764f !important;
+  -webkit-text-fill-color: #39764f !important;
+}
 html body #education.space-learning #recognition {
-  color: #eef5fa !important;
-  -webkit-text-fill-color: #eef5fa !important;
+  margin: 0 !important;
+  font-family: var(--font-display, 'Cormorant Garamond', Georgia, serif) !important;
+  font-size: clamp(2rem, 4vw, 2.7rem) !important;
+  font-weight: 500 !important;
+  line-height: 1.08 !important;
+  letter-spacing: -0.025em !important;
+  color: #183b28 !important;
+  -webkit-text-fill-color: #183b28 !important;
 }
-html body #education.space-learning .space-recognition {
-  margin-top: 24px;
+#education .recognition-stats-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
 }
-html body #education.space-learning .space-recognition article {
-  background: linear-gradient(145deg, rgba(22, 33, 45, 0.88), rgba(14, 21, 30, 0.94)) !important;
-  border: 1px solid rgba(196, 218, 232, 0.16) !important;
-  color: #dce7ef !important;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.24) !important;
+#education .recognition-stat-pill {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+  padding: 8px 14px;
+  border: 1px solid #cfe3d5;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 6px 16px rgba(24, 80, 44, 0.05), inset 0 1px 0 #ffffff;
 }
-html body #education.space-learning .space-recognition article .space-kicker {
+#education .recognition-stat-pill strong {
+  color: #16834b;
+  font: 700 0.82rem/1 'Fira Code', monospace;
+}
+#education .recognition-stat-pill span {
+  color: #466550;
+  font: 500 0.78rem/1 'Outfit', sans-serif;
+}
+
+html body #education.space-learning .space-recognition.recognition-plaques {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: clamp(18px, 2.5vw, 28px) !important;
+  margin-top: 28px !important;
+  perspective: 1100px;
+}
+html body #education.space-learning .recognition-plaque {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px;
+  min-height: 390px;
+  padding: clamp(22px, 2.8vw, 32px) !important;
+  border-radius: 22px !important;
+  border: 1px solid #d1e4d6 !important;
+  background: linear-gradient(145deg, #ffffff 0%, #f3faf5 62%, #e9f5ed 100%) !important;
+  color: #193b28 !important;
+  box-shadow:
+    0 18px 42px rgba(24, 80, 44, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.98) !important;
+  transform: perspective(900px) rotateX(var(--plaque-rx, 0deg)) rotateY(var(--plaque-ry, 0deg)) !important;
+  transition: transform 0.25s ease-out, border-color 0.28s ease, box-shadow 0.28s ease !important;
+  will-change: transform;
+}
+html body #education.space-learning .recognition-plaque.has-bg-photo {
+  background: #08140e !important;
+  border-color: rgba(112, 223, 161, 0.34) !important;
+  color: #f2faf5 !important;
+  box-shadow:
+    0 22px 52px rgba(10, 32, 20, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+}
+html body #education.space-learning .recognition-plaque::before {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: linear-gradient(90deg, #d4a017, #16834b);
+  opacity: 0.9;
+}
+#education .recognition-plaque__bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+#education .recognition-plaque__bg img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 52%;
+  opacity: 0.96;
+  filter: saturate(1.05) contrast(1.03);
+  transition: transform 0.65s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.35s ease;
+}
+#education .recognition-plaque.has-bg-photo:hover .recognition-plaque__bg img {
+  transform: scale(1.04);
+  opacity: 1;
+}
+#education .recognition-plaque__bg-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(6, 16, 12, 0.14) 0%,
+    rgba(6, 16, 12, 0.04) 24%,
+    rgba(6, 16, 12, 0.36) 48%,
+    rgba(5, 14, 10, 0.86) 66%,
+    rgba(4, 11, 8, 0.96) 100%
+  );
+}
+#education .recognition-plaque.has-bg-photo .recognition-plaque__top {
+  margin-bottom: auto;
+  padding-bottom: clamp(120px, 16vw, 170px);
+}
+#education .recognition-plaque.has-bg-photo .recognition-plaque__badge {
+  border-color: rgba(112, 223, 161, 0.45);
+  background: rgba(7, 26, 16, 0.84);
+  color: #a8f5c7;
+  backdrop-filter: blur(10px);
+}
+#education .recognition-plaque.has-bg-photo .recognition-plaque__date {
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: rgba(7, 26, 16, 0.82);
+  border: 1px solid rgba(186, 232, 206, 0.3);
+  color: #e4f7ec;
+  backdrop-filter: blur(10px);
+}
+html body #education.space-learning .recognition-plaque.has-bg-photo .recognition-plaque__title {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.45);
+}
+html body #education.space-learning .recognition-plaque.has-bg-photo .recognition-plaque__meta {
+  color: #9ef2c0 !important;
+  -webkit-text-fill-color: #9ef2c0 !important;
+}
+html body #education.space-learning .recognition-plaque.has-bg-photo .recognition-plaque__desc {
+  color: #dcebe1 !important;
+  -webkit-text-fill-color: #dcebe1 !important;
+}
+html body #education.space-learning .recognition-plaque.has-bg-photo .recognition-plaque__footer {
+  margin-top: 6px;
+  padding-top: 8px;
+}
+html body #education.space-learning .recognition-plaque.has-bg-photo .recognition-plaque__cta {
+  border-color: #70dfa1;
+  background: #70dfa1;
+  color: #06180d;
+}
+html body #education.space-learning .recognition-plaque.has-bg-photo .recognition-plaque__cta:hover,
+html body #education.space-learning .recognition-plaque.has-bg-photo .recognition-plaque__cta:focus-visible {
+  background: #96f2bd;
+  box-shadow: 0 10px 24px rgba(112, 223, 161, 0.28);
+}
+html body #education.space-learning .recognition-plaque--emerald::before {
+  background: linear-gradient(90deg, #0d9488, #16834b);
+}
+html body #education.space-learning .recognition-plaque:hover {
+  border-color: #8cc69c !important;
+  box-shadow:
+    0 24px 54px rgba(22, 100, 56, 0.14),
+    inset 0 1px 0 #ffffff !important;
+}
+#education .recognition-plaque__sheen {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    circle 260px at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(22, 131, 75, 0.09),
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+#education .recognition-plaque:hover .recognition-plaque__sheen {
+  opacity: 1;
+}
+#education .recognition-plaque__watermark {
+  position: absolute;
+  top: 12px;
+  right: 20px;
+  z-index: 0;
+  pointer-events: none;
+  font: 800 clamp(2.4rem, 4.5vw, 3.8rem)/1 'Outfit', sans-serif;
+  letter-spacing: -0.04em;
+  color: rgba(22, 131, 75, 0.075);
+  user-select: none;
+}
+#education .recognition-plaque__top {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+#education .recognition-plaque__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(212, 160, 23, 0.36);
+  background: rgba(212, 160, 23, 0.12);
+  color: #7c5804;
+  font: 700 0.72rem/1 'Fira Code', monospace;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+#education .recognition-plaque--emerald .recognition-plaque__badge {
+  border-color: rgba(22, 131, 75, 0.28);
+  background: rgba(22, 131, 75, 0.1);
+  color: #146c3e;
+}
+#education .recognition-plaque__date {
+  color: #4b6c56;
+  font: 600 0.74rem/1 'Fira Code', monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+html body #education.space-learning .recognition-plaque__title {
+  position: relative;
+  z-index: 1;
+  margin: 6px 0 0 !important;
+  font-family: 'Outfit', sans-serif !important;
+  font-size: clamp(1.18rem, 1.8vw, 1.45rem) !important;
+  font-weight: 700 !important;
+  line-height: 1.25 !important;
+  color: #173a27 !important;
+  -webkit-text-fill-color: #173a27 !important;
+}
+html body #education.space-learning .recognition-plaque__meta {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0 !important;
+  font-size: 0.88rem !important;
+  font-weight: 600 !important;
+  color: #266b43 !important;
+  -webkit-text-fill-color: #266b43 !important;
+}
+#education .recognition-plaque__dot {
+  opacity: 0.5;
+}
+html body #education.space-learning .recognition-plaque__desc {
+  position: relative;
+  z-index: 1;
+  margin: 4px 0 0 !important;
+  font-size: 0.94rem !important;
+  line-height: 1.7 !important;
+  color: #4b6755 !important;
+  -webkit-text-fill-color: #4b6755 !important;
+}
+#education .recognition-plaque__footer {
+  position: relative;
+  z-index: 1;
+  margin-top: auto;
+  padding-top: 14px;
+}
+#education .recognition-plaque__tag,
+#education .recognition-plaque__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font: 600 0.78rem/1 'Outfit', sans-serif;
+  text-decoration: none;
+}
+#education .recognition-plaque__tag {
+  border: 1px solid #cce0d2;
+  background: rgba(255, 255, 255, 0.85);
+  color: #2d5e3f;
+}
+#education .recognition-plaque__cta {
+  border: 1px solid #16834b;
+  background: #16834b;
+  color: #ffffff;
+  transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+#education .recognition-plaque__cta:hover,
+#education .recognition-plaque__cta:focus-visible {
+  transform: translateY(-1px);
+  background: #11693c;
+  box-shadow: 0 8px 20px rgba(22, 131, 75, 0.24);
+  outline: none;
+}
+
+/* Dark theme overrides when Sun/Moon toggle is switched to Dark */
+html[data-appearance="dark"] body #education.space-learning .education-detail {
+  border-color: rgba(205, 226, 240, 0.22);
+  background: linear-gradient(145deg, rgba(18, 28, 39, 0.94), rgba(11, 18, 26, 0.97));
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.42);
+}
+html[data-appearance="dark"] body #education.space-learning .education-detail__back,
+html[data-appearance="dark"] body #education.space-learning .education-detail__map {
+  color: #cfe8dc;
+  border-color: rgba(176, 224, 200, 0.3);
+  background: rgba(124, 198, 164, 0.14);
+}
+html[data-appearance="dark"] body #education.space-learning .education-detail .space-kicker {
   color: #9edec0 !important;
   -webkit-text-fill-color: #9edec0 !important;
 }
-html body #education.space-learning .space-recognition article h3 {
+html[data-appearance="dark"] body #education.space-learning .education-detail h3 {
+  color: #f3f8fb !important;
+  -webkit-text-fill-color: #f3f8fb !important;
+}
+html[data-appearance="dark"] body #education.space-learning .education-detail p {
+  color: #c2d1dc !important;
+  -webkit-text-fill-color: #c2d1dc !important;
+}
+html[data-appearance="dark"] body #education.space-learning .education-detail__degree {
+  color: #9fe2c2 !important;
+  -webkit-text-fill-color: #9fe2c2 !important;
+}
+html[data-appearance="dark"] body #education.space-learning .recognition-showcase__header .space-kicker {
+  color: #9edec0 !important;
+  -webkit-text-fill-color: #9edec0 !important;
+}
+html[data-appearance="dark"] body #education.space-learning #recognition {
+  color: #eef5fa !important;
+  -webkit-text-fill-color: #eef5fa !important;
+}
+html[data-appearance="dark"] body #education.space-learning .recognition-stat-pill {
+  border-color: rgba(180, 218, 200, 0.2);
+  background: rgba(18, 28, 39, 0.84);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+}
+html[data-appearance="dark"] body #education.space-learning .recognition-stat-pill strong {
+  color: #8cf0b0;
+}
+html[data-appearance="dark"] body #education.space-learning .recognition-stat-pill span {
+  color: #bfd3c7;
+}
+html[data-appearance="dark"] body #education.space-learning .recognition-plaque {
+  background: linear-gradient(145deg, rgba(22, 33, 45, 0.9), rgba(13, 20, 29, 0.96)) !important;
+  border-color: rgba(186, 216, 232, 0.18) !important;
+  color: #dce7ef !important;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+}
+html[data-appearance="dark"] body #education.space-learning .recognition-plaque:hover {
+  border-color: rgba(140, 240, 176, 0.45) !important;
+}
+html[data-appearance="dark"] body #education.space-learning .recognition-plaque__sheen {
+  background: radial-gradient(
+    circle 260px at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(140, 240, 176, 0.12),
+    transparent 70%
+  );
+}
+html[data-appearance="dark"] body #education.space-learning .recognition-plaque__watermark {
+  color: rgba(255, 255, 255, 0.05);
+}
+html[data-appearance="dark"] body #education.space-learning .recognition-plaque__badge {
+  border-color: rgba(244, 198, 92, 0.36);
+  background: rgba(244, 198, 92, 0.14);
+  color: #f8d87a;
+}
+html[data-appearance="dark"] body #education.space-learning .recognition-plaque--emerald .recognition-plaque__badge {
+  border-color: rgba(112, 223, 161, 0.34);
+  background: rgba(112, 223, 161, 0.14);
+  color: #9ef2c0;
+}
+html[data-appearance="dark"] body #education.space-learning .recognition-plaque__date {
+  color: #99b4c5;
+}
+html[data-appearance="dark"] body #education.space-learning .recognition-plaque.has-bg-photo {
+  background: #08120e !important;
+  border-color: rgba(112, 223, 161, 0.32) !important;
+}
+html[data-appearance="dark"] body #education.space-learning .recognition-plaque.has-bg-photo .recognition-plaque__date {
+  background: rgba(7, 22, 14, 0.84);
+  border-color: rgba(186, 216, 232, 0.26);
+  color: #e4f7ec;
+}
+html[data-appearance="dark"] body #education.space-learning .recognition-plaque__title {
   color: #f4f9fc !important;
   -webkit-text-fill-color: #f4f9fc !important;
 }
-html body #education.space-learning .space-recognition article p {
+html[data-appearance="dark"] body #education.space-learning .recognition-plaque__meta {
+  color: #9edec0 !important;
+  -webkit-text-fill-color: #9edec0 !important;
+}
+html[data-appearance="dark"] body #education.space-learning .recognition-plaque__desc {
   color: #b7c8d6 !important;
   -webkit-text-fill-color: #b7c8d6 !important;
+}
+html[data-appearance="dark"] body #education.space-learning .recognition-plaque__tag {
+  border-color: rgba(176, 224, 200, 0.24);
+  background: rgba(255, 255, 255, 0.05);
+  color: #c8dfd1;
+}
+html[data-appearance="dark"] body #education.space-learning .recognition-plaque__cta {
+  border-color: #70dfa1;
+  background: #70dfa1;
+  color: #07190f;
+}
+html[data-appearance="dark"] body #education.space-learning .recognition-plaque__cta:hover,
+html[data-appearance="dark"] body #education.space-learning .recognition-plaque__cta:focus-visible {
+  background: #92efb9;
+}
+
+@media (max-width: 780px) {
+  html body #education.space-learning .space-recognition.recognition-plaques {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html body #education.space-learning .recognition-plaque {
+    transform: none !important;
+    transition: none !important;
+  }
 }
 
 @keyframes portal-orbit-cw {
@@ -812,6 +1246,14 @@ body:has(dialog[open]) #education .education-portal__ring {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  #education .education-orbit__stage {
+    transform: none !important;
+  }
+  #education .education-orbit__halo,
+  #education .education-orbit__core,
+  #education .education-orbit__portal-inner {
+    opacity: 1 !important;
+  }
   #education .education-orbit__atmosphere,
   #education .education-orbit__halo,
   #education .education-orbit__core,

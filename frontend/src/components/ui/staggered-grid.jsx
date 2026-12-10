@@ -1,10 +1,25 @@
 import React from 'react';
 import { technologyIcons } from '../TechnologyIcons.js';
 import { GooeySearch } from './gooey-search.jsx';
+import { GenerateButton } from '@/components/ui/generate-button';
+
+const INITIAL_VISIBLE_ROWS = 5;
+
+function getFallbackColumnCount() {
+  if (typeof window === 'undefined') return 5;
+  const width = window.innerWidth;
+  if (width <= 365) return 1;
+  if (width <= 759) return 2;
+  if (width <= 920) return 3;
+  if (width <= 1180) return 4;
+  return 5;
+}
 
 /** Filterable staggered technology explorer based on the VengeanceUI reference. */
 export function StaggeredGrid({ items = [], className = '' }) {
   const [activeCategory, setActiveCategory] = React.useState('All');
+  const [isExpanded, setIsExpanded] = React.useState(false);
+  const [columnCount, setColumnCount] = React.useState(getFallbackColumnCount);
   const gridRef = React.useRef(null);
   const categories = ['All', ...new Set(items.map(item => item.category).filter(Boolean))];
   const [searchQuery, setSearchQuery] = React.useState('');
@@ -13,6 +28,11 @@ export function StaggeredGrid({ items = [], className = '' }) {
   const visibleItems = normalizedSearch
     ? categoryItems.filter(item => `${item.title} ${item.category} ${item.description}`.toLowerCase().includes(normalizedSearch))
     : categoryItems;
+  const initialLimit = Math.max(1, columnCount) * INITIAL_VISIBLE_ROWS;
+  const shouldClamp = !normalizedSearch && !isExpanded && visibleItems.length > initialLimit;
+  const displayedItems = shouldClamp ? visibleItems.slice(0, initialLimit) : visibleItems;
+  const remainingCount = Math.max(0, visibleItems.length - displayedItems.length);
+  const canCollapse = !normalizedSearch && isExpanded && visibleItems.length > initialLimit;
   const countFor = category => category === 'All' ? items.length : items.filter(item => item.category === category).length;
   const searchItems = React.useMemo(() => items.map(item => item.title), [items]);
   const searchTechnology = React.useCallback(query => {
@@ -31,6 +51,7 @@ export function StaggeredGrid({ items = [], className = '' }) {
     // A search selection must not replace the original 107-card design with a
     // one-card view. Restore the full index, then take the user to its tile.
     setActiveCategory('All');
+    setIsExpanded(true);
     window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
       const card = [...(gridRef.current?.querySelectorAll('[data-tool-title]') || [])]
         .find(element => element.dataset.toolTitle === title);
@@ -40,6 +61,38 @@ export function StaggeredGrid({ items = [], className = '' }) {
       card.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'center' });
       window.setTimeout(() => card.classList.remove('is-search-target'), 1800);
     }));
+  }, []);
+
+  // Measure actual CSS grid column count so "first 5 lines" works accurately
+  // across desktop (5 cols), tablet (3-4 cols), and mobile (1-2 cols).
+  React.useEffect(() => {
+    const grid = gridRef.current;
+    if (!grid) return undefined;
+
+    const measureColumns = () => {
+      const template = window.getComputedStyle(grid).gridTemplateColumns;
+      if (template && template !== 'none') {
+        const cols = template.trim().split(/\s+/).filter(Boolean).length;
+        if (cols > 0) {
+          setColumnCount(prev => (prev === cols ? prev : cols));
+          return;
+        }
+      }
+      const fallback = getFallbackColumnCount();
+      setColumnCount(prev => (prev === fallback ? prev : fallback));
+    };
+
+    measureColumns();
+    let resizeObserver = null;
+    if ('ResizeObserver' in window) {
+      resizeObserver = new ResizeObserver(measureColumns);
+      resizeObserver.observe(grid);
+    }
+    window.addEventListener('resize', measureColumns, { passive: true });
+    return () => {
+      resizeObserver?.disconnect();
+      window.removeEventListener('resize', measureColumns);
+    };
   }, []);
 
   // Reveal each row as it enters the real viewport instead of animating every
@@ -68,13 +121,13 @@ export function StaggeredGrid({ items = [], className = '' }) {
     });
 
     cards.forEach((card, index) => {
-      card.classList.remove('is-in-view');
-      card.style.setProperty('--stagger-delay', `${(index % 5) * 62}ms`);
+      if (card.classList.contains('is-in-view')) return;
+      card.style.setProperty('--stagger-delay', `${(index % Math.max(1, columnCount)) * 55}ms`);
       observer.observe(card);
     });
 
     return () => observer.disconnect();
-  }, [activeCategory, searchQuery, items]);
+  }, [activeCategory, searchQuery, items, displayedItems.length, columnCount]);
 
   return (
     <div className={`staggered-tech-explorer ${className}`.trim()}>
@@ -103,7 +156,10 @@ export function StaggeredGrid({ items = [], className = '' }) {
               type="button"
               className={`staggered-tech-filter ${activeCategory === category ? 'is-active' : ''}`}
               aria-pressed={activeCategory === category}
-              onClick={() => setActiveCategory(category)}
+              onClick={() => {
+                setActiveCategory(category);
+                setIsExpanded(false);
+              }}
             >
               <span>{category}</span><small>{countFor(category)}</small>
             </button>
@@ -112,10 +168,10 @@ export function StaggeredGrid({ items = [], className = '' }) {
       </div>
 
       <div ref={gridRef} className="staggered-tech-grid" aria-live="polite">
-        {!visibleItems.length && (
+        {!displayedItems.length && (
           <p className="staggered-tech-empty">{normalizedSearch ? `No technologies match “${searchQuery.trim()}”.` : 'No tools found in this domain.'}</p>
         )}
-        {visibleItems.map((item, index) => {
+        {displayedItems.map((item, index) => {
           const localIcon = technologyIcons(item.title, { eager: index < 10 });
           const monogram = item.title.replace(/[^a-z0-9]/gi, '').slice(0, 2).toUpperCase() || 'T';
           return (
@@ -130,7 +186,7 @@ export function StaggeredGrid({ items = [], className = '' }) {
               style={{
                 '--stagger-index': index,
                 '--stagger-offset': `${(index % 4) * 5}px`,
-                '--stagger-delay': `${(index % 5) * 62}ms`
+                '--stagger-delay': `${(index % Math.max(1, columnCount)) * 55}ms`
               }}
               aria-label={`Open ${item.title} details`}
             >
@@ -175,6 +231,30 @@ export function StaggeredGrid({ items = [], className = '' }) {
           );
         })}
       </div>
+
+      {(shouldClamp || canCollapse) && (
+        <div className="staggered-tech-load-more-wrap">
+          {shouldClamp ? (
+            <GenerateButton
+              hue={210}
+              showIcon={false}
+              onClick={() => setIsExpanded(true)}
+              aria-expanded="false"
+            >
+              Load more skills
+            </GenerateButton>
+          ) : (
+            <GenerateButton
+              hue={210}
+              showIcon={false}
+              onClick={() => setIsExpanded(false)}
+              aria-expanded="true"
+            >
+              Show first 5 rows
+            </GenerateButton>
+          )}
+        </div>
+      )}
     </div>
   );
 }

@@ -31,6 +31,7 @@ import { TextEffectsController } from './components/TextEffectsController.js';
 import SocialFlipButton from './components/ui/social-flip-button.jsx';
 import ProjectOrbitShowcase from './components/ProjectOrbitShowcase.jsx';
 import TypingKeyboard from './components/ui/typing-keyboard.jsx';
+import { AnimatedFooter } from './components/ui/animated-footer.tsx';
 
 
 const root = document.querySelector('#portfolio');
@@ -38,17 +39,39 @@ import './styles/education-orbit.css';
 
 const sunMoonThemeToggleMount = document.querySelector('#sun-moon-theme-toggle-mount');
 let sunMoonThemeToggleRoot = null;
+let currentAppearance = (() => {
+  try {
+    const saved = window.localStorage.getItem('portfolio-universe-theme');
+    return saved === 'dark' || saved === 'light' ? saved : 'light';
+  } catch {
+    return 'light';
+  }
+})();
+
+function setPortfolioAppearance(nextTheme) {
+  currentAppearance = nextTheme === 'dark' ? 'dark' : 'light';
+  document.documentElement.classList.toggle('dark', currentAppearance === 'dark');
+  document.documentElement.dataset.appearance = currentAppearance;
+  try {
+    window.localStorage.setItem('portfolio-universe-theme', currentAppearance);
+  } catch {}
+  if (sunMoonThemeToggleRoot) {
+    sunMoonThemeToggleRoot.render(createElement(SunMoonThemeToggle, {
+      size: 40,
+      duration: 1740,
+      theme: currentAppearance,
+      onThemeChange: setPortfolioAppearance,
+      syncDocument: true,
+      storageKey: 'portfolio-universe-theme',
+      title: 'Toggle light or dark theme',
+      className: 'sun-moon-theme-toggle--header'
+    }));
+  }
+}
+
 if (sunMoonThemeToggleMount) {
   sunMoonThemeToggleRoot = createRoot(sunMoonThemeToggleMount);
-  sunMoonThemeToggleRoot.render(createElement(SunMoonThemeToggle, {
-    size: 40,
-    duration: 1740,
-    defaultTheme: 'light',
-    syncDocument: true,
-    storageKey: 'portfolio-universe-theme',
-    title: 'Toggle light or dark theme',
-    className: 'sun-moon-theme-toggle--header'
-  }));
+  setPortfolioAppearance(currentAppearance);
 }
 
 root.innerHTML = `
@@ -199,16 +222,60 @@ root.innerHTML = `
           <a class="education-detail__map" data-education-map target="_blank" rel="noopener noreferrer" hidden>Open location in Maps ↗</a>
         </article>
       </div>
-      <h3 class="story-subheading" id="recognition" style="margin-top: 64px; font-family: var(--font-display); font-size: 2.2rem; font-weight: 400;">Recognition & achievements</h3>
-      <div class="space-recognition">
-        ${profile.achievements.map(item => `
-          <article>
-            <p class="space-kicker">${html(item.date)}</p>
-            <h3>${html(item.title)}</h3>
-            <p>${html(item.organization)}</p>
-            <p>${html(item.description)}</p>
-          </article>
-        `).join('')}
+      <div class="recognition-showcase" aria-labelledby="recognition">
+        <div class="recognition-showcase__header">
+          <div>
+            <p class="space-kicker">HONORS &amp; MILESTONES</p>
+            <h3 class="story-subheading" id="recognition">Recognition &amp; achievements</h3>
+          </div>
+          <div class="recognition-stats-strip" role="list" aria-label="Key engineering milestones">
+            ${profile.stats.map(stat => `
+              <div class="recognition-stat-pill" role="listitem">
+                <strong>${html(stat.value)}</strong>
+                <span>${html(stat.label)}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+        <div class="space-recognition recognition-plaques">
+          ${profile.achievements.map((item, index) => {
+            const isPrismiq = /prismiq/i.test(item.title);
+            const watermark = isPrismiq ? 'PRISMIQ' : "'25";
+            const cleanDescription = isPrismiq
+              ? item.description.replace(/\s*Showcase:\s*prismiq26\.vercel\.app/i, '')
+              : item.description;
+            const bgPhoto = isPrismiq
+              ? '/images/Mission_Possible_group_All.jpg'
+              : null;
+            return `
+              <article class="recognition-plaque recognition-plaque--${index === 0 ? 'gold' : 'emerald'} ${bgPhoto ? 'has-bg-photo' : ''}" data-recognition-plaque>
+                ${bgPhoto ? `
+                  <span class="recognition-plaque__bg" aria-hidden="true">
+                    <img src="${bgPhoto}" alt="PrismIQ team holding the Mission Possible 2026 trophy at OWLSure ValueMomentum" loading="eager" decoding="async">
+                    <span class="recognition-plaque__bg-scrim"></span>
+                  </span>
+                ` : ''}
+                <span class="recognition-plaque__sheen" aria-hidden="true"></span>
+                ${bgPhoto ? '' : `<span class="recognition-plaque__watermark" aria-hidden="true">${watermark}</span>`}
+                <div class="recognition-plaque__top">
+                  <span class="recognition-plaque__badge">${html(item.badge || 'Achievement')}</span>
+                  <span class="recognition-plaque__date">${html(item.date)}</span>
+                </div>
+                <h4 class="recognition-plaque__title">${html(item.title)}</h4>
+                <p class="recognition-plaque__meta">
+                  <span>${html(item.organization)}</span>
+                  ${item.location ? `<span class="recognition-plaque__dot" aria-hidden="true">·</span><span>${html(item.location)}</span>` : ''}
+                </p>
+                <p class="recognition-plaque__desc">${html(cleanDescription)}</p>
+                <div class="recognition-plaque__footer">
+                  ${isPrismiq && profile.links?.prismiq
+                    ? `<a class="recognition-plaque__cta" href="${html(profile.links.prismiq)}" target="_blank" rel="noopener noreferrer">Open PrismIQ Showcase <span aria-hidden="true">↗</span></a>`
+                    : `<span class="recognition-plaque__tag">24-Hour Hackathon · 1st Prize</span>`}
+                </div>
+              </article>
+            `;
+          }).join('')}
+        </div>
       </div>
     </div>
   </section>
@@ -275,7 +342,7 @@ root.innerHTML = `
     </div>
   </section>
 
-  <footer class="space-contact space-section" id="contact">
+  <footer class="space-contact space-section has-animated-footer" id="contact">
     <div class="space-content">
       <p class="space-kicker" data-flip-phrases="THE NEXT CHAPTER|FROM IDEA TO IMPACT|LET'S BUILD WHAT'S NEXT"><span class="vx-flip-fade-current">THE NEXT CHAPTER</span></p>
       <h2>Let's make<br><em>something matter.</em></h2>
@@ -291,6 +358,7 @@ root.innerHTML = `
         <a href="#top">Back to the beginning ↑</a>
       </div>
     </div>
+    <div id="animated-footer-mount" class="animated-footer-mount"></div>
   </footer>
 `;
 
@@ -342,6 +410,23 @@ if (socialFlipMount) {
 const technologyMount = root.querySelector('[data-staggered-grid="0"]');
 if (technologyMount) {
   createRoot(technologyMount).render(createElement(StaggeredGrid, { items: ALL_TECHNOLOGIES }));
+}
+
+// Render a single centered ASCII-art AnimatedFooter using Pavithran's photo at the bottom edge.
+const animatedFooterMount = document.getElementById('animated-footer-mount');
+let animatedFooterRoot = null;
+if (animatedFooterMount) {
+  animatedFooterRoot = createRoot(animatedFooterMount);
+  animatedFooterRoot.render(createElement(AnimatedFooter, {
+    headingLines: ['Pavithran S'],
+    centerImage: '/images/Pavi.jpg?v=2',
+    leftImage: '',
+    rightImage: '',
+    columns: 96,
+    cellSize: 18,
+    fontSize: 16,
+    asciiChars: '.........:::=+xX#0369'
+  }));
 }
 
 // Load real project sites as their cards approach the viewport, keeping the page fast.
@@ -444,6 +529,84 @@ if (educationOrbit) {
     targetRx = 0;
     targetRy = 0;
     if (!portalRaf) portalRaf = requestAnimationFrame(applyPortalTilt);
+  });
+
+  // Scroll-driven horizontal portal trajectory: glides in from the left as the user
+  // scrolls into #education, rests centered while exploring, and exits to the right.
+  const portalStage = educationOrbit.querySelector('.education-orbit__stage');
+  let portalScrollRaf = 0;
+  const smoothstep = t => t * t * (3 - 2 * t);
+  const clamp01 = v => Math.min(1, Math.max(0, v));
+  const updatePortalScrollTrajectory = () => {
+    portalScrollRaf = 0;
+    if (!portalStage || reduceMotionQuery.matches || educationOrbit.classList.contains('has-selection')) {
+      educationOrbit.style.setProperty('--portal-scroll-x', '0vw');
+      educationOrbit.style.setProperty('--portal-scroll-scale', '1');
+      educationOrbit.style.setProperty('--portal-scroll-opacity', '1');
+      educationOrbit.style.setProperty('--portal-scroll-ry', '0deg');
+      return;
+    }
+    const vh = window.innerHeight || 800;
+    const rect = portalStage.getBoundingClientRect();
+    const centerRatio = (rect.top + rect.height * 0.5) / Math.max(1, vh);
+
+    let tx = 0;
+    let opacity = 1;
+    let scale = 1;
+    let ry = 0;
+
+    if (centerRatio > 0.64) {
+      const e = smoothstep(clamp01((centerRatio - 0.64) / 0.55));
+      tx = -e * 34;
+      opacity = 1 - e * 0.92;
+      scale = 1 - e * 0.14;
+      ry = e * 14;
+    } else if (centerRatio < 0.34) {
+      const x = smoothstep(clamp01((0.34 - centerRatio) / 0.55));
+      tx = x * 36;
+      opacity = 1 - x * 0.92;
+      scale = 1 - x * 0.14;
+      ry = -x * 14;
+    }
+
+    educationOrbit.style.setProperty('--portal-scroll-x', `${tx.toFixed(2)}vw`);
+    educationOrbit.style.setProperty('--portal-scroll-scale', scale.toFixed(3));
+    educationOrbit.style.setProperty('--portal-scroll-opacity', opacity.toFixed(3));
+    educationOrbit.style.setProperty('--portal-scroll-ry', `${ry.toFixed(2)}deg`);
+  };
+  const schedulePortalScroll = () => {
+    if (!portalScrollRaf) portalScrollRaf = requestAnimationFrame(updatePortalScrollTrajectory);
+  };
+  lenis.on('scroll', schedulePortalScroll);
+  window.addEventListener('scroll', schedulePortalScroll, { passive: true });
+  window.addEventListener('resize', schedulePortalScroll, { passive: true });
+  reduceMotionQuery.addEventListener?.('change', schedulePortalScroll);
+  educationCards.forEach(card => card.addEventListener('click', schedulePortalScroll));
+  educationDetail.querySelector('[data-education-back]').addEventListener('click', schedulePortalScroll);
+  updatePortalScrollTrajectory();
+}
+
+// 3D Glass Honor Plaque pointer tilt & specular sheen
+const recognitionPlaques = [...root.querySelectorAll('[data-recognition-plaque]')];
+if (recognitionPlaques.length) {
+  const plaqueReduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  recognitionPlaques.forEach(plaque => {
+    plaque.addEventListener('pointermove', event => {
+      if (plaqueReduceMotion.matches || event.pointerType !== 'mouse') return;
+      const rect = plaque.getBoundingClientRect();
+      const px = (event.clientX - rect.left) / Math.max(1, rect.width);
+      const py = (event.clientY - rect.top) / Math.max(1, rect.height);
+      plaque.style.setProperty('--spot-x', `${(px * 100).toFixed(1)}%`);
+      plaque.style.setProperty('--spot-y', `${(py * 100).toFixed(1)}%`);
+      plaque.style.setProperty('--plaque-ry', `${((px - 0.5) * 9).toFixed(2)}deg`);
+      plaque.style.setProperty('--plaque-rx', `${((0.5 - py) * 7).toFixed(2)}deg`);
+    }, { passive: true });
+    plaque.addEventListener('pointerleave', () => {
+      plaque.style.setProperty('--plaque-rx', '0deg');
+      plaque.style.setProperty('--plaque-ry', '0deg');
+      plaque.style.setProperty('--spot-x', '50%');
+      plaque.style.setProperty('--spot-y', '50%');
+    });
   });
 }
 
@@ -657,8 +820,6 @@ if (certificationGrid) {
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const horizontalRailDefinitions = [
   ['.space-experience', 'WORK EXPERIENCE'],
-  ['.space-recognition', 'RECOGNITION & ACHIEVEMENTS'],
-
 ];
 const horizontalStoryRails = [];
 const horizontalStoryStages = [];
@@ -1049,6 +1210,7 @@ function chooseNormalMode() {
   experienceMode = 'normal';
   document.body.classList.remove('experience-mode-pending', 'experience-animation');
   document.body.classList.add('experience-normal');
+  setPortfolioAppearance('light');
   if (speedometerOverlay) {
     speedometerOverlay.hidden = true;
     speedometerOverlay.setAttribute('aria-hidden', 'true');
@@ -1065,6 +1227,7 @@ function chooseAnimationMode() {
   experienceMode = 'animation';
   document.body.classList.remove('experience-mode-pending', 'experience-normal');
   document.body.classList.add('experience-animation');
+  setPortfolioAppearance('dark');
   closeExperienceChoice();
   // The speedometer already ran before this choice. Start cinematic effects only now.
   initializeAnimationExperience();
@@ -1273,6 +1436,7 @@ if (import.meta.hot) {
     interactiveParticlesRoot?.unmount();
     professionalLiquidMetalRoot?.unmount();
     socialFlipRoot?.unmount();
+    animatedFooterRoot?.unmount();
     textEffects?.dispose();
     horizontalStoryResizeObserver?.disconnect();
     if (horizontalStoryFrame !== null) cancelAnimationFrame(horizontalStoryFrame);

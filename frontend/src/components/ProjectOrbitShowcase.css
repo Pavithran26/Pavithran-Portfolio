@@ -1121,3 +1121,228 @@
   }
 }
 
+/* Light theme adaptation: align Project Orbit with the white-and-emerald portfolio palette. */
+html:not([data-appearance="dark"]) #work .project-orbit-showcase,
+html[data-appearance="light"] #work .project-orbit-showcase {
+  color: #183b28 !important;
+  background: #f5faf6 !important;
+  border-color: rgba(22, 131, 75, .16) !important;
+  box-shadow: none !important;
+}
+
+html:not([data-appearance="dark"]) #work .project-orbit-universe,
+html[data-appearance="light"] #work .project-orbit-universe {
+  background:
+    radial-gradient(ellipse at 50% 50%, rgba(22, 131, 75, .085), transparent 44%),
+    radial-gradient(ellipse at 14% 0%, rgba(112, 223, 161, .14), transparent 44%),
+    radial-gradient(ellipse at 86% 90%, rgba(13, 148, 136, .08), transparent 46%),
+    linear-gradient(180deg, #ffffff 0%, #f5faf6 54%, #eef7f0 100%) !important;
+}
+
+html:not([data-appearance="dark"]) #work .project-orbit-eyebrow,
+html[data-appearance="light"] #work .project-orbit-eyebrow {
+  color: #16834b !important;
+}
+
+html:not([data-appearance="dark"]) #work .project-orbit-live,
+html[data-appearance="light"] #work .project-orbit-live {
+  color: #3f644d !important;
+}
+
+html:not([data-appearance="dark"]) #work .project-orbit-nebula,
+html[data-appearance="light"] #work .project-orbit-nebula {
+  background:
+    radial-gradient(circle, rgba(22, 131, 75, .13) 0%, rgba(112, 223, 161, .08) 28%, transparent 66%) !important;
+}
+
+html:not([data-appearance="dark"]) #work .project-orbit-stars,
+html[data-appearance="light"] #work .project-orbit-stars {
+  opacity: .55;
+  background-image:
+    radial-gradient(circle at 8% 38%, rgba(13, 148, 136, .52) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 17% 64%, rgba(99, 102, 241, .38) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 29% 22%, rgba(22, 131, 75, .42) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 39% 74%, rgba(22, 131, 75, .48) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 52% 14%, rgba(139, 92, 246, .38) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 68% 30%, rgba(14, 165, 233, .45) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 78% 70%, rgba(217, 119, 6, .42) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 90% 47%, rgba(13, 148, 136, .45) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 88% 20%, rgba(22, 131, 75, .36) 0 1.5px, transparent 2.5px);
+}
+
+html:not([data-appearance="dark"]) #work .project-orbit-ring--1,
+html:not([data-appearance="dark"]) #work .project-orbit-ring--2,
+html:not([data-appearance="dark"]) #work .project-orbit-ring--3,
+html:not([data-appearance="dark"]) #work .project-orbit-ring--4,
+html:not([data-appearance="dark"]) #work .project-orbit-ring--5,
+html:not([data-appearance="dark"]) #work .project-orbit-ring--6,
+html:not([data-appearance="dark"]) #work .project-orbit-ring--7,
+html:not([data-appearance="dark"]) #work .project-orbit-ring--8,
+html[data-appearance="light"] #work .project-orbit-ring--1,
+html[data-appearance="light"] #work .project-orbit-ring--2,
+html[data-appearance="light"] #work .project-orbit-ring--3,
+html[data-appearance="light"] #work .project-orbit-ring--4,
+html[data-appearance="light"] #work .project-orbit-ring--5,
+html[data-appearance="light"] #work .project-orbit-ring--6,
+html[data-appearance="light"] #work .project-orbit-ring--7,
+html[data-appearance="light"] #work .project-orbit-ring--8 {
+  border-color: rgba(22, 131, 75, .2) !important;
+  box-shadow: none !important;
+}
+
+html:not([data-appearance="dark"]) #work .project-orbit-ring--1,
+html[data-appearance="light"] #work .project-orbit-ring--1 {
+  border-color: rgba(13, 148, 136, .34) !important;
+}
+
+html:not([data-appearance="dark"]) #work .project-orbit-node,
+html[data-appearance="light"] #work .project-orbit-node {
+  border-color: rgba(22, 131, 75, .2) !important;
+  color: #183b28 !important;
+  background: rgba(255, 255, 255, .94) !important;
+  box-shadow:
+    0 8px 22px rgba(24, 80, 44, .1),
+    0 2px 6px rgba(24, 80, 44, .06),
+    inset 0 1px 0 rgba(255, 255, 255, .98) !important;
+}
+
+html:not([data-appearance="dark"]) #work .project-orbit-node:hover,
+html:not([data-appearance="dark"]) #work .project-orbit-node:focus-visible,
+html[data-appearance="light"] #work .project-orbit-node:hover,
+html[data-appearance="light"] #work .project-orbit-node:focus-visible {
+  border-color: color-mix(in srgb, var(--node-accent, #16834b) 70%, #16834b) !important;
+  box-shadow:
+    0 12px 26px rgba(22, 100, 56, .16),
+    0 0 0 2px color-mix(in srgb, var(--node-accent, #16834b) 24%, transparent) !important;
+}
+
+html:not([data-appearance="dark"]) #work .project-orbit-node.is-active,
+html[data-appearance="light"] #work .project-orbit-node.is-active {
+  border-color: color-mix(in srgb, var(--node-accent, #16834b) 78%, #0f5831) !important;
+  color: #102d1d !important;
+  background: color-mix(in srgb, var(--node-accent, #16834b) 14%, #ffffff) !important;
+  box-shadow:
+    0 12px 28px rgba(22, 100, 56, .16),
+    0 0 0 1px color-mix(in srgb, var(--node-accent, #16834b) 25%, transparent) !important;
+}
+
+html:not([data-appearance="dark"]) #work .project-orbit-node-mark,
+html[data-appearance="light"] #work .project-orbit-node-mark {
+  color: color-mix(in srgb, var(--node-accent, #16834b) 62%, #0e4a2b) !important;
+  filter: none !important;
+}
+
+html:not([data-appearance="dark"]) #work .project-orbit-core,
+html[data-appearance="light"] #work .project-orbit-core {
+  border-color: rgba(22, 131, 75, .42) !important;
+  color: #16834b !important;
+  background: radial-gradient(circle at 36% 27%, #ffffff, #e4f4ea 74%) !important;
+  box-shadow:
+    0 0 0 1px rgba(22, 131, 75, .12),
+    0 12px 34px rgba(22, 131, 75, .18),
+    inset 0 2px 10px rgba(255, 255, 255, .9) !important;
+}
+
+html:not([data-appearance="dark"]) #work .project-orbit-core-halo,
+html[data-appearance="light"] #work .project-orbit-core-halo {
+  border-color: rgba(22, 131, 75, .24) !important;
+  box-shadow: 0 0 22px rgba(22, 131, 75, .12) !important;
+}
+
+html:not([data-appearance="dark"]) #work .project-orbit-core-mark,
+html[data-appearance="light"] #work .project-orbit-core-mark {
+  color: #16834b !important;
+}
+
+html:not([data-appearance="dark"]) #work .project-orbit-core-label,
+html[data-appearance="light"] #work .project-orbit-core-label {
+  color: #1d6b42 !important;
+}
+
+html:not([data-appearance="dark"]) .project-orbit-modal-backdrop,
+html[data-appearance="light"] .project-orbit-modal-backdrop {
+  background: rgba(236, 245, 239, .74) !important;
+}
+
+html:not([data-appearance="dark"]) .project-orbit-modal,
+html[data-appearance="light"] .project-orbit-modal {
+  border-color: rgba(22, 131, 75, .24) !important;
+  color: #193b28 !important;
+  background:
+    radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--active-project-accent, #16834b) 14%, transparent), transparent 52%),
+    linear-gradient(145deg, #ffffff, #f3faf5 75%) !important;
+  box-shadow: 0 28px 90px rgba(20, 68, 38, .18) !important;
+}
+
+html:not([data-appearance="dark"]) .project-orbit-modal-header,
+html[data-appearance="light"] .project-orbit-modal-header {
+  border-bottom-color: rgba(22, 131, 75, .14) !important;
+  background: rgba(244, 250, 246, .88) !important;
+}
+
+html:not([data-appearance="dark"]) .project-orbit-modal-eyebrow,
+html[data-appearance="light"] .project-orbit-modal-eyebrow {
+  color: #3d6b4e !important;
+}
+
+html:not([data-appearance="dark"]) .project-orbit-modal-close,
+html[data-appearance="light"] .project-orbit-modal-close {
+  border-color: rgba(22, 131, 75, .22) !important;
+  color: #183b28 !important;
+  background: #ffffff !important;
+}
+
+html:not([data-appearance="dark"]) .project-orbit-modal-scroll > h2,
+html[data-appearance="light"] .project-orbit-modal-scroll > h2 {
+  color: #173d29 !important;
+}
+
+html:not([data-appearance="dark"]) .project-orbit-modal-scroll .project-orbit-detail-badge,
+html[data-appearance="light"] .project-orbit-modal-scroll .project-orbit-detail-badge {
+  color: #16834b !important;
+}
+
+html:not([data-appearance="dark"]) .project-orbit-modal-scroll .project-orbit-tagline,
+html[data-appearance="light"] .project-orbit-modal-scroll .project-orbit-tagline {
+  color: #216b42 !important;
+}
+
+html:not([data-appearance="dark"]) .project-orbit-modal-scroll .project-orbit-overview,
+html:not([data-appearance="dark"]) .project-orbit-modal-scroll .project-orbit-detail-grid p,
+html:not([data-appearance="dark"]) .project-orbit-modal-scroll .project-orbit-highlights li,
+html[data-appearance="light"] .project-orbit-modal-scroll .project-orbit-overview,
+html[data-appearance="light"] .project-orbit-modal-scroll .project-orbit-detail-grid p,
+html[data-appearance="light"] .project-orbit-modal-scroll .project-orbit-highlights li {
+  color: #466150 !important;
+}
+
+html:not([data-appearance="dark"]) .project-orbit-modal-scroll .project-orbit-detail-grid h3,
+html:not([data-appearance="dark"]) .project-orbit-modal-scroll .project-orbit-highlights h3,
+html:not([data-appearance="dark"]) .project-orbit-modal-scroll .project-orbit-tech-section h3,
+html[data-appearance="light"] .project-orbit-modal-scroll .project-orbit-detail-grid h3,
+html[data-appearance="light"] .project-orbit-modal-scroll .project-orbit-highlights h3,
+html[data-appearance="light"] .project-orbit-modal-scroll .project-orbit-tech-section h3 {
+  color: #176c3d !important;
+}
+
+html:not([data-appearance="dark"]) .project-orbit-modal-scroll .project-orbit-scope-note,
+html[data-appearance="light"] .project-orbit-modal-scroll .project-orbit-scope-note {
+  color: #3f5c4a !important;
+  background: #edf7f0 !important;
+  border-left-color: #16834b !important;
+}
+
+html:not([data-appearance="dark"]) .project-orbit-modal-scroll .project-orbit-tech-list span,
+html[data-appearance="light"] .project-orbit-modal-scroll .project-orbit-tech-list span {
+  border-color: rgba(22, 131, 75, .2) !important;
+  color: #194d30 !important;
+  background: #eef8f1 !important;
+}
+
+html:not([data-appearance="dark"]) .project-orbit-modal-scroll .project-orbit-secondary-action,
+html[data-appearance="light"] .project-orbit-modal-scroll .project-orbit-secondary-action {
+  border-color: rgba(22, 131, 75, .28) !important;
+  color: #176c3d !important;
+  background: #f2faf4 !important;
+}
+

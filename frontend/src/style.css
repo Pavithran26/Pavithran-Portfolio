@@ -7956,6 +7956,16 @@ html[data-appearance="dark"] body.experience-normal .space-socials a {
 }
 
 /* Light choice also works from Animation mode, without removing the selected experience. */
+html[data-appearance="light"] body.experience-animation {
+  color-scheme: light;
+  background: #f5faf6 !important;
+  color: #193b28 !important;
+}
+html[data-appearance="light"] body.experience-animation #transformers-viewport,
+html[data-appearance="light"] body.experience-animation .universe,
+html[data-appearance="light"] body.experience-animation .universe-darkness {
+  opacity: 0.08 !important;
+}
 html[data-appearance="light"] body.experience-animation .space-header {
   border-bottom-color: rgba(43,114,65,.2) !important;
   background: rgba(249,253,250,.94) !important;
@@ -7973,19 +7983,45 @@ html[data-appearance="light"] body.experience-animation .space-intro {
     radial-gradient(ellipse at 78% 36%, rgba(56,157,91,.11), transparent 34%),
     linear-gradient(125deg, #fff 0%, #f7fbf8 58%, #edf7f0 100%) !important;
 }
+html[data-appearance="light"] body.experience-animation .space-section,
+html[data-appearance="light"] body.experience-animation .world-section,
+html[data-appearance="light"] body.experience-animation .space-about,
+html[data-appearance="light"] body.experience-animation .space-certifications,
+html[data-appearance="light"] body.experience-animation .space-dawn,
+html[data-appearance="light"] body.experience-animation .space-contact {
+  color: #193b28 !important;
+  background: linear-gradient(180deg, #f8fcf9 0%, #f2f8f4 100%) !important;
+  border-bottom: 1px solid #e2ece4;
+}
+html[data-appearance="light"] body.experience-animation .space-kicker {
+  color: #2c6f46 !important;
+  -webkit-text-fill-color: #2c6f46 !important;
+  text-shadow: none !important;
+}
 html[data-appearance="light"] body.experience-animation .intro-identity h1,
 html[data-appearance="light"] body.experience-animation .space-content h2,
-html[data-appearance="light"] body.experience-animation .space-section h2 {
+html[data-appearance="light"] body.experience-animation .space-section h2,
+html[data-appearance="light"] body.experience-animation .world-copy h2,
+html[data-appearance="light"] body.experience-animation .space-contact h2 {
   color: #173e29 !important;
   -webkit-text-fill-color: #173e29 !important;
   text-shadow: none !important;
 }
+html[data-appearance="light"] body.experience-animation .space-section h2 em,
+html[data-appearance="light"] body.experience-animation .world-copy h2 em {
+  color: #16834b !important;
+  -webkit-text-fill-color: #16834b !important;
+}
 html[data-appearance="light"] body.experience-animation .intro-identity > p:not(.space-kicker),
 html[data-appearance="light"] body.experience-animation .space-content > p,
+html[data-appearance="light"] body.experience-animation .world-tagline,
+html[data-appearance="light"] body.experience-animation .world-description,
 html[data-appearance="light"] body.experience-animation .project-summary,
-html[data-appearance="light"] body.experience-animation .project-description {
+html[data-appearance="light"] body.experience-animation .project-description,
+html[data-appearance="light"] body.experience-animation .space-contact p {
   color: #43674d !important;
   -webkit-text-fill-color: #43674d !important;
+  text-shadow: none !important;
 }
 html[data-appearance="light"] body.experience-animation .hero-project-showcase,
 html[data-appearance="light"] body.experience-animation .space-projects .project-destination,
@@ -7996,6 +8032,47 @@ html[data-appearance="light"] body.experience-animation .space-certifications .c
   border-color: rgba(43,114,65,.2) !important;
   background-color: rgba(248,253,249,.94) !important;
   color: #244c31 !important;
+}
+html[data-appearance="light"] body.experience-animation .space-experience article h3,
+html[data-appearance="light"] body.experience-animation .certification-card-title,
+html[data-appearance="light"] body.experience-animation .space-email {
+  color: #173e29 !important;
+  -webkit-text-fill-color: #173e29 !important;
+}
+html[data-appearance="light"] body.experience-animation .space-text-link,
+html[data-appearance="light"] body.experience-animation .space-colophon,
+html[data-appearance="light"] body.experience-animation .space-colophon a,
+html[data-appearance="light"] body.experience-animation .space-colophon button {
+  color: #176c3d !important;
+  border-color: #c0d9c8 !important;
+}
+html[data-appearance="light"] body.experience-animation .staggered-tech-toolbar {
+  border-color: #d2e6d7 !important;
+  background: linear-gradient(145deg, #ffffff, #f0f8f2) !important;
+}
+html[data-appearance="light"] body.experience-animation .staggered-tech-toolbar__summary strong {
+  color: #193b28 !important;
+}
+html[data-appearance="light"] body.experience-animation .staggered-tech-filter {
+  color: #3d6848 !important;
+  border-color: #d2e5d6 !important;
+  background: #ffffff !important;
+}
+html[data-appearance="light"] body.experience-animation .staggered-tech-filter.is-active {
+  color: #ffffff !important;
+  border-color: #16834b !important;
+  background: #16834b !important;
+}
+html[data-appearance="light"] body.experience-animation .staggered-tech-card {
+  color: #1c4029 !important;
+  border-color: #d2e4d6 !important;
+  background: linear-gradient(145deg, #ffffff, #f3f9f4) !important;
+}
+html[data-appearance="light"] body.experience-animation .staggered-tech-card__title {
+  color: #193b28 !important;
+}
+html[data-appearance="light"] body.experience-animation .staggered-tech-card__description {
+  color: #5b7561 !important;
 }
 html[data-appearance="light"] body.experience-animation .hero-showcase-copy h2,
 html[data-appearance="light"] body.experience-animation .hero-project-choice-name {
@@ -8382,4 +8459,112 @@ body .space-intro.has-project-showcase #intro-typing-keyboard-mount .tk-screen {
   .world-section-tools .staggered-tech-search-row {
     justify-self: start;
   }
+}
+
+/* Empty-state contrast inside Technology Index */
+.staggered-tech-empty {
+  grid-column: 1 / -1;
+  margin: 8px 0 4px;
+  padding: 20px 22px;
+  border: 1px dashed #b9d6c2;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.86);
+  color: #193b28 !important;
+  -webkit-text-fill-color: #193b28 !important;
+  font: 500 0.94rem/1.5 'Outfit', sans-serif;
+  text-align: center;
+  text-shadow: none !important;
+  filter: none !important;
+  opacity: 1 !important;
+}
+html:not([data-appearance="light"]) body.experience-animation .staggered-tech-empty,
+html[data-appearance="dark"] .staggered-tech-empty {
+  border-color: rgba(139, 215, 166, 0.28);
+  background: rgba(10, 26, 16, 0.72);
+  color: #dff3e4 !important;
+  -webkit-text-fill-color: #dff3e4 !important;
+}
+
+/* Technology Index Load More / Collapse control after the first 5 rows */
+.staggered-tech-load-more-wrap {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin-top: clamp(24px, 3vw, 34px);
+}
+.staggered-tech-load-more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 10px 22px;
+  border: 1px solid rgba(194, 249, 112, 0.44);
+  border-radius: 999px;
+  background: rgba(11, 24, 15, 0.88);
+  color: #e9f8e8;
+  font: 600 0.84rem/1 'Outfit', sans-serif;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(12px);
+  transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+.staggered-tech-load-more small {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(194, 249, 112, 0.16);
+  color: #c2f970;
+  font: 700 0.72rem/1 'Fira Code', monospace;
+}
+.staggered-tech-load-more:hover,
+.staggered-tech-load-more:focus-visible {
+  transform: translateY(-2px);
+  border-color: rgba(194, 249, 112, 0.9);
+  background: rgba(20, 44, 27, 0.96);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.3), 0 0 22px rgba(194, 249, 112, 0.18);
+  outline: none;
+}
+html[data-appearance="light"] .staggered-tech-load-more,
+body.experience-normal .staggered-tech-load-more {
+  border-color: #b7d9c1;
+  background: linear-gradient(145deg, #ffffff, #eef7f0);
+  color: #175c35;
+  box-shadow: 0 8px 22px rgba(24, 80, 44, 0.08), inset 0 1px 0 #ffffff;
+}
+html[data-appearance="light"] .staggered-tech-load-more small,
+body.experience-normal .staggered-tech-load-more small {
+  background: #e1f3e6;
+  color: #16834b;
+}
+html[data-appearance="light"] .staggered-tech-load-more:hover,
+html[data-appearance="light"] .staggered-tech-load-more:focus-visible,
+body.experience-normal .staggered-tech-load-more:hover,
+body.experience-normal .staggered-tech-load-more:focus-visible {
+  border-color: #16834b;
+  background: #16834b;
+  color: #ffffff;
+  box-shadow: 0 12px 26px rgba(22, 131, 75, 0.2);
+}
+html[data-appearance="light"] .staggered-tech-load-more:hover small,
+html[data-appearance="light"] .staggered-tech-load-more:focus-visible small,
+body.experience-normal .staggered-tech-load-more:hover small,
+body.experience-normal .staggered-tech-load-more:focus-visible small {
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+}
+html[data-appearance="dark"] body.experience-normal .staggered-tech-load-more {
+  border-color: rgba(139, 215, 166, 0.34);
+  background: #0c2215;
+  color: #d9f0df;
+}
+html[data-appearance="dark"] body.experience-normal .staggered-tech-load-more small {
+  background: rgba(112, 223, 161, 0.14);
+  color: #8cf0b0;
+}
+html[data-appearance="dark"] body.experience-normal .staggered-tech-load-more:hover,
+html[data-appearance="dark"] body.experience-normal .staggered-tech-load-more:focus-visible {
+  border-color: #70dfa1;
+  background: #133822;
+  color: #ffffff;
 }
