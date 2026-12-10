@@ -36,6 +36,7 @@ import { AnimatedFooter } from './components/ui/animated-footer.tsx';
 
 const root = document.querySelector('#portfolio');
 import './styles/education-orbit.css';
+import './styles/dawn-flight.css';
 
 const sunMoonThemeToggleMount = document.querySelector('#sun-moon-theme-toggle-mount');
 let sunMoonThemeToggleRoot = null;
@@ -332,12 +333,71 @@ root.innerHTML = `
   </section>
 
   <section class="space-dawn space-section" id="dawn" aria-labelledby="dawn-title">
-    <div class="space-content">
-      <p class="space-kicker">A CONVERSATION, IF YOU'RE CURIOUS</p>
-      <h2 id="dawn-title">Meet <em>DAWN.</em></h2>
-      <p class="section-intro">An AI guide grounded in my real projects, codebase architectures, and technical experience. Ask a question and explore the work interactively.</p>
-      <div class="space-actions">
-        <button type="button" class="space-text-link" data-dialog="dawn">Open conversation with DAWN <span aria-hidden="true">↗</span></button>
+    <div class="space-content dawn-flight-stage">
+      <div class="dawn-stage-telemetry">
+        <span class="dawn-stage-status">
+          <span class="dawn-status-beacon" aria-hidden="true"></span>
+          <span>DAWN RAG · LIVE 2026</span>
+        </span>
+        <div class="dawn-stage-nav-tags">
+          <button type="button" class="dawn-stage-tag" data-ask="Explain how the DAWN RAG pipeline works">ARCHITECTURE</button>
+          <button type="button" class="dawn-stage-tag" data-dialog="dawn">ASK DAWN</button>
+        </div>
+      </div>
+
+      <div class="dawn-hero-canvas">
+        <h2 id="dawn-title" class="dawn-display-wordmark">MEET <em>DAWN.</em></h2>
+
+        <svg class="dawn-flight-svg" viewBox="0 0 1200 620" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          <path
+            class="dawn-flight-track-glow"
+            d="M -40 138 C 195 232, 390 278, 535 256 C 650 236, 658 102, 538 96 C 436 90, 412 222, 540 318 C 685 426, 860 472, 1086 522"
+          />
+          <path
+            id="dawn-flight-path"
+            class="dawn-flight-track"
+            d="M -40 138 C 195 232, 390 278, 535 256 C 650 236, 658 102, 538 96 C 436 90, 412 222, 540 318 C 685 426, 860 472, 1086 522"
+          />
+          <circle class="dawn-flight-dot" cx="556" cy="442" r="3" />
+          <circle class="dawn-flight-dot" cx="878" cy="248" r="2.5" />
+          <circle class="dawn-flight-dot dawn-flight-dot--accent" cx="1012" cy="592" r="4.5" />
+
+          <g id="dawn-airplane-marker" class="dawn-airplane-group" transform="translate(1038, 511) rotate(13)" role="button" tabindex="0" data-dialog="dawn" aria-label="Ask DAWN AI">
+            <circle cx="0" cy="0" r="24" fill="transparent" />
+            <path
+              fill="currentColor"
+              d="M 18 0 L 8 -2.6 L 2.5 -15 L -1 -15 L 1.6 -2.6 L -9.5 -1.8 L -14 -7 L -16.8 -7 L -13.6 0 L -16.8 7 L -14 7 L -9.5 1.8 L 1.6 2.6 L -1 15 L 2.5 15 L 8 2.6 Z"
+            />
+          </g>
+
+          <g id="dawn-plane-tooltip" class="dawn-plane-tooltip" transform="translate(1038, 476)" role="button" data-dialog="dawn" aria-label="Open DAWN AI conversation">
+            <rect class="dawn-plane-tooltip-bg" x="-54" y="-26" width="108" height="24" rx="12" />
+            <path class="dawn-plane-tooltip-arrow" d="M -5 -2 L 0 4 L 5 -2 Z" />
+            <text class="dawn-plane-tooltip-text" x="0" y="-10" text-anchor="middle">ASK DAWN ↗</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="dawn-stage-footer">
+        <div class="dawn-manifesto-col">
+          <p class="dawn-manifesto-copy">
+            AN AI PORTFOLIO GUIDE<br>
+            GROUNDED IN MY REAL PROJECTS,<br>
+            CODEBASE ARCHITECTURES, AND<br>
+            ENGINEERING EXPERIENCE.
+          </p>
+        </div>
+
+        <button type="button" class="dawn-orbital-target" data-dialog="dawn" aria-label="Launch DAWN AI Assistant">
+          <span class="dawn-orbit-ring dawn-orbit-ring--outer" aria-hidden="true">
+            <span class="dawn-orbit-planet"></span>
+          </span>
+          <span class="dawn-orbit-ring dawn-orbit-ring--inner" aria-hidden="true"></span>
+          <span class="dawn-core-badge">
+            ${getClaraEyeAvatarHtml(48)}
+            <span class="dawn-core-caption">LAUNCH DAWN ↗</span>
+          </span>
+        </button>
       </div>
     </div>
   </section>
@@ -444,20 +504,35 @@ const lenis = new Lenis({
   infinite: false,
 });
 
-// Interactive education orbit: cards remain available while a selected institution is expanded.
+// Interactive education orbit: clicking any school or college launches the 3D Interactive Book reader.
 const educationOrbit = root.querySelector('[data-education-orbit]');
+let educationBookRoot = null;
+let educationBookHost = null;
 if (educationOrbit) {
   const educationCards = [...educationOrbit.querySelectorAll('[data-education-card]')];
   const educationDetail = educationOrbit.querySelector('#education-detail');
-  const educationFields = {
-    period: educationDetail.querySelector('[data-education-period]'),
-    institution: educationDetail.querySelector('[data-education-institution]'),
-    degree: educationDetail.querySelector('[data-education-degree]'),
-    location: educationDetail.querySelector('[data-education-location]'),
-    highlights: educationDetail.querySelector('[data-education-highlights]'),
-    map: educationDetail.querySelector('[data-education-map]')
+
+  const closeEducation = () => {
+    educationOrbit.classList.remove('has-selection');
+    delete educationOrbit.dataset.active;
+    if (educationDetail) educationDetail.hidden = true;
+    educationCards.forEach(card => {
+      card.classList.remove('is-selected');
+      card.setAttribute('aria-expanded', 'false');
+      card.tabIndex = 0;
+    });
+    if (educationBookRoot) {
+      import('./components/ui/interactive-book.tsx').then(({ EducationBookModal }) => {
+        educationBookRoot?.render(createElement(EducationBookModal, {
+          open: false,
+          educationIndex: 0,
+          onClose: closeEducation
+        }));
+      });
+    }
   };
-  const openEducation = index => {
+
+  const openEducation = async index => {
     const item = profile.education[index];
     if (!item) return;
     educationOrbit.dataset.active = String(index);
@@ -466,31 +541,28 @@ if (educationOrbit) {
       const selected = cardIndex === index;
       card.classList.toggle('is-selected', selected);
       card.setAttribute('aria-expanded', String(selected));
-      card.tabIndex = selected ? 0 : -1;
     });
-    educationFields.period.textContent = item.period || item.badge || 'Education';
-    educationFields.institution.textContent = item.institution;
-    educationFields.degree.textContent = item.degree;
-    educationFields.location.textContent = item.location || 'Location not listed';
-    educationFields.highlights.textContent = item.highlights || '';
-    const mapsQuery = item.location ? encodeURIComponent(`${item.institution}, ${item.location}`) : '';
-    educationFields.map.hidden = !mapsQuery;
-    if (mapsQuery) educationFields.map.href = `https://www.google.com/maps/search/?api=1&query=${mapsQuery}`;
-    educationDetail.hidden = false;
-    educationDetail.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'nearest' });
+
+    try {
+      const { EducationBookModal } = await import('./components/ui/interactive-book.tsx');
+      if (!educationBookHost) {
+        educationBookHost = document.createElement('div');
+        educationBookHost.id = 'education-book-portal-host';
+        document.body.appendChild(educationBookHost);
+        educationBookRoot = createRoot(educationBookHost);
+      }
+      educationBookRoot.render(createElement(EducationBookModal, {
+        open: true,
+        educationIndex: index,
+        onClose: closeEducation
+      }));
+    } catch {
+      if (educationDetail) educationDetail.hidden = false;
+    }
   };
-  const closeEducation = () => {
-    educationOrbit.classList.remove('has-selection');
-    delete educationOrbit.dataset.active;
-    educationDetail.hidden = true;
-    educationCards.forEach(card => {
-      card.classList.remove('is-selected');
-      card.setAttribute('aria-expanded', 'false');
-      card.tabIndex = 0;
-    });
-  };
+
   educationCards.forEach(card => card.addEventListener('click', () => openEducation(Number(card.dataset.educationCard))));
-  educationDetail.querySelector('[data-education-back]').addEventListener('click', closeEducation);
+  educationDetail?.querySelector('[data-education-back]')?.addEventListener('click', closeEducation);
   const educationSection = root.querySelector('#education');
   if ('IntersectionObserver' in window) {
     const educationReveal = new IntersectionObserver(entries => {
@@ -1081,11 +1153,15 @@ on(window, 'pointermove', event => {
   iris.style.transform = `translate(${dx / distance * 5}px, ${dy / distance * 5}px)`;
 });
 
-// Keyboard shortcut: backtick/tilde to open terminal
+// Keyboard shortcut: backtick/tilde to toggle terminal
 on(document, 'keydown', event => {
   if (event.key !== '`' || event.ctrlKey || event.metaKey || event.altKey || event.target.closest('input, textarea, select, [contenteditable="true"]') || document.querySelector('dialog[open]')) return;
   event.preventDefault();
-  dialogs.openTerminal();
+  if (document.querySelector('.kts-root')) {
+    dialogs.closeTerminalSheet?.();
+  } else {
+    dialogs.openTerminal();
+  }
 });
 
 // Animated glass-menu icon: hamburger morphs into a close mark while the drawer is open.
@@ -1422,6 +1498,169 @@ on(window, 'keydown', (e) => {
   }
 });
 
+// Continuous looping flight + upright floating tooltip for the airplane trajectory in Meet DAWN
+function initDawnFlight(signal) {
+  const section = document.getElementById('dawn');
+  const path = document.getElementById('dawn-flight-path');
+  const plane = document.getElementById('dawn-airplane-marker');
+  const tooltip = document.getElementById('dawn-plane-tooltip');
+  if (!section || !path || !plane || typeof path.getTotalLength !== 'function') return () => {};
+
+  const totalLength = path.getTotalLength();
+  if (!Number.isFinite(totalLength) || totalLength <= 0) return () => {};
+
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const LOOP_DURATION_MS = 5800;
+  const REST_RATIO = 0.92;
+  let rafId = 0;
+  let isInView = false;
+  let isHoverPaused = false;
+  let loopProgress = REST_RATIO;
+  let lastTimestamp = 0;
+
+  const positionPlane = (ratio, fade = 1) => {
+    const clamped = Math.max(0.01, Math.min(0.99, ratio));
+    const len = clamped * totalLength;
+    const pt = path.getPointAtLength(len);
+    const ahead = path.getPointAtLength(Math.min(totalLength, len + 3));
+    const behind = path.getPointAtLength(Math.max(0, len - 3));
+    const angle = Math.atan2(ahead.y - behind.y, ahead.x - behind.x) * (180 / Math.PI);
+
+    plane.setAttribute('transform', `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)}) rotate(${angle.toFixed(1)})`);
+    plane.style.opacity = fade.toFixed(3);
+
+    if (tooltip) {
+      const tipX = Math.max(66, Math.min(1134, pt.x));
+      const tipY = Math.max(38, pt.y - 26);
+      tooltip.setAttribute('transform', `translate(${tipX.toFixed(1)}, ${tipY.toFixed(1)})`);
+      tooltip.style.opacity = fade.toFixed(3);
+    }
+  };
+
+  const stopLoop = () => {
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+    lastTimestamp = 0;
+  };
+
+  const tick = (now) => {
+    if (!isInView || isHoverPaused || document.hidden || reduceMotion.matches) {
+      rafId = 0;
+      lastTimestamp = 0;
+      return;
+    }
+
+    if (!lastTimestamp) lastTimestamp = now;
+    const dt = Math.min(64, Math.max(0, now - lastTimestamp));
+    lastTimestamp = now;
+
+    loopProgress = (loopProgress + dt / LOOP_DURATION_MS) % 1;
+
+    // Smooth entry/exit fade so each loop feels endless along the trajectory
+    let fade = 1;
+    if (loopProgress < 0.08) {
+      fade = loopProgress / 0.08;
+    } else if (loopProgress > 0.88) {
+      fade = Math.max(0, (1 - loopProgress) / 0.12);
+    }
+
+    const ratio = 0.02 + loopProgress * 0.96;
+    positionPlane(ratio, fade);
+    rafId = requestAnimationFrame(tick);
+  };
+
+  const startLoop = () => {
+    if (reduceMotion.matches) {
+      stopLoop();
+      positionPlane(REST_RATIO, 1);
+      return;
+    }
+    if (!isInView || isHoverPaused || document.hidden || rafId) return;
+    lastTimestamp = 0;
+    rafId = requestAnimationFrame(tick);
+  };
+
+  // Start near entry when first revealed; render docked neatly if reduced-motion is set.
+  loopProgress = reduceMotion.matches ? REST_RATIO : 0.06;
+  positionPlane(loopProgress, 1);
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        isInView = entry.isIntersecting;
+        section.classList.toggle('is-offscreen', !isInView);
+        if (isInView) startLoop();
+        else stopLoop();
+      }
+    },
+    { threshold: 0.15 }
+  );
+  observer.observe(section);
+
+  const pauseTargets = [plane, tooltip].filter(Boolean);
+  pauseTargets.forEach((el) => {
+    el.addEventListener(
+      'pointerenter',
+      () => {
+        isHoverPaused = true;
+        section.classList.add('is-plane-hovered');
+        stopLoop();
+      },
+      { signal }
+    );
+    el.addEventListener(
+      'pointerleave',
+      () => {
+        isHoverPaused = false;
+        section.classList.remove('is-plane-hovered');
+        startLoop();
+      },
+      { signal }
+    );
+  });
+
+  plane.addEventListener(
+    'keydown',
+    (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        dialogs.openDawn();
+      }
+    },
+    { signal }
+  );
+
+  document.addEventListener(
+    'visibilitychange',
+    () => {
+      if (document.hidden) stopLoop();
+      else startLoop();
+    },
+    { signal }
+  );
+
+  reduceMotion.addEventListener?.(
+    'change',
+    () => {
+      if (reduceMotion.matches) {
+        stopLoop();
+        positionPlane(REST_RATIO, 1);
+      } else {
+        startLoop();
+      }
+    },
+    { signal }
+  );
+
+  return () => {
+    observer.disconnect();
+    stopLoop();
+  };
+}
+const disposeDawnFlight = initDawnFlight(events.signal);
+
 // Start the performance gauge immediately on every visit. The two experience
 // choices remain hidden until the initial gauge sequence is complete (or times out).
 startPreloadWatchdog();
@@ -1440,6 +1679,7 @@ if (import.meta.hot) {
     textEffects?.dispose();
     horizontalStoryResizeObserver?.disconnect();
     if (horizontalStoryFrame !== null) cancelAnimationFrame(horizontalStoryFrame);
+    disposeDawnFlight?.();
     document.documentElement.classList.remove('has-side-scroll-reveals');
     spotlight?.dispose();
     transformersBg?.dispose();
@@ -1448,6 +1688,10 @@ if (import.meta.hot) {
     motionPhysics?.dispose();
     dialogs.request?.abort();
     dialogs.terminal?.stopMatrix();
+    dialogs.terminalSheetRoot?.unmount();
+    dialogs.terminalSheetHost?.remove();
+    educationBookRoot?.unmount();
+    educationBookHost?.remove();
     dialogs.dialog.remove();
   });
 }

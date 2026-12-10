@@ -3,6 +3,8 @@ import { TECH_STACK_LAYERS as layers } from '../data/techStackLayers.js';
 import { PROJECTS_DATA as projects } from '../data/projectsData.js';
 import { SKILLS_CATEGORIES as categories } from '../data/skillsData.js';
 import { RAGService } from '../services/ragService.js';
+import { createElement } from 'react';
+import { createRoot } from 'react-dom/client';
 import { escapeHtml as html, formatMarkdown } from '../utils/helpers.js';
 import { getClaraEyeAvatarHtml } from './ClaraWidget.js';
 import { technologyIcons } from './TechnologyIcons.js';
@@ -31,6 +33,7 @@ export class PortfolioDialogs {
   show(label, title, content, type = 'detail') {
     this.request?.abort();
     this.terminal?.stopMatrix();
+    this.closeTerminalSheet?.();
     if (this.terminalMount?.isConnected) this.terminalMount.remove();
     this.view = type;
     this.viewRevision = (this.viewRevision || 0) + 1;
@@ -370,24 +373,37 @@ export class PortfolioDialogs {
   }
 
   async openTerminal() {
-    this.show('TERMINAL', 'pavithran@ubuntu: ~', '<p id="terminal-loading" role="status">Opening terminal…</p>', 'terminal');
-    const revision = this.viewRevision;
+    this.request?.abort();
+    if (this.dialog.open) this.dialog.close();
     try {
-      if (!this.terminal) {
-        const { DevTerminalConsole } = await import('./DevTerminalConsole.js');
-        if (!this.dialog.open || this.view !== 'terminal' || this.viewRevision !== revision) return;
-        this.terminalMount = document.createElement('div'); this.terminalMount.id = 'portfolio-terminal';
-        this.body.appendChild(this.terminalMount);
-        this.terminal = new DevTerminalConsole('portfolio-terminal', { isFloating: false });
-        this.terminal.input.setAttribute('aria-label', 'Terminal command');
-        this.terminal.close = () => this.dialog.close();
+      const { TerminalSheet } = await import('./ui/terminal-sheet.tsx');
+      if (!this.terminalSheetHost) {
+        this.terminalSheetHost = document.createElement('div');
+        this.terminalSheetHost.id = 'terminal-sheet-portal-host';
+        document.body.appendChild(this.terminalSheetHost);
+        this.terminalSheetRoot = createRoot(this.terminalSheetHost);
+      }
 
-      } else this.body.appendChild(this.terminalMount);
-      const maximize = this.terminalMount.querySelector('#term-btn-max');
-      maximize.setAttribute('aria-pressed', 'false');
-      maximize.setAttribute('aria-label', 'Maximize terminal');
-      this.body.querySelector('#terminal-loading')?.remove();
-      this.terminal.input.focus({ preventScroll: true });
-    } catch { const loading = this.body.querySelector('#terminal-loading'); if (loading) loading.textContent = 'The terminal could not open. Please close this window and try again.'; }
+      const renderSheet = (isOpen) => {
+        this.terminalSheetOpen = isOpen;
+        this.terminalSheetRoot.render(
+          createElement(TerminalSheet, {
+            open: isOpen,
+            onClose: () => renderSheet(false),
+            onTerminalInstance: (instance) => {
+              this.terminal = instance;
+            },
+          })
+        );
+      };
+
+      this.closeTerminalSheet = () => {
+        if (this.terminalSheetOpen) renderSheet(false);
+      };
+
+      renderSheet(true);
+    } catch {
+      this.show('TERMINAL', 'pavithran@ubuntu: ~', '<p id="terminal-loading" role="status">The terminal could not open. Please close this window and try again.</p>', 'terminal');
+    }
   }
 }

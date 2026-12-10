@@ -1,0 +1,420 @@
+/* ── VengeanceUI ShareSheet-inspired Developer Terminal Modal ── */
+
+.kts-root {
+  --s-bg: #191c22;
+  --s-elev: #22262e;
+  --s-line: #30343c;
+  --s-text: #f5f6f8;
+  --s-muted: #9a9da7;
+  --s-icon: #252a32;
+  position: fixed;
+  inset: 0;
+  z-index: 100050;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif;
+  color: var(--s-text);
+}
+
+.kts-root.kts-light {
+  --s-bg: #ffffff;
+  --s-elev: #f4f5f8;
+  --s-line: #e4e6ec;
+  --s-text: #15171c;
+  --s-muted: #696d77;
+  --s-icon: #f1f2f5;
+}
+
+.kts-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(6, 7, 11, 0.76);
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+}
+
+.kts-root.kts-light .kts-backdrop {
+  background: rgba(15, 23, 20, 0.42);
+}
+
+.kts-sheet {
+  position: relative;
+  z-index: 2;
+  width: min(680px, calc(100vw - 24px));
+  max-height: min(86dvh, 720px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--s-bg);
+  color: var(--s-text);
+  border: 1px solid var(--s-line);
+  border-radius: 25px;
+  box-shadow: 0 28px 90px rgba(0, 0, 0, 0.58);
+  padding: 0 20px 18px;
+  box-sizing: border-box;
+}
+
+.kts-root.kts-light .kts-sheet {
+  box-shadow: 0 24px 70px rgba(15, 35, 22, 0.22);
+}
+
+.kts-sheet button:focus-visible,
+.kts-sheet a:focus-visible {
+  outline: 2px solid #16834b;
+  outline-offset: 2px;
+}
+
+.kts-handle {
+  height: 4px;
+  width: 32px;
+  border-radius: 10px;
+  background: var(--s-muted);
+  opacity: 0.55;
+  margin: 10px auto 14px;
+  flex-shrink: 0;
+}
+
+.kts-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 14px;
+  flex-shrink: 0;
+}
+
+.kts-heading-main {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.kts-heading h2 {
+  margin: 0 !important;
+  font-size: 16px !important;
+  font-weight: 650 !important;
+  line-height: 22px !important;
+  letter-spacing: -0.25px !important;
+  color: var(--s-text) !important;
+  -webkit-text-fill-color: var(--s-text) !important;
+}
+
+.kts-heading p {
+  margin: 2px 0 0 !important;
+  color: var(--s-muted) !important;
+  -webkit-text-fill-color: var(--s-muted) !important;
+  font-size: 11px !important;
+  line-height: 15px !important;
+  font-family: 'Fragment Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.kts-close,
+.kts-back {
+  border: 1px solid var(--s-line);
+  color: var(--s-text);
+  background: var(--s-elev);
+  border-radius: 50%;
+  width: 28px;
+  height: 28px;
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.kts-close:hover,
+.kts-back:hover {
+  transform: scale(1.06);
+}
+
+/* 6-Column Circular Command Dock (ShareSheet channel grid style) */
+.kts-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 14px;
+  flex-shrink: 0;
+}
+
+.kts-dest {
+  border: 0;
+  border-radius: 14px;
+  min-width: 0;
+  padding: 6px 2px 5px;
+  color: var(--s-text);
+  background: transparent;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 7px;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.kts-dest:hover,
+.kts-dest:focus-visible {
+  background: var(--s-elev);
+  transform: translateY(-2px);
+}
+
+.kts-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--s-icon);
+  border: 1px solid var(--s-line);
+  color: var(--s-text);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
+}
+
+.kts-icon--help {
+  background: linear-gradient(135deg, #16a34a, #0d9488);
+  border-color: rgba(52, 211, 153, 0.55);
+  color: #ffffff;
+}
+
+.kts-icon--about {
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  border-color: rgba(96, 165, 250, 0.5);
+  color: #ffffff;
+}
+
+.kts-icon--projects {
+  background: linear-gradient(135deg, #0ea5e9, #0284c7);
+  border-color: rgba(56, 189, 248, 0.5);
+  color: #ffffff;
+}
+
+.kts-icon--skills {
+  background: linear-gradient(135deg, #7c3aed, #6d28d9);
+  border-color: rgba(167, 139, 250, 0.5);
+  color: #ffffff;
+}
+
+.kts-icon--matrix {
+  background: linear-gradient(135deg, #065f46, #047857);
+  border-color: rgba(110, 231, 183, 0.45);
+  color: #6ee7b7;
+}
+
+.kts-label {
+  font-size: 10px;
+  font-weight: 500;
+  white-space: nowrap;
+  letter-spacing: -0.18px;
+  color: var(--s-text);
+}
+
+/* Interactive Console Mount inside Elevated Surface */
+.kts-console-shell {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 290px;
+  height: clamp(290px, 46dvh, 430px);
+  border-radius: 16px;
+  border: 1px solid var(--s-line);
+  background: var(--s-elev);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.kts-console-mount {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.kts-console-mount .terminal-embedded-wrapper {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  margin: 0;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+.kts-console-mount .terminal-header {
+  display: none !important;
+}
+
+.kts-console-mount .terminal-body {
+  height: auto;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.kts-root.kts-light .kts-console-mount [data-theme] {
+  --term-bg: #f8fafc;
+  --term-header: #eef2f6;
+  --term-border: #dfe4ec;
+  --term-text: #15221b;
+  --term-prompt-user: #16834b;
+  --term-prompt-host: #0f766e;
+  --term-cyan: #0e7490;
+  --term-highlight: #16834b;
+  --term-accent: #16834b;
+}
+
+.kts-root.kts-light .kts-console-mount .terminal-footer {
+  background: #eff3f8 !important;
+  border-top-color: #dde3eb !important;
+  color: #5b6472 !important;
+}
+
+.kts-root.kts-light .kts-console-mount .term-input {
+  color: #15221b !important;
+}
+
+.kts-root.kts-light .kts-console-mount .prompt-path,
+.kts-root.kts-light .kts-console-mount .term-text-muted {
+  color: #526259 !important;
+}
+
+/* Subview List ('More Options' style grouped panel) */
+.kts-list-scroll {
+  overflow-y: auto;
+  padding-bottom: 4px;
+}
+
+.kts-list {
+  background: var(--s-elev);
+  border: 1px solid var(--s-line);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.kts-list button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  background: transparent;
+  color: var(--s-text);
+  border: 0;
+  border-bottom: 1px solid var(--s-line);
+  text-align: left;
+  font-size: 12.5px;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.14s ease;
+}
+
+.kts-list button:last-child {
+  border-bottom: 0;
+}
+
+.kts-list button:hover {
+  background: rgba(136, 136, 136, 0.12);
+}
+
+.kts-list button > span {
+  flex: 1;
+}
+
+.kts-list button code {
+  font-family: 'Fragment Mono', ui-monospace, monospace;
+  font-size: 11px;
+  color: var(--s-muted);
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(128, 128, 128, 0.12);
+}
+
+.kts-list button > svg:last-child {
+  color: var(--s-muted);
+}
+
+/* Copied Success View */
+.kts-success {
+  text-align: center;
+  padding: 26px 8px 10px;
+}
+
+.kts-check {
+  margin: 0 auto 14px;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #18c982;
+  color: #091712;
+}
+
+.kts-success h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 650;
+  color: var(--s-text);
+}
+
+.kts-success p {
+  margin: 6px 0 22px;
+  color: var(--s-muted);
+  font-size: 12px;
+}
+
+.kts-done {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 240px;
+  margin: 0 auto;
+  background: var(--s-elev);
+  color: var(--s-text);
+  border: 1px solid var(--s-line);
+  border-radius: 25px;
+  height: 38px;
+  font-size: 12px;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.kts-feedback {
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--s-muted);
+  margin: 10px 2px 0;
+}
+
+@media (max-width: 560px) {
+  .kts-root {
+    align-items: flex-end;
+    padding: 10px;
+  }
+
+  .kts-sheet {
+    width: calc(100vw - 20px);
+    max-height: 86dvh;
+    padding: 0 14px 14px;
+    border-radius: 22px;
+  }
+
+  .kts-grid {
+    gap: 2px;
+  }
+
+  .kts-icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .kts-label {
+    font-size: 9px;
+  }
+}
