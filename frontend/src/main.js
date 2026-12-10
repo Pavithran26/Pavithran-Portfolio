@@ -415,11 +415,36 @@ if (educationOrbit) {
           educationReveal.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.05 });
+    }, { threshold: 0.04, rootMargin: '80px 0px 80px 0px' });
     educationReveal.observe(educationOrbit);
   } else {
     educationSection.classList.add('is-education-visible');
   }
+
+  // Subtle 3D pointer parallax so the portal rings and cards separate in Z-depth.
+  const reduceMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let portalRaf = 0;
+  let targetRx = 0;
+  let targetRy = 0;
+  const applyPortalTilt = () => {
+    portalRaf = 0;
+    educationOrbit.style.setProperty('--portal-rx', `${targetRx.toFixed(2)}deg`);
+    educationOrbit.style.setProperty('--portal-ry', `${targetRy.toFixed(2)}deg`);
+  };
+  educationOrbit.addEventListener('pointermove', event => {
+    if (reduceMotionQuery.matches || event.pointerType !== 'mouse' || educationOrbit.classList.contains('has-selection')) return;
+    const rect = educationOrbit.getBoundingClientRect();
+    const nx = ((event.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 2;
+    const ny = ((event.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 2;
+    targetRy = nx * 7.5;
+    targetRx = -ny * 6.0;
+    if (!portalRaf) portalRaf = requestAnimationFrame(applyPortalTilt);
+  }, { passive: true });
+  educationOrbit.addEventListener('pointerleave', () => {
+    targetRx = 0;
+    targetRy = 0;
+    if (!portalRaf) portalRaf = requestAnimationFrame(applyPortalTilt);
+  });
 }
 
 // Skills-only technology navigator. Guard optional effects so they cannot block startup.
