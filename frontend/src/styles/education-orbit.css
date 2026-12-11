@@ -21,6 +21,22 @@ html[data-appearance="dark"] body #education.space-learning {
   color: #e6eef5 !important;
 }
 
+html:not([data-appearance="light"]) body.experience-animation #education.space-learning {
+  background: transparent !important;
+  border-bottom-color: rgba(112, 223, 161, 0.14) !important;
+}
+
+html:not([data-appearance="light"]) body.experience-animation #education .education-orbit__atmosphere {
+  opacity: 0.45 !important;
+}
+
+html:not([data-appearance="light"]) body.experience-animation #education.space-learning .recognition-plaque:not(.has-bg-photo),
+html:not([data-appearance="light"]) body.experience-animation #education.space-learning .recognition-stat-pill {
+  background: rgba(8, 19, 14, 0.68) !important;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
 /* Soft ambient glow behind the portal orb */
 #education.space-learning::before,
 #education.space-learning::after {
@@ -1242,6 +1258,26 @@ body:has(dialog[open]) #education .education-portal__ring {
   }
   #education .education-orbit-card__copy > span {
     font-size: 10.5px;
+  }
+  #education .recognition-stats-strip {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    gap: 8px;
+  }
+  #education .recognition-stat-pill {
+    justify-content: center;
+    text-align: center;
+    padding: 8px 10px;
+  }
+  #education .recognition-plaque.has-bg-photo .recognition-plaque__top {
+    padding-bottom: 124px;
+  }
+}
+
+@media (max-width: 360px) {
+  #education .recognition-stats-strip {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

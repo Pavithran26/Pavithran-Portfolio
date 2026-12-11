@@ -26,6 +26,12 @@ html[data-appearance="dark"] .af-footer {
   border-top-color: rgba(112, 223, 161, 0.16);
 }
 
+html:not([data-appearance="light"]) body.experience-animation .af-footer {
+  background-color: rgba(3, 9, 6, 0.34);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
 .af-hands {
   position: absolute;
   inset: 0;

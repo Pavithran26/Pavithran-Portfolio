@@ -8754,23 +8754,44 @@ html[data-appearance="dark"] body .space-certifications .certification-view-link
 }
 
 @media (max-width: 520px) {
+  body .space-certifications .space-certifications-rail.certification-reveal-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 16px !important;
+  }
+
   body .space-certifications .certification-preview,
   body .space-certifications .certification-card.is-active .certification-preview {
-    height: clamp(148px, 38vw, 184px) !important;
-    padding: 8px !important;
+    height: clamp(168px, 46vw, 210px) !important;
+    padding: 10px !important;
   }
 
   body .space-certifications .certification-card-heading {
-    padding: 12px 40px 10px 10px !important;
+    padding: 12px 42px 10px 12px !important;
   }
 
   body .space-certifications .certification-trigger-icon {
     top: auto !important;
-    right: 10px !important;
+    right: 12px !important;
     bottom: 12px !important;
   }
 
   body .space-certifications .certification-card.is-active .certification-details {
-    padding: 0 10px 14px !important;
+    padding: 0 12px 15px !important;
+  }
+}
+
+@media (max-width: 400px) {
+  body .space-intro.has-project-showcase .intro-identity h1,
+  body.experience-animation .space-intro.has-project-showcase .intro-identity h1 {
+    font-size: clamp(2.45rem, 10.6vw, 3.4rem) !important;
+  }
+
+  body .space-intro.has-project-showcase #intro-typing-keyboard-mount {
+    width: min(100%, 340px) !important;
+    height: 245px !important;
+  }
+
+  body .space-intro.has-project-showcase #intro-typing-keyboard-mount .tk-main {
+    transform: scale(.33) translateY(28px) !important;
   }
 }
