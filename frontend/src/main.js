@@ -36,7 +36,7 @@ import { AnimatedFooter } from './components/ui/animated-footer.tsx';
 
 const root = document.querySelector('#portfolio');
 import './styles/education-orbit.css';
-import './styles/dawn-flight.css';
+import './styles/dawn-mascot.css';
 
 const sunMoonThemeToggleMount = document.querySelector('#sun-moon-theme-toggle-mount');
 let sunMoonThemeToggleRoot = null;
@@ -294,24 +294,15 @@ root.innerHTML = `
         ].map((item, index) => `
           <article class="certification-card ${item.kind === 'pdf' ? 'certification-card-pdf' : item.kind === 'image' ? 'certification-card-image' : 'certification-card-training'} ${index === 0 ? 'is-active' : ''}" data-certification-card>
             <button class="certification-reveal-trigger" type="button" data-certification-trigger aria-expanded="${index === 0 ? 'true' : 'false'}" aria-controls="certification-details-${index}">
-              <div class="certification-preview ${item.kind === 'pdf' ? 'certification-preview-pdf' : item.kind === 'training' ? 'certification-preview-icon' : 'certification-preview-image'}" aria-hidden="true">
+              <div class="certification-preview ${item.kind === 'training' ? 'certification-preview-icon' : 'certification-preview-image'}" aria-hidden="true">
                 ${item.kind === 'pdf' ? `
-                  <img class="certification-pdf-background" src="${html(item.backgroundImage)}" alt="" aria-hidden="true" loading="lazy" decoding="async">
-                  <span class="certification-pdf-mark">CERTIFICATE</span>
-                  <span class="certification-pdf-brand">ANTHROPIC</span>
-                  <span class="certification-pdf-recipient">Pavithran S</span>
-                  <span class="certification-pdf-caption">has completed</span>
-                  <span class="certification-pdf-title">${html(item.title)}</span>
+                  <img class="certification-clean-image" src="${html(item.backgroundImage)}" alt="" loading="lazy" decoding="async">
                 ` : item.kind === 'image' ? `
-                  <img src="${html(item.image)}" alt="" loading="lazy" decoding="async">
-                  <span class="certification-pdf-mark certification-image-mark">${html(item.issuer || 'CERTIFICATE')}</span>
+                  <img class="certification-clean-image" src="${html(item.image)}" alt="" loading="lazy" decoding="async">
                 ` : `
                   <svg viewBox="0 0 48 48"><circle cx="24" cy="17" r="11"/><path d="m16 26-2 17 10-5 10 5-2-17"/></svg>
                   <span class="certification-training-mark">TRAINING CREDENTIAL</span>
-                  <span class="certification-pdf-title">${html(item.title)}</span>
                 `}
-                <span class="certification-preview-shade"></span>
-                <span class="certification-preview-index">${String(index + 1).padStart(2, '0')} / ${String(profile.certificationsPdf.length + profile.certifications.length + profile.training.length).padStart(2, '0')}</span>
               </div>
               <span class="certification-card-heading">
                 <span class="certification-type">${item.kind === 'pdf' ? 'Certificate of completion' : item.kind === 'training' ? 'Training credential' : 'Certificate image'}</span>
@@ -328,76 +319,6 @@ root.innerHTML = `
             </div>
           </article>
         `).join('')}
-      </div>
-    </div>
-  </section>
-
-  <section class="space-dawn space-section" id="dawn" aria-labelledby="dawn-title">
-    <div class="space-content dawn-flight-stage">
-      <div class="dawn-stage-telemetry">
-        <span class="dawn-stage-status">
-          <span class="dawn-status-beacon" aria-hidden="true"></span>
-          <span>DAWN RAG · LIVE 2026</span>
-        </span>
-        <div class="dawn-stage-nav-tags">
-          <button type="button" class="dawn-stage-tag" data-ask="Explain how the DAWN RAG pipeline works">ARCHITECTURE</button>
-          <button type="button" class="dawn-stage-tag" data-dialog="dawn">ASK DAWN</button>
-        </div>
-      </div>
-
-      <div class="dawn-hero-canvas">
-        <h2 id="dawn-title" class="dawn-display-wordmark">MEET <em>DAWN.</em></h2>
-
-        <svg class="dawn-flight-svg" viewBox="0 0 1200 620" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-          <path
-            class="dawn-flight-track-glow"
-            d="M -40 138 C 195 232, 390 278, 535 256 C 650 236, 658 102, 538 96 C 436 90, 412 222, 540 318 C 685 426, 860 472, 1086 522"
-          />
-          <path
-            id="dawn-flight-path"
-            class="dawn-flight-track"
-            d="M -40 138 C 195 232, 390 278, 535 256 C 650 236, 658 102, 538 96 C 436 90, 412 222, 540 318 C 685 426, 860 472, 1086 522"
-          />
-          <circle class="dawn-flight-dot" cx="556" cy="442" r="3" />
-          <circle class="dawn-flight-dot" cx="878" cy="248" r="2.5" />
-          <circle class="dawn-flight-dot dawn-flight-dot--accent" cx="1012" cy="592" r="4.5" />
-
-          <g id="dawn-airplane-marker" class="dawn-airplane-group" transform="translate(1038, 511) rotate(13)" role="button" tabindex="0" data-dialog="dawn" aria-label="Ask DAWN AI">
-            <circle cx="0" cy="0" r="24" fill="transparent" />
-            <path
-              fill="currentColor"
-              d="M 18 0 L 8 -2.6 L 2.5 -15 L -1 -15 L 1.6 -2.6 L -9.5 -1.8 L -14 -7 L -16.8 -7 L -13.6 0 L -16.8 7 L -14 7 L -9.5 1.8 L 1.6 2.6 L -1 15 L 2.5 15 L 8 2.6 Z"
-            />
-          </g>
-
-          <g id="dawn-plane-tooltip" class="dawn-plane-tooltip" transform="translate(1038, 476)" role="button" data-dialog="dawn" aria-label="Open DAWN AI conversation">
-            <rect class="dawn-plane-tooltip-bg" x="-54" y="-26" width="108" height="24" rx="12" />
-            <path class="dawn-plane-tooltip-arrow" d="M -5 -2 L 0 4 L 5 -2 Z" />
-            <text class="dawn-plane-tooltip-text" x="0" y="-10" text-anchor="middle">ASK DAWN ↗</text>
-          </g>
-        </svg>
-      </div>
-
-      <div class="dawn-stage-footer">
-        <div class="dawn-manifesto-col">
-          <p class="dawn-manifesto-copy">
-            AN AI PORTFOLIO GUIDE<br>
-            GROUNDED IN MY REAL PROJECTS,<br>
-            CODEBASE ARCHITECTURES, AND<br>
-            ENGINEERING EXPERIENCE.
-          </p>
-        </div>
-
-        <button type="button" class="dawn-orbital-target" data-dialog="dawn" aria-label="Launch DAWN AI Assistant">
-          <span class="dawn-orbit-ring dawn-orbit-ring--outer" aria-hidden="true">
-            <span class="dawn-orbit-planet"></span>
-          </span>
-          <span class="dawn-orbit-ring dawn-orbit-ring--inner" aria-hidden="true"></span>
-          <span class="dawn-core-badge">
-            ${getClaraEyeAvatarHtml(48)}
-            <span class="dawn-core-caption">LAUNCH DAWN ↗</span>
-          </span>
-        </button>
       </div>
     </div>
   </section>
@@ -1354,7 +1275,7 @@ const perspectiveGridMount = document.getElementById('perspective-grid-mount');
 let perspectiveGridRoot = null;
 if (perspectiveGridMount) {
   perspectiveGridRoot = createRoot(perspectiveGridMount);
-  perspectiveGridRoot.render(createElement(PerspectiveGrid, { rows: 20, cols: 20 }));
+  perspectiveGridRoot.render(createElement(PerspectiveGrid, { rows: 12, cols: 14 }));
 }
 const interactiveParticlesMount = document.getElementById('interactive-particles-mount');
 let interactiveParticlesRoot = null;
@@ -1498,168 +1419,22 @@ on(window, 'keydown', (e) => {
   }
 });
 
-// Continuous looping flight + upright floating tooltip for the airplane trajectory in Meet DAWN
-function initDawnFlight(signal) {
-  const section = document.getElementById('dawn');
-  const path = document.getElementById('dawn-flight-path');
-  const plane = document.getElementById('dawn-airplane-marker');
-  const tooltip = document.getElementById('dawn-plane-tooltip');
-  if (!section || !path || !plane || typeof path.getTotalLength !== 'function') return () => {};
-
-  const totalLength = path.getTotalLength();
-  if (!Number.isFinite(totalLength) || totalLength <= 0) return () => {};
-
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const LOOP_DURATION_MS = 5800;
-  const REST_RATIO = 0.92;
-  let rafId = 0;
-  let isInView = false;
-  let isHoverPaused = false;
-  let loopProgress = REST_RATIO;
-  let lastTimestamp = 0;
-
-  const positionPlane = (ratio, fade = 1) => {
-    const clamped = Math.max(0.01, Math.min(0.99, ratio));
-    const len = clamped * totalLength;
-    const pt = path.getPointAtLength(len);
-    const ahead = path.getPointAtLength(Math.min(totalLength, len + 3));
-    const behind = path.getPointAtLength(Math.max(0, len - 3));
-    const angle = Math.atan2(ahead.y - behind.y, ahead.x - behind.x) * (180 / Math.PI);
-
-    plane.setAttribute('transform', `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)}) rotate(${angle.toFixed(1)})`);
-    plane.style.opacity = fade.toFixed(3);
-
-    if (tooltip) {
-      const tipX = Math.max(66, Math.min(1134, pt.x));
-      const tipY = Math.max(38, pt.y - 26);
-      tooltip.setAttribute('transform', `translate(${tipX.toFixed(1)}, ${tipY.toFixed(1)})`);
-      tooltip.style.opacity = fade.toFixed(3);
-    }
-  };
-
-  const stopLoop = () => {
-    if (rafId) {
-      cancelAnimationFrame(rafId);
-      rafId = 0;
-    }
-    lastTimestamp = 0;
-  };
-
-  const tick = (now) => {
-    if (!isInView || isHoverPaused || document.hidden || reduceMotion.matches) {
-      rafId = 0;
-      lastTimestamp = 0;
-      return;
-    }
-
-    if (!lastTimestamp) lastTimestamp = now;
-    const dt = Math.min(64, Math.max(0, now - lastTimestamp));
-    lastTimestamp = now;
-
-    loopProgress = (loopProgress + dt / LOOP_DURATION_MS) % 1;
-
-    // Smooth entry/exit fade so each loop feels endless along the trajectory
-    let fade = 1;
-    if (loopProgress < 0.08) {
-      fade = loopProgress / 0.08;
-    } else if (loopProgress > 0.88) {
-      fade = Math.max(0, (1 - loopProgress) / 0.12);
-    }
-
-    const ratio = 0.02 + loopProgress * 0.96;
-    positionPlane(ratio, fade);
-    rafId = requestAnimationFrame(tick);
-  };
-
-  const startLoop = () => {
-    if (reduceMotion.matches) {
-      stopLoop();
-      positionPlane(REST_RATIO, 1);
-      return;
-    }
-    if (!isInView || isHoverPaused || document.hidden || rafId) return;
-    lastTimestamp = 0;
-    rafId = requestAnimationFrame(tick);
-  };
-
-  // Start near entry when first revealed; render docked neatly if reduced-motion is set.
-  loopProgress = reduceMotion.matches ? REST_RATIO : 0.06;
-  positionPlane(loopProgress, 1);
-
-  const observer = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        isInView = entry.isIntersecting;
-        section.classList.toggle('is-offscreen', !isInView);
-        if (isInView) startLoop();
-        else stopLoop();
-      }
-    },
-    { threshold: 0.15 }
-  );
-  observer.observe(section);
-
-  const pauseTargets = [plane, tooltip].filter(Boolean);
-  pauseTargets.forEach((el) => {
-    el.addEventListener(
-      'pointerenter',
-      () => {
-        isHoverPaused = true;
-        section.classList.add('is-plane-hovered');
-        stopLoop();
-      },
-      { signal }
-    );
-    el.addEventListener(
-      'pointerleave',
-      () => {
-        isHoverPaused = false;
-        section.classList.remove('is-plane-hovered');
-        startLoop();
-      },
-      { signal }
-    );
-  });
-
-  plane.addEventListener(
-    'keydown',
-    (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        dialogs.openDawn();
-      }
-    },
-    { signal }
-  );
-
-  document.addEventListener(
-    'visibilitychange',
-    () => {
-      if (document.hidden) stopLoop();
-      else startLoop();
-    },
-    { signal }
-  );
-
-  reduceMotion.addEventListener?.(
-    'change',
-    () => {
-      if (reduceMotion.matches) {
-        stopLoop();
-        positionPlane(REST_RATIO, 1);
-      } else {
-        startLoop();
-      }
-    },
-    { signal }
-  );
-
-  return () => {
-    observer.disconnect();
-    stopLoop();
-  };
+// Bottom-left floating Tobi Akatsuki mascot that opens the interactive DAWN RAG bot
+function mountDawnCornerMascot() {
+  document.getElementById('dawn-corner-mascot')?.remove();
+  const btn = document.createElement('button');
+  btn.id = 'dawn-corner-mascot';
+  btn.type = 'button';
+  btn.className = 'dawn-corner-mascot';
+  btn.dataset.dialog = 'dawn';
+  btn.setAttribute('aria-label', 'Ask DAWN AI assistant');
+  btn.innerHTML = `
+    <img class="dawn-corner-mascot__sprite" src="/images/dawn-tobi.png" alt="" decoding="async" draggable="false" />
+  `;
+  document.body.appendChild(btn);
+  return () => btn.remove();
 }
-const disposeDawnFlight = initDawnFlight(events.signal);
+const disposeDawnMascot = mountDawnCornerMascot();
 
 // Start the performance gauge immediately on every visit. The two experience
 // choices remain hidden until the initial gauge sequence is complete (or times out).
@@ -1679,7 +1454,7 @@ if (import.meta.hot) {
     textEffects?.dispose();
     horizontalStoryResizeObserver?.disconnect();
     if (horizontalStoryFrame !== null) cancelAnimationFrame(horizontalStoryFrame);
-    disposeDawnFlight?.();
+    disposeDawnMascot?.();
     document.documentElement.classList.remove('has-side-scroll-reveals');
     spotlight?.dispose();
     transformersBg?.dispose();

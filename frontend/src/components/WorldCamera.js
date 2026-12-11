@@ -38,7 +38,7 @@ export class WorldCamera {
       { image: 2, x, y: yAt('#stack-databases'), size: size * 1.2 },
       { type: 'core', x, y: yAt('#stack-ai'), size: size * .8 },
       { type: 'starMap', x, y: yAt('#education'), size },
-      { type: 'blackhole', x, y: yAt('#dawn'), size: size * 1.25 },
+      { type: 'blackhole', x, y: yAt('#contact'), size: size * 1.25 },
     ];
     // Render textures once per responsive layout, not once per frame.
     this.bodies.forEach(body => {

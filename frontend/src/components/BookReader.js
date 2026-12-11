@@ -29,8 +29,7 @@ export class BookReader {
       [...work.querySelectorAll('.project-destination')].forEach(node => add(node, node.querySelector('.space-project-title span').textContent, '04 / Selected work'));
       add(work, 'More to discover', '05 / Projects & experiments');
       [...root.querySelectorAll('.world-section')].forEach(node => add(node, node.querySelector('h2').textContent, '06 / Tools of the trade'));
-      add(root.querySelector('#dawn'), 'A little intelligence', '07 / Meet DAWN');
-      add(root.querySelector('#contact'), 'The next chapter', '08 / Let’s connect');
+      add(root.querySelector('#contact'), 'The next chapter', '07 / Let’s connect');
     }
     this.pages.forEach(({ node }) => node.remove());
     root.innerHTML = `<div class="book-toolbar"><button type="button" class="btn-return-shelf" id="btn-return-shelf">↑ Return to shelf</button><span>PAVITHRAN S. / FIELD NOTES</span><label>Contents <select aria-label="Choose a chapter"></select></label></div><div class="book-volume"><aside class="book-frontispiece"><span class="book-edition">INTERFACE → INTELLIGENCE<br>THE COLLECTED WORKS</span><div><p class="book-category"></p><h2 class="book-chapter"></h2><p class="book-note">Built with curiosity.<br>Written through experience.</p></div><div class="book-seal" aria-hidden="true">P<span>✳</span>S</div><span class="book-signature">Pavithran S.</span></aside><div class="book-paper" aria-label="Portfolio pages"></div></div><nav class="book-controls" aria-label="Turn pages"><button type="button" data-turn="-1">← Previous</button><span role="status" aria-live="polite" class="book-position"></span><button type="button" data-turn="1">Next page →</button></nav>`;

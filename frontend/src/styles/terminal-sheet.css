@@ -215,8 +215,8 @@
 .kts-console-shell {
   position: relative;
   flex: 1 1 auto;
-  min-height: 290px;
-  height: clamp(290px, 46dvh, 430px);
+  min-height: 320px;
+  height: clamp(340px, 58dvh, 510px);
   border-radius: 16px;
   border: 1px solid var(--s-line);
   background: var(--s-elev);

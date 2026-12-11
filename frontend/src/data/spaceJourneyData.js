@@ -94,7 +94,6 @@ export function createPortfolioRoute(projects, profile) {
   destination('#education', 'EDUCATION / A CONSTELLATION OF MILESTONES', '#education', -1, 'right', { starMap: 1 });
   profile.education.forEach((education, index) => destination(`#education-${index}`, 'EDUCATION / ' + education.badge.toUpperCase(), '#education', -1, 'right', { starMap: 1, roll: index * 9 }));
   destination('#recognition', 'TRAINING & RECOGNITION', '#education', -1, 'right', { starMap: .6, galaxy: .6 });
-  destination('#dawn', 'DAWN / BEYOND THE EVENT HORIZON', '#dawn', -1, 'right', { blackhole: 1, neural: .15 });
   destination('#contact', 'CONTACT / A NEW HORIZON', '#contact', 0, 'right', { galaxy: .35 });
   route.at(-1).worlds[0] = [.8, 1.1, 1.7, .85];
   destination('#contact', 'CONTACT / LET’S BUILD', '#contact', 0, 'right', { galaxy: .65, offset: .7 });

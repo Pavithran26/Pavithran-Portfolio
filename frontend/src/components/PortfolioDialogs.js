@@ -326,9 +326,18 @@ export class PortfolioDialogs {
   openDawn(question) {
     this.show('DAWN', 'Portfolio assistant', `
       <div class="chat-transcript" role="log" aria-label="Conversation with DAWN" aria-live="polite">
-        <div class="chat-empty">${getClaraEyeAvatarHtml(64)}<h3>DAWN</h3><p>Pavithran's portfolio assistant.</p></div>
+        <div class="chat-empty">
+          <img class="dawn-dialog-avatar" src="/images/dawn-tobi.png" alt="" width="64" height="114" decoding="async" />
+          <h3>DAWN</h3>
+          <p>Pavithran's grounded AI assistant. Ask about his roles, projects, tech stack, education, or awards.</p>
+          <div class="dawn-starter-chips">
+            <button type="button" class="dawn-starter-chip" data-dawn-starter="Tell me about Pavithran S and his work at OWLSure">About &amp; OWLSure role</button>
+            <button type="button" class="dawn-starter-chip" data-dawn-starter="What projects has Pavithran built?">Featured Projects</button>
+            <button type="button" class="dawn-starter-chip" data-dawn-starter="What is Pavithran's core tech stack and awards?">Stack &amp; Awards</button>
+          </div>
+        </div>
       </div>
-      <div class="chat-compose"><p class="chat-status" role="status"></p><form class="chat-form"><label class="visually-hidden" for="dawn-question">Message DAWN</label><textarea id="dawn-question" rows="1" placeholder="Message DAWN…" maxlength="2000" required></textarea><button type="submit" class="chat-send" aria-label="Send message"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button></form><p class="chat-footnote">DAWN can make mistakes. Check important details.</p></div>
+      <div class="chat-compose"><p class="chat-status" role="status"></p><form class="chat-form"><label class="visually-hidden" for="dawn-question">Message DAWN</label><textarea id="dawn-question" rows="1" placeholder="Message DAWN…" maxlength="2000" required></textarea><button type="submit" class="chat-send" aria-label="Send message"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button></form><p class="chat-footnote">Grounded in Pavithran's verified portfolio knowledge base.</p></div>
     `, 'dawn');
     const form = this.body.querySelector('form');
     const input = this.body.querySelector('#dawn-question');
@@ -366,6 +375,9 @@ export class PortfolioDialogs {
         if (this.dialog.open && this.view === 'dawn' && !request.signal.aborted) input.focus({ preventScroll: true });
       }
     };
+    transcript.querySelectorAll('[data-dawn-starter]').forEach(chip => {
+      chip.addEventListener('click', () => ask(chip.dataset.dawnStarter || ''));
+    });
     form.addEventListener('submit', event => { event.preventDefault(); ask(input.value.trim()); });
     input.addEventListener('input', () => { input.style.height = 'auto'; input.style.height = `${Math.min(input.scrollHeight, 140)}px`; });
     input.addEventListener('keydown', event => { if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) { event.preventDefault(); if (!busy) form.requestSubmit(); } });

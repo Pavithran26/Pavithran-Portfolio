@@ -92,7 +92,7 @@
 
 /* ─── 2. CONTENT PLACEMENT & UNIFIED SECTION ALIGNMENT ───────────── */
 
-body.space-portfolio {
+html:not([data-appearance="light"]) body.experience-animation.space-portfolio {
   color: var(--tf-text-body) !important;
   font-family: var(--font-display) !important;
   background: var(--tf-obsidian) !important;
@@ -269,8 +269,8 @@ body.space-portfolio {
 
 /* ─── 3. TYPOGRAPHY HARMONY & CONTRAST ───────────────────────────── */
 
-/* Crisp White Display Headings with Ambient Glow */
-h1, h2, h3, h4, .display-title, .space-section h2 {
+/* Crisp White Display Headings with Ambient Glow (Animation Dark Mode only) */
+html:not([data-appearance="light"]) body.experience-animation :is(h1, h2, h3, h4, .display-title, .space-section h2):not(.dawn-display-wordmark) {
   color: var(--tf-text-heading) !important;
   font-family: var(--font-display) !important;
   font-weight: 600 !important;
@@ -279,7 +279,7 @@ h1, h2, h3, h4, .display-title, .space-section h2 {
 }
 
 /* Glowing Neon Energon Emphasis in Headings */
-h1 em, h2 em, .intro-identity h1 em, .space-section h2 em {
+html:not([data-appearance="light"]) body.experience-animation :is(h1 em, h2 em, .intro-identity h1 em, .space-section h2 em) {
   font-style: normal !important;
   background: linear-gradient(135deg, #ffffff 15%, var(--tf-energon) 100%) !important;
   -webkit-background-clip: text !important;
@@ -288,15 +288,15 @@ h1 em, h2 em, .intro-identity h1 em, .space-section h2 em {
   filter: drop-shadow(0 0 14px rgba(0, 229, 255, 0.4));
 }
 
-/* Body text & Section intros: High readability slate-cyan */
-.intro-statement, .section-intro, .project-tagline, .project-summary, .archive-overview, p {
+/* Body text & Section intros: High readability slate-cyan (Animation Dark Mode only; never pollute cards/light mode) */
+html:not([data-appearance="light"]) body.experience-animation :is(.intro-statement, .section-intro, .project-tagline, .project-summary, .archive-overview, .space-content > p) {
   color: var(--tf-text-body) !important;
   line-height: 1.75 !important;
   text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
 }
 
 /* Monospace Kickers & Telemetry Labels */
-.space-kicker {
+html:not([data-appearance="light"]) body.experience-animation .space-kicker {
   color: var(--tf-energon) !important;
   font-family: var(--font-mono) !important;
   letter-spacing: 0.16em !important;

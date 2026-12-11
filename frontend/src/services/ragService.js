@@ -1,11 +1,253 @@
 /**
  * ragService.js
- * Client service to query the FastAPI LangChain RAG backend.
+ * Client service to query the FastAPI LangChain RAG backend with a grounded
+ * local knowledge-base retriever fallback from verified portfolio data.
  */
+import { PORTFOLIO_DATA } from '../data/portfolioData.js';
+import { PROJECTS_DATA } from '../data/projectsData.js';
+import { PRODUCTION_CORE_STACK, SKILLS_CATEGORIES } from '../data/skillsData.js';
+
 const getApiBase = () => {
   const envUrl = import.meta.env?.VITE_API_BASE_URL;
   return envUrl ? envUrl.replace(/\/$/, '') : '';
 };
+
+const STOP_WORDS = new Set([
+  'a', 'an', 'and', 'are', 'as', 'at', 'be', 'by', 'can', 'did', 'do', 'does',
+  'for', 'from', 'how', 'i', 'in', 'is', 'it', 'me', 'my', 'of', 'on', 'or',
+  'tell', 'that', 'the', 'this', 'to', 'what', 'when', 'where', 'which', 'who',
+  'why', 'with', 'you', 'your', 'about', 'pavithran', 'dawn'
+]);
+
+const tokenize = (text) =>
+  String(text || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9.#+]+/g, ' ')
+    .split(/\s+/)
+    .filter((token) => token.length > 1 && !STOP_WORDS.has(token));
+
+const INTENT_RULES = [
+  { pattern: /\b(hi|hello|hey|who|about|bio|intro|yourself|background)\b/i, tags: ['bio', 'experience'] },
+  { pattern: /\b(work|experience|job|role|company|owlsure|valuemomentum|adhoc|career|fde)\b/i, tags: ['experience'] },
+  { pattern: /\b(project|projects|built|build|clansure|companion|sattam|erp|prismiq|rag|ai)\b/i, tags: ['project', 'bio'] },
+  { pattern: /\b(skill|skills|stack|tech|technology|language|python|c#|dotnet|react|fastapi|langchain|pgvector|docker)\b/i, tags: ['skills', 'project'] },
+  { pattern: /\b(education|college|school|degree|msc|bsc|ngp|psg|kongu|vellampatti|study)\b/i, tags: ['education'] },
+  { pattern: /\b(award|awards|achievement|hackathon|kalam|mission|winner|prize|recognition)\b/i, tags: ['achievement'] },
+  { pattern: /\b(cert|certificate|certification|anthropic|mcp|claude|training|java)\b/i, tags: ['certification'] },
+  { pattern: /\b(contact|email|mail|github|linkedin|leetcode|reach|hire|website)\b/i, tags: ['contact', 'bio'] },
+  { pattern: /\b(goal|goals|future|ambition|roadmap|hobby|hobbies|gaming|interest|philosophy)\b/i, tags: ['ambition', 'interests'] }
+];
+
+let cachedDocs = null;
+
+function buildKnowledgeDocs() {
+  if (cachedDocs) return cachedDocs;
+  const docs = [];
+
+  docs.push({
+    tag: 'bio',
+    title: `${PORTFOLIO_DATA.name} — Profile Overview`,
+    snippet: `${PORTFOLIO_DATA.role} at ${PORTFOLIO_DATA.experience?.[0]?.company || 'OWLSure'}. Based in ${PORTFOLIO_DATA.location}.`,
+    body: [
+      `**${PORTFOLIO_DATA.name}** is a **${PORTFOLIO_DATA.role}** (${PORTFOLIO_DATA.shortRole || 'FDE'}), currently working as a **Software Engineer at ${PORTFOLIO_DATA.experience?.[0]?.company || 'OWLSure'}**.`,
+      `- **Location**: ${PORTFOLIO_DATA.location} (Hometown: ${PORTFOLIO_DATA.hometown})`,
+      `- **Core Philosophy**: "${PORTFOLIO_DATA.philosophy}"`,
+      `- **Key Impact**: ${(PORTFOLIO_DATA.stats || []).map((s) => `${s.value} ${s.label}`).join(' · ')}`
+    ].join('\n'),
+    searchText: `${PORTFOLIO_DATA.name} ${PORTFOLIO_DATA.role} ${PORTFOLIO_DATA.tagline} ${PORTFOLIO_DATA.philosophy} ${PORTFOLIO_DATA.location} ${PORTFOLIO_DATA.hometown}`
+  });
+
+  (PORTFOLIO_DATA.experience || []).forEach((job) => {
+    docs.push({
+      tag: 'experience',
+      title: `${job.role} · ${job.company}`,
+      snippet: `${job.period} · ${job.location}`,
+      body: [
+        `**${job.role}** at **${job.company}** (${job.period})`,
+        `- **Location / Domain**: ${job.location} — ${job.domain}`,
+        ...(job.projects?.length ? [`- **Projects**: ${job.projects.join(', ')}`] : []),
+        ...(job.responsibilities || []).slice(0, 3).map((item) => `- ${item}`)
+      ].join('\n'),
+      searchText: `${job.role} ${job.company} ${job.period} ${job.domain} ${(job.projects || []).join(' ')} ${(job.responsibilities || []).join(' ')}`
+    });
+  });
+
+  (PROJECTS_DATA || []).forEach((project) => {
+    docs.push({
+      tag: 'project',
+      title: `${project.title} — ${project.badge || project.category}`,
+      snippet: project.tagline || project.overview,
+      body: [
+        `**${project.title}** — *${project.tagline}*`,
+        project.overview,
+        `- **Stack**: ${(project.technologies || []).slice(0, 8).join(', ')}`,
+        ...(project.highlights || []).slice(0, 2).map((h) => `- ${h}`),
+        ...(project.liveUrl ? [`- **Live URL**: ${project.liveUrl}`] : [])
+      ].join('\n'),
+      searchText: `${project.title} ${project.tagline} ${project.category} ${project.overview} ${(project.technologies || []).join(' ')} ${(project.highlights || []).join(' ')}`
+    });
+  });
+
+  (PORTFOLIO_DATA.education || []).forEach((edu) => {
+    docs.push({
+      tag: 'education',
+      title: `${edu.institution} (${edu.badge})`,
+      snippet: `${edu.degree} · ${edu.period}`,
+      body: [
+        `**${edu.institution}** — ${edu.degree} (${edu.period})`,
+        ...(edu.location ? [`- **Location**: ${edu.location}`] : []),
+        `- ${edu.highlights}`
+      ].join('\n'),
+      searchText: `${edu.institution} ${edu.degree} ${edu.period} ${edu.location || ''} ${edu.badge} ${edu.highlights}`
+    });
+  });
+
+  (PORTFOLIO_DATA.achievements || []).forEach((ach) => {
+    docs.push({
+      tag: 'achievement',
+      title: ach.title,
+      snippet: `${ach.organization} · ${ach.date}`,
+      body: `**${ach.title}** (${ach.organization}, ${ach.date})\n- ${ach.description}`,
+      searchText: `${ach.title} ${ach.organization} ${ach.date} ${ach.location} ${ach.description}`
+    });
+  });
+
+  docs.push({
+    tag: 'certification',
+    title: 'Anthropic, Technical & Training Certifications',
+    snippet: `${(PORTFOLIO_DATA.certificationsPdf || []).length} Anthropic certifications + HP LIFE, GUVI & Java training.`,
+    body: [
+      `**Verified Credentials**:`,
+      `- **Anthropic Certifications**: ${(PORTFOLIO_DATA.certificationsPdf || []).map((c) => c.title).join(', ')}`,
+      `- **Additional Certificates**: ${(PORTFOLIO_DATA.certifications || []).map((c) => c.title).join(', ')}`,
+      ...(PORTFOLIO_DATA.training || []).map((t) => `- **${t.title}** (${t.organization}, ${t.date}) — ID: ${t.certificate}`)
+    ].join('\n'),
+    searchText: `anthropic claude mcp agent skills subagents certificate training java hp life guvi ${(PORTFOLIO_DATA.certificationsPdf || []).map((c) => c.title).join(' ')}`
+  });
+
+  const coreStackList = PRODUCTION_CORE_STACK.map((s) => `${s.name} (${s.role})`).join(', ');
+  const catSummary = SKILLS_CATEGORIES.map((c) => `${c.shortName || c.name}: ${(c.skills || c.items || []).slice(0, 5).map((s) => s.name || s).join(', ')}`).join(' | ');
+  docs.push({
+    tag: 'skills',
+    title: 'Core Engineering & AI Tech Stack',
+    snippet: coreStackList,
+    body: [
+      `**Core Production Stack**: ${coreStackList}`,
+      ...SKILLS_CATEGORIES.slice(0, 4).map((cat) => {
+        const names = (cat.skills || cat.items || []).slice(0, 6).map((s) => (typeof s === 'string' ? s : s.name)).filter(Boolean);
+        return names.length ? `- **${cat.name}**: ${names.join(', ')}` : `- **${cat.name}**: ${cat.description}`;
+      })
+    ].join('\n'),
+    searchText: `${coreStackList} ${catSummary}`
+  });
+
+  docs.push({
+    tag: 'ambition',
+    title: 'Career Roadmap & Engineering Goals',
+    snippet: 'Software Engineer -> Master Developer -> Solution Architect + Certified Ethical Hacker (CEH)',
+    body: [
+      `**Engineering Roadmap**:`,
+      ...(PORTFOLIO_DATA.careerAmbitions?.roadmap || []).map((step) => `- **${step.step} — ${step.title}**: ${step.desc}`)
+    ].join('\n'),
+    searchText: 'roadmap goals future ambition master developer solution architect ceh ethical hacker'
+  });
+
+  docs.push({
+    tag: 'interests',
+    title: 'Interests Beyond Code',
+    snippet: PORTFOLIO_DATA.interests?.coding || '',
+    body: [
+      `**Beyond Code**:`,
+      `- ${PORTFOLIO_DATA.interests?.coding}`,
+      `- **Gaming**: ${(PORTFOLIO_DATA.interests?.gaming || []).map((g) => `${g.name} (${g.type})`).join(', ')}`,
+      ...(PORTFOLIO_DATA.interests?.passions || []).map((p) => `- ${p}`)
+    ].join('\n'),
+    searchText: `interests hobbies gaming leetcode boom beach solo leveling ${(PORTFOLIO_DATA.interests?.passions || []).join(' ')}`
+  });
+
+  docs.push({
+    tag: 'contact',
+    title: 'Contact & Developer Profiles',
+    snippet: PORTFOLIO_DATA.email,
+    body: [
+      `**Connect with Pavithran S**:`,
+      `- **Email**: ${PORTFOLIO_DATA.email}`,
+      `- **Website**: ${PORTFOLIO_DATA.website}`,
+      `- **GitHub**: ${PORTFOLIO_DATA.links?.github}`,
+      `- **LinkedIn**: ${PORTFOLIO_DATA.links?.linkedin}`,
+      `- **LeetCode**: ${PORTFOLIO_DATA.links?.leetcode}`
+    ].join('\n'),
+    searchText: `contact email github linkedin leetcode social reach hire ${PORTFOLIO_DATA.email} ${PORTFOLIO_DATA.website}`
+  });
+
+  cachedDocs = docs;
+  return docs;
+}
+
+export function queryLocalKnowledgeBase(question, topK = 4) {
+  const docs = buildKnowledgeDocs();
+  const qLower = String(question || '').toLowerCase();
+  const tokens = tokenize(question);
+
+  const intentTags = new Set();
+  INTENT_RULES.forEach((rule) => {
+    if (rule.pattern.test(qLower)) {
+      rule.tags.forEach((tag) => intentTags.add(tag));
+    }
+  });
+
+  const scored = docs.map((doc, idx) => {
+    let score = 0;
+    const haystack = `${doc.title} ${doc.searchText}`.toLowerCase();
+
+    if (intentTags.has(doc.tag)) score += 6;
+
+    tokens.forEach((token) => {
+      if (doc.title.toLowerCase().includes(token)) score += 5;
+      else if (haystack.includes(token)) score += 2.5;
+    });
+
+    if (tokens.length === 0 && doc.tag === 'bio') score += 4;
+    if (doc.tag === 'bio' && intentTags.size === 0) score += 1.5;
+
+    return { doc, score, idx };
+  });
+
+  scored.sort((a, b) => b.score - a.score || a.idx - b.idx);
+
+  const maxResults = Math.max(1, Math.min(4, topK));
+  const selected = [];
+  const selectedIndices = new Set();
+
+  // First guarantee at least one highest-scoring match per detected intent tag
+  intentTags.forEach((tag) => {
+    if (selected.length >= maxResults) return;
+    const match = scored.find((item) => item.doc.tag === tag && item.score > 0 && !selectedIndices.has(item.idx));
+    if (match) {
+      selected.push(match.doc);
+      selectedIndices.add(match.idx);
+    }
+  });
+
+  // Fill remaining slots with top overall matches
+  for (const item of scored) {
+    if (selected.length >= maxResults) break;
+    if (item.score > 0 && !selectedIndices.has(item.idx)) {
+      selected.push(item.doc);
+      selectedIndices.add(item.idx);
+    }
+  }
+
+  const finalDocs = selected.length ? selected : scored.slice(0, Math.min(2, scored.length)).map((item) => item.doc);
+
+  const answer = finalDocs.map((doc) => doc.body).join('\n\n');
+  const sources = finalDocs.map((doc) => ({
+    title: doc.title,
+    snippet: doc.snippet
+  }));
+
+  return { answer, sources, mode: 'local-knowledge-base' };
+}
 
 export class RAGService {
   static async query(question, topK = 4, { signal } = {}) {
@@ -13,11 +255,18 @@ export class RAGService {
     const abort = () => request.abort(signal?.reason);
     if (signal?.aborted) abort();
     else signal?.addEventListener('abort', abort, { once: true });
+
+    const isLocalHost =
+      typeof window !== 'undefined' &&
+      /^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname);
+    const timeoutMs = isLocalHost ? 3500 : 12000;
+
     let timedOut = false;
     const timeout = setTimeout(() => {
       timedOut = true;
       request.abort();
-    }, 25000);
+    }, timeoutMs);
+
     try {
       const apiBase = getApiBase();
       const res = await fetch(`${apiBase}/api/v1/rag/query`, {
@@ -36,12 +285,17 @@ export class RAGService {
         throw new Error(`Server returned HTTP ${res.status}: ${res.statusText}`);
       }
 
-      return await res.json();
-    } catch (error) {
-      if (timedOut) {
-        throw new Error('DAWN_TIMEOUT: The backend is taking longer than expected to wake up. Please retry.');
+      const data = await res.json();
+      if (data && (typeof data.answer === 'string' || typeof data.response === 'string')) {
+        return data;
       }
-      throw error;
+      throw new Error('Invalid RAG payload');
+    } catch (error) {
+      if (signal?.aborted && !timedOut) {
+        throw error;
+      }
+      // Backend unreachable or sleeping: seamlessly serve grounded local portfolio knowledge base.
+      return queryLocalKnowledgeBase(question, topK);
     } finally {
       clearTimeout(timeout);
       signal?.removeEventListener('abort', abort);
@@ -56,9 +310,8 @@ export class RAGService {
         return await res.json();
       }
       return null;
-    } catch (e) {
+    } catch {
       return null;
     }
   }
 }
-

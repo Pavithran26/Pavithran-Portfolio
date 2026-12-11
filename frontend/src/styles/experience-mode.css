@@ -1713,8 +1713,8 @@ body.experience-normal .project-collage-label {
   inset: 0;
   z-index: 0;
   overflow: hidden;
-  pointer-events: none;
-  opacity: .78;
+  pointer-events: auto;
+  opacity: .92;
 }
 .perspective-grid-root {
   position: absolute;
@@ -1736,26 +1736,49 @@ body.experience-normal .project-collage-label {
   transform-style: preserve-3d;
 }
 .perspective-grid-tile {
+  position: relative;
   min-width: 1px;
   min-height: 1px;
-  border: 1px solid rgba(75, 210, 137, .20);
-  background: rgba(25, 125, 76, .025);
-  transition: background-color 1.5s ease, border-color 1.5s ease;
+  overflow: hidden;
+  border: 1px solid rgba(75, 210, 137, .22);
+  background: rgba(12, 34, 21, .28);
+  transition: background-color 1.2s ease, border-color 1.2s ease, box-shadow 1.2s ease;
+}
+.perspective-grid-tile-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  opacity: .34;
+  filter: saturate(.75) contrast(1.06);
+  transition: opacity .85s ease, filter .85s ease, transform .85s ease;
+  pointer-events: none;
+  user-select: none;
 }
 .perspective-grid-tile:hover {
-  background: rgba(52, 216, 120, .18);
-  border-color: rgba(95, 255, 167, .75);
-  transition-duration: 0s;
+  background: rgba(52, 216, 120, .2);
+  border-color: rgba(112, 240, 168, .85);
+  box-shadow: inset 0 0 18px rgba(112, 240, 168, .28), 0 0 22px rgba(75, 210, 137, .35);
+  transition-duration: .08s;
+  z-index: 2;
+}
+.perspective-grid-tile:hover .perspective-grid-tile-img {
+  opacity: .92;
+  filter: saturate(1.12) contrast(1.08);
+  transform: scale(1.08);
+  transition-duration: .12s;
 }
 .perspective-grid-fade {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(circle, transparent 15%, rgba(3, 6, 12, .55) 64%, #03060c 100%);
+  background: radial-gradient(circle, rgba(3, 6, 12, .22) 12%, rgba(3, 6, 12, .56) 60%, #03060c 98%);
 }
 .experience-choice-panel { position: relative; z-index: 1; }
 @media (prefers-reduced-motion: reduce) {
-  .perspective-grid-tile { transition: none; }
+  .perspective-grid-tile,
+  .perspective-grid-tile-img { transition: none; transform: none !important; }
 }
 
 
@@ -1800,6 +1823,11 @@ body.experience-normal .project-collage-label {
 #experience-choice .experience-choice-panel {
   position: relative !important;
   z-index: 2 !important;
+  pointer-events: none;
+}
+#experience-choice .experience-choice-panel button,
+#experience-choice .experience-choice-panel a {
+  pointer-events: auto;
 }
 @media (max-width: 640px) {
   #interactive-particles-mount { opacity: .85; }

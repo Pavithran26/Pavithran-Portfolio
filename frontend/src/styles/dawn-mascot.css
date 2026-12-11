@@ -1,0 +1,187 @@
+/* ── Bottom-Left Floating DAWN AI Trigger (Tobi Akatsuki Mascot) ── */
+
+.dawn-corner-mascot {
+  position: fixed;
+  left: clamp(12px, 2vw, 24px);
+  bottom: clamp(12px, 2.2vh, 22px);
+  z-index: 960;
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+}
+
+.dawn-corner-mascot:hover,
+.dawn-corner-mascot:focus-visible {
+  transform: translateY(-4px) scale(1.04);
+  outline: none;
+}
+
+.dawn-corner-mascot:focus-visible {
+  outline: 2px solid #70dfa1;
+  outline-offset: 4px;
+  border-radius: 16px;
+}
+
+.dawn-corner-mascot__sprite {
+  display: block;
+  width: auto;
+  height: clamp(102px, 13.5vh, 134px);
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.38));
+  animation: dawn-tobi-bob 3.4s ease-in-out infinite;
+  will-change: transform;
+}
+
+.dawn-corner-mascot__pill {
+  position: relative;
+  align-self: flex-start;
+  margin-left: -14px;
+  margin-top: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(112, 223, 161, 0.42);
+  background: rgba(7, 22, 13, 0.88);
+  color: #e9f9ef;
+  font-family: 'Fragment Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.34);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+}
+
+.dawn-corner-mascot__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #34d399;
+  box-shadow: 0 0 10px rgba(52, 211, 153, 0.9);
+  flex-shrink: 0;
+}
+
+.dawn-corner-mascot:hover .dawn-corner-mascot__pill {
+  border-color: #70dfa1;
+  background: rgba(12, 42, 24, 0.96);
+  transform: translateX(2px);
+}
+
+/* Light Appearance Styling */
+html[data-appearance="light"] .dawn-corner-mascot__sprite {
+  filter: drop-shadow(0 10px 16px rgba(17, 56, 33, 0.24));
+}
+
+html[data-appearance="light"] .dawn-corner-mascot__pill {
+  border-color: rgba(22, 131, 75, 0.28);
+  background: rgba(255, 255, 255, 0.94);
+  color: #164429;
+  box-shadow: 0 8px 22px rgba(17, 56, 33, 0.14);
+}
+
+html[data-appearance="light"] .dawn-corner-mascot__dot {
+  background: #16834b;
+  box-shadow: 0 0 8px rgba(22, 131, 75, 0.55);
+}
+
+html[data-appearance="light"] .dawn-corner-mascot:hover .dawn-corner-mascot__pill {
+  border-color: #16834b;
+  background: #e8f6ed;
+}
+
+/* Hide cleanly behind initial chooser or open overlays */
+body.experience-mode-pending .dawn-corner-mascot,
+body:has(dialog[open]) .dawn-corner-mascot,
+body:has(.kts-root) .dawn-corner-mascot,
+body:has(.ib-modal-backdrop) .dawn-corner-mascot {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+@keyframes dawn-tobi-bob {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+.document-hidden .dawn-corner-mascot__sprite {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dawn-corner-mascot__sprite {
+    animation: none !important;
+  }
+}
+
+@media (max-width: 520px) {
+  .dawn-corner-mascot {
+    left: 10px;
+    bottom: 10px;
+  }
+
+  .dawn-corner-mascot__sprite {
+    height: 82px;
+  }
+
+  .dawn-corner-mascot__pill {
+    margin-left: -10px;
+    padding: 5px 9px;
+    font-size: 0.62rem;
+  }
+}
+
+/* Starter chips & avatar inside DAWN RAG modal */
+.dawn-dialog-avatar {
+  display: block;
+  width: auto;
+  height: 104px;
+  margin: 0 auto 10px;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.25));
+}
+
+.dawn-starter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.dawn-starter-chip {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line, #c6decb);
+  background: rgba(22, 131, 75, 0.08);
+  color: var(--accent, #16834b);
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+}
+
+.dawn-starter-chip:hover,
+.dawn-starter-chip:focus-visible {
+  transform: translateY(-1px);
+  background: var(--accent, #16834b);
+  border-color: var(--accent, #16834b);
+  color: #ffffff;
+}

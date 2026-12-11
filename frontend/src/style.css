@@ -8282,7 +8282,12 @@ dialog.portfolio-dialog:not([data-view="terminal"]) .dialog-close {
   }
 }
 
-/* Place the 3D typing keyboard in the intentionally empty right side of the hero. */
+/* Place the 3D typing keyboard cleanly without overlapping the hero copy or Explore My Work CTA. */
+body .space-intro.has-project-showcase .intro-identity {
+  position: relative;
+  z-index: 4;
+}
+
 body .space-intro.has-project-showcase #intro-typing-keyboard-mount {
   grid-column: 2;
   grid-row: 1;
@@ -8291,10 +8296,12 @@ body .space-intro.has-project-showcase #intro-typing-keyboard-mount {
   position: relative;
   z-index: 1;
   width: 100%;
-  max-width: 700px;
+  max-width: 660px;
   height: clamp(380px, 55vh, 560px);
   min-width: 0;
   margin: 0;
+  padding-left: clamp(0px, 1.5vw, 24px);
+  box-sizing: border-box;
   overflow: visible;
   isolation: isolate;
 }
@@ -8306,7 +8313,7 @@ body .space-intro.has-project-showcase #intro-typing-keyboard-mount .tk-containe
 }
 
 body .space-intro.has-project-showcase #intro-typing-keyboard-mount .tk-main {
-  transform: scale(.64) !important;
+  transform: scale(.60) translate(16px, 24px) !important;
 }
 
 body .space-intro.has-project-showcase #intro-typing-keyboard-mount .tk-screen {
@@ -8317,14 +8324,20 @@ body .space-intro.has-project-showcase #intro-typing-keyboard-mount .tk-screen {
 
 @media (min-width: 1500px) {
   body .space-intro.has-project-showcase #intro-typing-keyboard-mount .tk-main {
-    transform: scale(.72) !important;
+    transform: scale(.68) translate(16px, 22px) !important;
+  }
+}
+
+@media (max-width: 1240px) {
+  body .space-intro.has-project-showcase #intro-typing-keyboard-mount .tk-main {
+    transform: scale(.54) translate(22px, 26px) !important;
   }
 }
 
 @media (max-width: 1100px) {
   body .space-intro.has-project-showcase {
     grid-template-columns: minmax(0, 1fr) !important;
-    gap: 14px !important;
+    gap: 44px !important;
   }
 
   body .space-intro.has-project-showcase .intro-identity {
@@ -8337,24 +8350,31 @@ body .space-intro.has-project-showcase #intro-typing-keyboard-mount .tk-screen {
     grid-row: 2 !important;
     justify-self: center !important;
     width: min(100%, 650px) !important;
-    height: 330px !important;
-    margin: -12px auto 0 !important;
+    height: 360px !important;
+    margin: 28px auto 0 !important;
+    padding: 24px 0 0 !important;
   }
 
   body .space-intro.has-project-showcase #intro-typing-keyboard-mount .tk-main {
-    transform: scale(.52) !important;
+    transform: scale(.50) translateY(34px) !important;
   }
 }
 
 @media (max-width: 520px) {
+  body .space-intro.has-project-showcase,
+  body.experience-animation .space-intro.has-project-showcase {
+    gap: 40px !important;
+  }
+
   body .space-intro.has-project-showcase #intro-typing-keyboard-mount {
     width: min(100%, 390px) !important;
-    height: 260px !important;
-    margin: -22px auto -18px !important;
+    height: 290px !important;
+    margin: 24px auto 0 !important;
+    padding: 20px 0 0 !important;
   }
 
   body .space-intro.has-project-showcase #intro-typing-keyboard-mount .tk-main {
-    transform: scale(.39) !important;
+    transform: scale(.38) translateY(32px) !important;
   }
 }
 
@@ -8567,4 +8587,190 @@ html[data-appearance="dark"] body.experience-normal .staggered-tech-load-more:fo
   border-color: #70dfa1;
   background: #133822;
   color: #ffffff;
+}
+
+/* Certification gallery hardening: crisp full-color certificate images without dark overlay text */
+body .space-certifications .certification-preview,
+body .space-certifications .certification-card.is-active .certification-preview {
+  height: clamp(168px, 16vw, 214px) !important;
+  padding: 10px !important;
+  gap: 8px !important;
+  justify-content: center !important;
+  background: rgba(244, 249, 245, 0.94) !important;
+}
+
+html:not([data-appearance="light"]) body.experience-animation .space-certifications .certification-preview,
+html[data-appearance="dark"] body .space-certifications .certification-preview {
+  background: rgba(8, 22, 13, 0.85) !important;
+}
+
+body .space-certifications .certification-preview-image img,
+body .space-certifications .certification-preview-image .certification-clean-image {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  filter: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+  border-radius: 10px !important;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+body .space-certifications .certification-card:hover .certification-preview-image img,
+body .space-certifications .certification-card.is-active .certification-preview-image img {
+  transform: scale(1.02) !important;
+}
+
+body .space-certifications .certification-card-heading {
+  padding: 14px 44px 12px 14px !important;
+}
+
+body .space-certifications .certification-card-title {
+  max-width: 100% !important;
+}
+
+body .space-certifications .certification-trigger-icon {
+  top: auto !important;
+  right: 12px !important;
+  bottom: 14px !important;
+}
+
+body .space-certifications .certification-card.is-active .certification-details {
+  padding: 0 14px 16px !important;
+}
+
+body .space-certifications .certification-card-title,
+body .space-certifications .certification-issuer,
+body .space-certifications .certification-description,
+body .space-certifications .certification-detail-meta,
+body .space-certifications .certification-view-link,
+body .space-certifications .certification-view-link-static {
+  text-shadow: none !important;
+  filter: none !important;
+  opacity: 1 !important;
+}
+
+body .space-certifications .certification-description {
+  color: #c4e2cd !important;
+  -webkit-text-fill-color: #c4e2cd !important;
+}
+
+body.experience-normal .space-certifications .certification-card,
+html[data-appearance="light"] body .space-certifications .certification-card {
+  border-color: rgba(24, 130, 75, 0.2) !important;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.99), rgba(240, 248, 243, 0.98)) !important;
+  box-shadow: 0 12px 34px -24px rgba(20, 75, 39, 0.2), inset 0 1px 0 #ffffff !important;
+}
+
+body.experience-normal .space-certifications .certification-card.is-active,
+html[data-appearance="light"] body .space-certifications .certification-card.is-active {
+  border-color: rgba(24, 130, 75, 0.48) !important;
+}
+
+body.experience-normal .space-certifications .certification-type,
+html[data-appearance="light"] body .space-certifications .certification-type {
+  color: #16834b !important;
+  -webkit-text-fill-color: #16834b !important;
+}
+
+body.experience-normal .space-certifications .certification-card-title,
+html[data-appearance="light"] body .space-certifications .certification-card-title {
+  color: #163925 !important;
+  -webkit-text-fill-color: #163925 !important;
+}
+
+body.experience-normal .space-certifications .certification-issuer,
+html[data-appearance="light"] body .space-certifications .certification-issuer {
+  color: #466651 !important;
+  -webkit-text-fill-color: #466651 !important;
+}
+
+body.experience-normal .space-certifications .certification-description,
+html[data-appearance="light"] body .space-certifications .certification-description {
+  color: #365240 !important;
+  -webkit-text-fill-color: #365240 !important;
+  text-shadow: none !important;
+  filter: none !important;
+  opacity: 1 !important;
+}
+
+body.experience-normal .space-certifications .certification-detail-meta,
+html[data-appearance="light"] body .space-certifications .certification-detail-meta {
+  color: #4a6653 !important;
+  -webkit-text-fill-color: #4a6653 !important;
+  border-color: #d7e8dc !important;
+}
+
+body.experience-normal .space-certifications .certification-detail-meta strong,
+html[data-appearance="light"] body .space-certifications .certification-detail-meta strong {
+  color: #1b432c !important;
+  -webkit-text-fill-color: #1b432c !important;
+}
+
+body.experience-normal .space-certifications .certification-view-link,
+body.experience-normal .space-certifications .certification-view-link-static,
+html[data-appearance="light"] body .space-certifications .certification-view-link,
+html[data-appearance="light"] body .space-certifications .certification-view-link-static {
+  color: #16834b !important;
+  -webkit-text-fill-color: #16834b !important;
+}
+
+/* Re-apply dark card styling explicitly if user chooses dark appearance in Professional mode */
+html[data-appearance="dark"] body .space-certifications .certification-card {
+  border-color: rgba(139, 215, 166, 0.22) !important;
+  background: linear-gradient(145deg, rgba(14, 35, 21, 0.95), rgba(5, 13, 8, 0.98)) !important;
+}
+
+html[data-appearance="dark"] body .space-certifications .certification-type {
+  color: #8cf0b0 !important;
+  -webkit-text-fill-color: #8cf0b0 !important;
+}
+
+html[data-appearance="dark"] body .space-certifications .certification-card-title {
+  color: #f4fff7 !important;
+  -webkit-text-fill-color: #f4fff7 !important;
+}
+
+html[data-appearance="dark"] body .space-certifications .certification-issuer,
+html[data-appearance="dark"] body .space-certifications .certification-detail-meta {
+  color: #aacbb3 !important;
+  -webkit-text-fill-color: #aacbb3 !important;
+}
+
+html[data-appearance="dark"] body .space-certifications .certification-description {
+  color: #c4e2cd !important;
+  -webkit-text-fill-color: #c4e2cd !important;
+}
+
+html[data-appearance="dark"] body .space-certifications .certification-detail-meta strong {
+  color: #edf9f0 !important;
+  -webkit-text-fill-color: #edf9f0 !important;
+}
+
+html[data-appearance="dark"] body .space-certifications .certification-view-link,
+html[data-appearance="dark"] body .space-certifications .certification-view-link-static {
+  color: #95efb0 !important;
+  -webkit-text-fill-color: #95efb0 !important;
+}
+
+@media (max-width: 520px) {
+  body .space-certifications .certification-preview,
+  body .space-certifications .certification-card.is-active .certification-preview {
+    height: clamp(148px, 38vw, 184px) !important;
+    padding: 8px !important;
+  }
+
+  body .space-certifications .certification-card-heading {
+    padding: 12px 40px 10px 10px !important;
+  }
+
+  body .space-certifications .certification-trigger-icon {
+    top: auto !important;
+    right: 10px !important;
+    bottom: 12px !important;
+  }
+
+  body .space-certifications .certification-card.is-active .certification-details {
+    padding: 0 10px 14px !important;
+  }
 }
