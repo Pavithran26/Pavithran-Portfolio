@@ -1350,6 +1350,16 @@ body.experience-normal {
   background: var(--pro-bg) !important;
   color: var(--pro-ink) !important;
 }
+html[data-appearance="dark"] body.experience-normal {
+  --pro-bg: #07130b;
+  --pro-surface: #0b2013;
+  --pro-surface-soft: #102c1b;
+  --pro-ink: #e6f4e9;
+  --pro-green: #70dfa1;
+  --pro-muted: #a9c7b2;
+  --pro-border: rgba(139, 215, 166, .2);
+  --pro-shadow: 0 20px 52px rgba(0, 0, 0, .34);
+}
 body.experience-normal::before,
 body.experience-normal::after {
   opacity: .18 !important;
@@ -1703,6 +1713,81 @@ body.experience-normal .project-collage-label {
   body.experience-normal .space-work .section-intro {
     margin-bottom: 28px !important;
   }
+}
+
+/* Explicit Dark Appearance palette for Professional mode */
+html[data-appearance="dark"] body.experience-normal {
+  background: var(--pro-bg) !important;
+  color: var(--pro-ink) !important;
+}
+html[data-appearance="dark"] body.experience-normal #app {
+  background: var(--pro-bg);
+}
+html[data-appearance="dark"] body.experience-normal .space-header {
+  background: rgba(5, 17, 9, .92) !important;
+  border-bottom-color: var(--pro-border) !important;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, .28) !important;
+}
+html[data-appearance="dark"] body.experience-normal .space-intro {
+  background: linear-gradient(180deg, #0a1a10 0%, var(--pro-bg) 100%) !important;
+}
+html[data-appearance="dark"] body.experience-normal .space-kicker {
+  color: #70dfa1 !important;
+}
+html[data-appearance="dark"] body.experience-normal .intro-enter:hover,
+html[data-appearance="dark"] body.experience-normal .project-index a:hover,
+html[data-appearance="dark"] body.experience-normal .live-preview-tab:hover,
+html[data-appearance="dark"] body.experience-normal .live-preview-tab.is-active {
+  background: #10331e !important;
+  border-color: rgba(112, 223, 161, .5) !important;
+  color: #b7ffcf !important;
+}
+html[data-appearance="dark"] body.experience-normal .space-text-link[data-dialog="dossier"] {
+  border-color: rgba(139, 215, 166, .3) !important;
+  background: #0b2013 !important;
+  color: #8cf0b0 !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .24) !important;
+}
+html[data-appearance="dark"] body.experience-normal .space-text-link[data-dialog="dossier"]:hover {
+  background: #12331f !important;
+  border-color: #70dfa1 !important;
+}
+html[data-appearance="dark"] body.experience-normal .motion-stats-strip {
+  background: #0a1b10 !important;
+}
+html[data-appearance="dark"] body.experience-normal .project-card-media {
+  background: #091b10 !important;
+}
+html[data-appearance="dark"] body.experience-normal .project-card-media-badge {
+  color: #9ff3bd !important;
+  background: rgba(7, 24, 14, .9) !important;
+  border-color: rgba(112, 223, 161, .3) !important;
+}
+html[data-appearance="dark"] body.experience-normal .project-tech-tag,
+html[data-appearance="dark"] body.experience-normal .live-preview-status,
+html[data-appearance="dark"] body.experience-normal .space-experience .project-tech-tag,
+html[data-appearance="dark"] body.experience-normal .education-milestone .project-tech-tag {
+  background: #0f2c1b !important;
+  color: #9aeebc !important;
+  border-color: rgba(139, 215, 166, .24) !important;
+}
+html[data-appearance="dark"] body.experience-normal .project-links a,
+html[data-appearance="dark"] body.experience-normal .live-preview-open,
+html[data-appearance="dark"] body.experience-normal .project-link-btn {
+  border-color: rgba(139, 215, 166, .28) !important;
+  background: #0b2214 !important;
+  color: #8cf0b0 !important;
+}
+html[data-appearance="dark"] body.experience-normal .project-links a:hover,
+html[data-appearance="dark"] body.experience-normal .live-preview-open:hover,
+html[data-appearance="dark"] body.experience-normal .project-link-btn:hover {
+  background: #133621 !important;
+  border-color: #70dfa1 !important;
+  color: #d8ffe4 !important;
+}
+html[data-appearance="dark"] body.experience-normal .dawn-eye {
+  border-color: rgba(112, 223, 161, .36) !important;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, .34) !important;
 }
 
 

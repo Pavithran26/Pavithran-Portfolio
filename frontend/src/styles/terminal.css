@@ -67,17 +67,17 @@
 }
 
 /* === THEME PALETTES WITH GLASS TRANSLUCENCY === */
-/* Dark Modern (Default) */
+/* Dark Modern (Ubuntu TTY Default) */
 [data-theme="dark"] {
-  --term-bg: rgba(11, 24, 18, 0.75);
-  --term-header: rgba(16, 36, 26, 0.7);
-  --term-border: rgba(52, 211, 153, 0.28);
-  --term-text: #f0fdf4;
-  --term-prompt-user: #10b981;
-  --term-prompt-host: #34d399;
-  --term-cyan: #34d399;
-  --term-highlight: #10b981;
-  --term-accent: #00ff88;
+  --term-bg: #0c1016;
+  --term-header: #1e222a;
+  --term-border: rgba(255, 255, 255, 0.12);
+  --term-text: #e6edf3;
+  --term-prompt-user: #4ade80;
+  --term-prompt-host: #4ade80;
+  --term-cyan: #38bdf8;
+  --term-highlight: #4ade80;
+  --term-accent: #22c55e;
 }
 
 /* Cyberpunk Neon */
@@ -290,10 +290,111 @@
   user-select: none;
 }
 
-.prompt-user { color: var(--term-prompt-user); }
+.prompt-user { color: var(--term-prompt-user); font-weight: 700; }
+.prompt-colon,
+.prompt-dollar { color: #e2e8f0; font-weight: 500; }
 .prompt-at { color: #94a3b8; }
-.prompt-host { color: var(--term-prompt-host); }
-.prompt-path { color: #8cf0b0; }
+.prompt-host { color: var(--term-prompt-host); font-weight: 700; }
+.prompt-path { color: #60a5fa; font-weight: 700; }
+
+/* Authentic Ubuntu MOTD, Neofetch, ls & grep output styling */
+.term-linux-motd {
+  margin-bottom: 0.9rem;
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+.term-motd-line {
+  color: #f8fafc;
+  font-weight: 600;
+}
+.term-motd-meta {
+  display: flex;
+  flex-direction: column;
+  margin: 0.35rem 0;
+  color: #94a3b8;
+  font-size: 0.78rem;
+}
+.term-motd-hint {
+  color: #cbd5e1;
+  font-size: 0.8rem;
+}
+.term-ctrl-c {
+  color: #f87171;
+  font-weight: 600;
+}
+.term-ls-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 0.35rem 0 0.5rem;
+}
+.term-ls-long {
+  margin: 0.35rem 0 0.6rem;
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+.term-dir {
+  color: #60a5fa;
+  font-weight: 700;
+}
+.term-file {
+  color: #e2e8f0;
+  font-weight: 500;
+  text-decoration: none;
+}
+.term-file-json {
+  color: #fcd34d;
+  font-weight: 500;
+}
+.term-grep-hit {
+  background: rgba(239, 68, 68, 0.35);
+  color: #fecaca;
+  padding: 0 2px;
+  border-radius: 2px;
+}
+.term-grep-file { color: #c084fc; }
+.term-grep-ln { color: #4ade80; }
+.term-neofetch {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 16px 22px;
+  align-items: center;
+  margin: 0.55rem 0 0.85rem;
+}
+.term-neofetch-art {
+  margin: 0;
+  color: #e95420;
+  font-size: 0.72rem;
+  line-height: 1.25;
+  font-weight: 700;
+}
+.term-neofetch-info {
+  font-size: 0.8rem;
+  line-height: 1.48;
+  color: #e2e8f0;
+}
+.nf-title { color: #4ade80; }
+.nf-sep { color: #64748b; margin-bottom: 4px; }
+.nf-k { color: #fb923c; font-weight: 700; }
+.nf-swatches {
+  display: flex;
+  gap: 0;
+  margin-top: 8px;
+}
+.nf-swatches span {
+  display: inline-block;
+  width: 22px;
+  height: 12px;
+}
+@media (max-width: 600px) {
+  .term-neofetch {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .term-neofetch-art {
+    display: none;
+  }
+}
 
 .input-wrapper {
   flex: 1;

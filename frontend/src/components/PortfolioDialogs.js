@@ -17,6 +17,9 @@ export class PortfolioDialogs {
   constructor() {
     this.dialog = document.createElement('dialog');
     this.dialog.className = 'portfolio-dialog';
+    this.dialog.setAttribute('data-lenis-prevent', '');
+    this.dialog.setAttribute('data-lenis-prevent-wheel', '');
+    this.dialog.setAttribute('data-lenis-prevent-touch', '');
     this.dialog.setAttribute('aria-labelledby', 'detail-title');
     this.dialog.innerHTML = '<div class="dialog-header"><span class="eyebrow" id="detail-label"></span><button class="dialog-close" type="button" aria-label="Close dialog">Close <span aria-hidden="true">×</span></button></div><h2 id="detail-title"></h2><div id="detail-body"></div>';
     document.body.appendChild(this.dialog);

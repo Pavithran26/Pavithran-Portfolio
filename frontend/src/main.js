@@ -154,74 +154,69 @@ root.innerHTML = `
 
   <section class="space-learning space-section" id="education" aria-labelledby="education-title">
     <div class="space-content education-content">
-      <div class="education-orbit" data-education-orbit>
-        <div class="education-orbit__stage">
-          <div class="education-orbit__atmosphere" aria-hidden="true"></div>
-          <div class="education-orbit__halo" aria-hidden="true"></div>
-          <div class="education-orbit__core" aria-hidden="true">
-            <span class="education-portal__core-bloom"></span>
-            <span class="education-portal__ring education-portal__ring--1"></span>
-            <span class="education-portal__ring education-portal__ring--2"></span>
-            <span class="education-portal__ring education-portal__ring--3"></span>
-            <span class="education-portal__ring education-portal__ring--4"></span>
-            <span class="education-portal__ring education-portal__ring--5"></span>
-            <span class="education-portal__ring education-portal__ring--6"></span>
-          </div>
-          <div class="education-orbit__portal-inner">
-            <header class="education-orbit__header">
-              <h2 id="education-title">Learning, layer by layer.<br><span class="education-portal-subtitle">Four places that shaped me...</span></h2>
-            </header>
-            <div class="education-orbit__cards">
-              ${profile.education.map((education, index) => {
-                const visuals = [
-                  {
-                    src: 'https://cache.careers360.mobi/media/colleges/social-media/media-gallery/15415/2018/9/25/Campus%20view%20of%20Dr%20NGP%20Arts%20and%20Science%20College%20Coimbatore_Campus-view.jpg',
-                    alt: 'Dr. N.G.P. Arts and Science College campus'
-                  },
-                  {
-                    src: 'https://images.bhaskarassets.com/web2images/521/2024/09/13/uvpvt2sgaug1edlj_1726243861.jpeg',
-                    alt: 'PSG College of Arts and Science campus'
-                  },
-                  {
-                    src: '/images/education/kongu-school.svg',
-                    alt: 'Kongu Matric Higher Secondary School, Morappur campus'
-                  },
-                  {
-                    src: '/images/education/government-school.svg',
-                    alt: 'M. Vellampatti Village School campus'
-                  }
-                ];
-                const visual = visuals[index] || visuals[3];
-                return `
-                  <button class="education-orbit-card education-orbit-card--${index + 1}" type="button"
-                    data-education-card="${index}" aria-controls="education-detail" aria-expanded="false">
-                    <span class="education-orbit-card__visual">
-                      <img src="${visual.src}" alt="${html(visual.alt)}" loading="lazy" decoding="async">
-                      <span class="education-orbit-card__visual-wash" aria-hidden="true"></span>
-                    </span>
-                    <span class="education-orbit-card__index">0${index + 1} / 04</span>
-                    <span class="education-orbit-card__arrow" aria-hidden="true">↗</span>
-                    <span class="education-orbit-card__copy">
-                      <small>${html(education.badge || 'Education')}</small>
-                      <strong>${html(education.institution)}</strong>
-                      <span>${html(education.degree)}</span>
-                    </span>
-                  </button>
-                `;
-              }).join('')}
+      <div class="education-split-showcase" data-education-split>
+        <div class="education-orbit" data-education-orbit>
+          <div class="education-orbit__stage">
+            <div class="education-orbit__atmosphere" aria-hidden="true"></div>
+            <div class="education-orbit__halo" aria-hidden="true"></div>
+            <div class="education-orbit__core" aria-hidden="true">
+              <span class="education-portal__core-bloom"></span>
+              <span class="education-portal__door-void"></span>
+              <span class="education-portal__door-frame"></span>
+              <span class="education-portal__ring education-portal__ring--1"></span>
+              <span class="education-portal__ring education-portal__ring--2"></span>
+              <span class="education-portal__ring education-portal__ring--3"></span>
+              <span class="education-portal__ring education-portal__ring--4"></span>
+              <span class="education-portal__ring education-portal__ring--5"></span>
+              <span class="education-portal__ring education-portal__ring--6"></span>
+            </div>
+            <div class="education-orbit__portal-inner">
+              <header class="education-orbit__header">
+                <h2 id="education-title">Learning, layer by layer.<br><span class="education-portal-subtitle">Four places that shaped me...</span></h2>
+              </header>
+              <div class="education-orbit__cards">
+                ${profile.education.map((education, index) => {
+                  const visuals = [
+                    {
+                      src: 'https://cache.careers360.mobi/media/colleges/social-media/media-gallery/15415/2018/9/25/Campus%20view%20of%20Dr%20NGP%20Arts%20and%20Science%20College%20Coimbatore_Campus-view.jpg',
+                      alt: 'Dr. N.G.P. Arts and Science College campus'
+                    },
+                    {
+                      src: 'https://images.bhaskarassets.com/web2images/521/2024/09/13/uvpvt2sgaug1edlj_1726243861.jpeg',
+                      alt: 'PSG College of Arts and Science campus'
+                    },
+                    {
+                      src: '/images/education/kongu-school.svg',
+                      alt: 'Kongu Matric Higher Secondary School, Morappur campus'
+                    },
+                    {
+                      src: '/images/education/government-school.svg',
+                      alt: 'M. Vellampatti Village School campus'
+                    }
+                  ];
+                  const visual = visuals[index] || visuals[3];
+                  return `
+                    <button class="education-orbit-card education-orbit-card--${index + 1}${index === 0 ? ' is-selected' : ''}" type="button"
+                      data-education-card="${index}" aria-controls="education-book-inline-mount" aria-pressed="${index === 0 ? 'true' : 'false'}">
+                      <span class="education-orbit-card__visual">
+                        <img src="${visual.src}" alt="${html(visual.alt)}" loading="lazy" decoding="async">
+                        <span class="education-orbit-card__visual-wash" aria-hidden="true"></span>
+                      </span>
+                      <span class="education-orbit-card__arrow" aria-hidden="true">↗</span>
+                      <span class="education-orbit-card__copy">
+                        <small>${html(education.badge || 'Education')}</small>
+                        <strong>${html(education.institution)}</strong>
+                        <span>${html(education.degree)}</span>
+                      </span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
             </div>
           </div>
+          <p class="education-orbit-hint">SELECT AN INSTITUTION TO VIEW ITS CHAPTER →</p>
         </div>
-        <p class="education-orbit-hint">SELECT AN INSTITUTION TO EXPLORE</p>
-        <article class="education-detail" id="education-detail" hidden aria-live="polite">
-          <button class="education-detail__back" type="button" data-education-back>← Back to all places</button>
-          <p class="space-kicker" data-education-period></p>
-          <h3 data-education-institution></h3>
-          <p class="education-detail__degree" data-education-degree></p>
-          <p data-education-location></p>
-          <p class="education-detail__highlights" data-education-highlights></p>
-          <a class="education-detail__map" data-education-map target="_blank" rel="noopener noreferrer" hidden>Open location in Maps ↗</a>
-        </article>
+        <div id="education-book-inline-mount" class="education-book-inline-mount" aria-live="polite" aria-label="Interactive education book"></div>
       </div>
       <div class="recognition-showcase" aria-labelledby="recognition">
         <div class="recognition-showcase__header">
@@ -425,65 +420,48 @@ const lenis = new Lenis({
   infinite: false,
 });
 
-// Interactive education orbit: clicking any school or college launches the 3D Interactive Book reader.
+// Interactive education orbit + inline right-side 3D book (default: 01 / 04 Dr. N.G.P.).
 const educationOrbit = root.querySelector('[data-education-orbit]');
+const educationBookInlineHost = root.querySelector('#education-book-inline-mount');
 let educationBookRoot = null;
-let educationBookHost = null;
+let educationBookModulePromise = null;
 if (educationOrbit) {
   const educationCards = [...educationOrbit.querySelectorAll('[data-education-card]')];
-  const educationDetail = educationOrbit.querySelector('#education-detail');
 
-  const closeEducation = () => {
-    educationOrbit.classList.remove('has-selection');
-    delete educationOrbit.dataset.active;
-    if (educationDetail) educationDetail.hidden = true;
-    educationCards.forEach(card => {
-      card.classList.remove('is-selected');
-      card.setAttribute('aria-expanded', 'false');
-      card.tabIndex = 0;
-    });
-    if (educationBookRoot) {
-      import('./components/ui/interactive-book.tsx').then(({ EducationBookModal }) => {
-        educationBookRoot?.render(createElement(EducationBookModal, {
-          open: false,
-          educationIndex: 0,
-          onClose: closeEducation
-        }));
-      });
-    }
+  const loadEducationBook = () => {
+    educationBookModulePromise =
+      educationBookModulePromise || import('./components/ui/interactive-book.tsx');
+    return educationBookModulePromise;
   };
 
-  const openEducation = async index => {
+  const selectEducation = async index => {
     const item = profile.education[index];
     if (!item) return;
     educationOrbit.dataset.active = String(index);
-    educationOrbit.classList.add('has-selection');
     educationCards.forEach((card, cardIndex) => {
       const selected = cardIndex === index;
       card.classList.toggle('is-selected', selected);
-      card.setAttribute('aria-expanded', String(selected));
+      card.setAttribute('aria-pressed', String(selected));
     });
 
+    if (!educationBookInlineHost) return;
     try {
-      const { EducationBookModal } = await import('./components/ui/interactive-book.tsx');
-      if (!educationBookHost) {
-        educationBookHost = document.createElement('div');
-        educationBookHost.id = 'education-book-portal-host';
-        document.body.appendChild(educationBookHost);
-        educationBookRoot = createRoot(educationBookHost);
+      const { EducationBookInline } = await loadEducationBook();
+      if (!educationBookRoot) {
+        educationBookRoot = createRoot(educationBookInlineHost);
       }
-      educationBookRoot.render(createElement(EducationBookModal, {
-        open: true,
-        educationIndex: index,
-        onClose: closeEducation
+      educationBookRoot.render(createElement(EducationBookInline, {
+        educationIndex: index
       }));
     } catch {
-      if (educationDetail) educationDetail.hidden = false;
+      // No-op if offline chunk fails
     }
   };
 
-  educationCards.forEach(card => card.addEventListener('click', () => openEducation(Number(card.dataset.educationCard))));
-  educationDetail?.querySelector('[data-education-back]')?.addEventListener('click', closeEducation);
+  educationCards.forEach(card =>
+    card.addEventListener('click', () => selectEducation(Number(card.dataset.educationCard)))
+  );
+  selectEducation(0);
   const educationSection = root.querySelector('#education');
   if ('IntersectionObserver' in window) {
     const educationReveal = new IntersectionObserver(entries => {
@@ -493,7 +471,7 @@ if (educationOrbit) {
           educationReveal.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.04, rootMargin: '80px 0px 80px 0px' });
+    }, { threshold: 0.16, rootMargin: '0px' });
     educationReveal.observe(educationOrbit);
   } else {
     educationSection.classList.add('is-education-visible');
@@ -510,12 +488,12 @@ if (educationOrbit) {
     educationOrbit.style.setProperty('--portal-ry', `${targetRy.toFixed(2)}deg`);
   };
   educationOrbit.addEventListener('pointermove', event => {
-    if (reduceMotionQuery.matches || event.pointerType !== 'mouse' || educationOrbit.classList.contains('has-selection')) return;
+    if (reduceMotionQuery.matches || event.pointerType !== 'mouse') return;
     const rect = educationOrbit.getBoundingClientRect();
     const nx = ((event.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 2;
     const ny = ((event.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 2;
-    targetRy = nx * 7.5;
-    targetRx = -ny * 6.0;
+    targetRy = nx * 6.5;
+    targetRx = -ny * 5.0;
     if (!portalRaf) portalRaf = requestAnimationFrame(applyPortalTilt);
   }, { passive: true });
   educationOrbit.addEventListener('pointerleave', () => {
@@ -524,59 +502,123 @@ if (educationOrbit) {
     if (!portalRaf) portalRaf = requestAnimationFrame(applyPortalTilt);
   });
 
-  // Scroll-driven horizontal portal trajectory: glides in from the left as the user
-  // scrolls into #education, rests centered while exploring, and exits to the right.
+  // Scroll trajectory: Aura slides in from the left on approach, rests beside the Book,
+  // and glides rightward/tucks cleanly behind the Book as the visitor scrolls further down.
   const portalStage = educationOrbit.querySelector('.education-orbit__stage');
+  const splitShowcase = educationOrbit.closest('[data-education-split]');
   let portalScrollRaf = 0;
+  let hasInitialPortalState = false;
   const smoothstep = t => t * t * (3 - 2 * t);
   const clamp01 = v => Math.min(1, Math.max(0, v));
-  const updatePortalScrollTrajectory = () => {
-    portalScrollRaf = 0;
-    if (!portalStage || reduceMotionQuery.matches || educationOrbit.classList.contains('has-selection')) {
-      educationOrbit.style.setProperty('--portal-scroll-x', '0vw');
-      educationOrbit.style.setProperty('--portal-scroll-scale', '1');
-      educationOrbit.style.setProperty('--portal-scroll-opacity', '1');
-      educationOrbit.style.setProperty('--portal-scroll-ry', '0deg');
+  const curPortal = { tx: 0, ty: 0, opacity: 1, scale: 1, ry: 0, door: 1 };
+  const targetPortal = { tx: 0, ty: 0, opacity: 1, scale: 1, ry: 0, door: 1 };
+
+  const computePortalTargets = () => {
+    if (!portalStage || reduceMotionQuery.matches) {
+      Object.assign(targetPortal, { tx: 0, ty: 0, opacity: 1, scale: 1, ry: 0, door: 1 });
       return;
     }
     const vh = window.innerHeight || 800;
-    const rect = portalStage.getBoundingClientRect();
-    const centerRatio = (rect.top + rect.height * 0.5) / Math.max(1, vh);
+    const anchorRect = (splitShowcase || portalStage).getBoundingClientRect();
+    const centerRatio = (anchorRect.top + anchorRect.height * 0.5) / Math.max(1, vh);
+    const isStacked = window.innerWidth <= 1040;
 
     let tx = 0;
+    let ty = 0;
     let opacity = 1;
     let scale = 1;
     let ry = 0;
 
-    if (centerRatio > 0.64) {
-      const e = smoothstep(clamp01((centerRatio - 0.64) / 0.55));
-      tx = -e * 34;
-      opacity = 1 - e * 0.92;
-      scale = 1 - e * 0.14;
-      ry = e * 14;
-    } else if (centerRatio < 0.34) {
-      const x = smoothstep(clamp01((0.34 - centerRatio) / 0.55));
-      tx = x * 36;
-      opacity = 1 - x * 0.92;
-      scale = 1 - x * 0.14;
-      ry = -x * 14;
+    // Circular door opens smoothly & floats the 4 cards forward as Aura settles
+    const door = centerRatio >= 0.88
+      ? 0.08
+      : centerRatio <= 0.5
+        ? 1
+        : 0.08 + 0.92 * smoothstep(clamp01((0.88 - centerRatio) / 0.38));
+
+    if (centerRatio > 0.62) {
+      const e = smoothstep(clamp01((centerRatio - 0.62) / 0.56));
+      tx = -(e * Math.min(window.innerWidth * 0.32, 380));
+      opacity = 1 - e * 0.72;
+      scale = 1 - e * 0.12;
+      ry = e * 10;
+    } else if (centerRatio < 0.38) {
+      const x = smoothstep(clamp01((0.38 - centerRatio) / 0.52));
+      if (!isStacked && educationBookInlineHost) {
+        const orbitRect = educationOrbit.getBoundingClientRect();
+        const bookRect = educationBookInlineHost.getBoundingClientRect();
+        const distToBookCenter = Math.max(
+          300,
+          bookRect.left + bookRect.width * 0.5 - (orbitRect.left + orbitRect.width * 0.5)
+        );
+        tx = x * distToBookCenter;
+        ry = -x * 12;
+      } else {
+        ty = x * 180;
+      }
+      scale = 1 - x * 0.28;
+      opacity = Math.max(0, 1 - x * 1.1);
     }
 
-    educationOrbit.style.setProperty('--portal-scroll-x', `${tx.toFixed(2)}vw`);
-    educationOrbit.style.setProperty('--portal-scroll-scale', scale.toFixed(3));
-    educationOrbit.style.setProperty('--portal-scroll-opacity', opacity.toFixed(3));
-    educationOrbit.style.setProperty('--portal-scroll-ry', `${ry.toFixed(2)}deg`);
+    targetPortal.tx = tx;
+    targetPortal.ty = ty;
+    targetPortal.opacity = opacity;
+    targetPortal.scale = scale;
+    targetPortal.ry = ry;
+    targetPortal.door = door;
   };
+
+  const applyPortalVars = s => {
+    educationOrbit.style.setProperty('--portal-scroll-x', `${s.tx.toFixed(2)}px`);
+    educationOrbit.style.setProperty('--portal-scroll-y', `${s.ty.toFixed(2)}px`);
+    educationOrbit.style.setProperty('--portal-scroll-scale', s.scale.toFixed(4));
+    educationOrbit.style.setProperty('--portal-scroll-opacity', s.opacity.toFixed(4));
+    educationOrbit.style.setProperty('--portal-scroll-ry', `${s.ry.toFixed(2)}deg`);
+    educationOrbit.style.setProperty('--door-progress', s.door.toFixed(4));
+  };
+
+  const stepPortalLerp = () => {
+    portalScrollRaf = 0;
+    computePortalTargets();
+
+    if (!hasInitialPortalState || reduceMotionQuery.matches) {
+      Object.assign(curPortal, targetPortal);
+      hasInitialPortalState = true;
+      applyPortalVars(curPortal);
+      return;
+    }
+
+    const ease = 0.16;
+    curPortal.tx += (targetPortal.tx - curPortal.tx) * ease;
+    curPortal.ty += (targetPortal.ty - curPortal.ty) * ease;
+    curPortal.opacity += (targetPortal.opacity - curPortal.opacity) * ease;
+    curPortal.scale += (targetPortal.scale - curPortal.scale) * ease;
+    curPortal.ry += (targetPortal.ry - curPortal.ry) * ease;
+    curPortal.door += (targetPortal.door - curPortal.door) * ease;
+    applyPortalVars(curPortal);
+
+    const settled =
+      Math.abs(targetPortal.tx - curPortal.tx) < 0.15 &&
+      Math.abs(targetPortal.ty - curPortal.ty) < 0.15 &&
+      Math.abs(targetPortal.opacity - curPortal.opacity) < 0.002 &&
+      Math.abs(targetPortal.scale - curPortal.scale) < 0.001 &&
+      Math.abs(targetPortal.ry - curPortal.ry) < 0.05 &&
+      Math.abs(targetPortal.door - curPortal.door) < 0.002;
+
+    if (!settled) {
+      portalScrollRaf = requestAnimationFrame(stepPortalLerp);
+    }
+  };
+
   const schedulePortalScroll = () => {
-    if (!portalScrollRaf) portalScrollRaf = requestAnimationFrame(updatePortalScrollTrajectory);
+    if (!portalScrollRaf) portalScrollRaf = requestAnimationFrame(stepPortalLerp);
   };
   lenis.on('scroll', schedulePortalScroll);
   window.addEventListener('scroll', schedulePortalScroll, { passive: true });
   window.addEventListener('resize', schedulePortalScroll, { passive: true });
   reduceMotionQuery.addEventListener?.('change', schedulePortalScroll);
   educationCards.forEach(card => card.addEventListener('click', schedulePortalScroll));
-  educationDetail.querySelector('[data-education-back]').addEventListener('click', schedulePortalScroll);
-  updatePortalScrollTrajectory();
+  stepPortalLerp();
 }
 
 // 3D Glass Honor Plaque pointer tilt & specular sheen
@@ -658,6 +700,7 @@ let motionPhysics = null;
 let textEffects = null;
 let experienceMode = null;
 let animationScrollListenerBound = false;
+let workExperienceStageCache = null;
 
 document.querySelector('#liquid-cursor-container')?.remove();
 document.querySelector('.liquid-svg-defs')?.remove();
@@ -686,6 +729,19 @@ function initializeAnimationExperience() {
     dawnVideo.load();
     dawnVideo.play().catch(() => {});
   }
+}
+
+function teardownAnimationExperience() {
+  spotlight?.dispose();
+  spotlight = null;
+  transformersBg?.dispose();
+  transformersBg = null;
+  scrollDepth?.dispose();
+  scrollDepth = null;
+  glitterEngine?.dispose();
+  glitterEngine = null;
+  motionPhysics?.dispose();
+  motionPhysics = null;
 }
 
 // Master hardware-synchronized animation loop
@@ -1032,18 +1088,24 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
   });
 });
 
-// Pause Lenis when dialog modals open, resume when closed
+// Pause Lenis whenever any native dialog or portal modal (Project Orbit, Terminal, etc.) is open.
+const syncLenisModalLock = () => {
+  if (!experienceMode) return;
+  const modalOpen = Boolean(
+    document.querySelector('dialog[open], .project-orbit-modal-backdrop, .kts-root, .ib-modal-backdrop')
+  );
+  if (modalOpen) lenis.stop();
+  else lenis.start();
+};
+
 const dialogEl = document.querySelector('.portfolio-dialog');
 if (dialogEl) {
-  const dialogObserver = new MutationObserver(() => {
-    if (dialogEl.hasAttribute('open')) {
-      lenis.stop();
-    } else {
-      lenis.start();
-    }
-  });
+  const dialogObserver = new MutationObserver(syncLenisModalLock);
   dialogObserver.observe(dialogEl, { attributes: true, attributeFilter: ['open'] });
 }
+const portalModalObserver = new MutationObserver(syncLenisModalLock);
+portalModalObserver.observe(document.body, { childList: true });
+window.addEventListener('portfolio:modal-toggle', syncLenisModalLock);
 
 // Click delegation for dialogs, projects, skills, chapters, DAWN
 on(document, 'click', event => {
@@ -1142,6 +1204,23 @@ let preloadWatchdog = null;
 
 const experienceChoice = document.getElementById('experience-choice');
 const normalChoiceButton = document.getElementById('choose-normal');
+const experienceModeToggle = document.getElementById('experience-mode-toggle');
+
+function syncExperienceModeToggle() {
+  if (!experienceModeToggle || !experienceMode) return;
+  const isAnimation = experienceMode === 'animation';
+  experienceModeToggle.hidden = false;
+  experienceModeToggle.dataset.mode = experienceMode;
+  experienceModeToggle.setAttribute('aria-pressed', String(isAnimation));
+  experienceModeToggle.setAttribute(
+    'aria-label',
+    isAnimation ? 'Switch to Professional mode' : 'Switch to Animation mode'
+  );
+  const tooltip = experienceModeToggle.querySelector('.experience-mode-tooltip');
+  if (tooltip) {
+    tooltip.textContent = isAnimation ? 'Professional Mode' : 'Animation Mode';
+  }
+}
 
 function openExperienceChoice() {
   if (!experienceChoice || experienceMode) return;
@@ -1181,6 +1260,8 @@ function restoreWorkExperienceTimeline() {
   parent.insertBefore(rail, stage);
   stage.remove();
 
+  workExperienceStageCache = { parent, stage, rail, toolbar, heading };
+
   rail.classList.remove('horizontal-story-rail');
   rail.classList.add('vertical-experience-timeline');
   rail.setAttribute('role', 'list');
@@ -1201,8 +1282,38 @@ function restoreWorkExperienceTimeline() {
   scheduleHorizontalStoryLayout();
 }
 
+function enableAnimationWorkExperienceTimeline() {
+  if (!workExperienceStageCache) return;
+  const { parent, stage, rail, toolbar, heading } = workExperienceStageCache;
+  if (!parent || !rail) return;
+
+  parent.insertBefore(stage, rail);
+  stage.append(toolbar, rail);
+  heading?.remove();
+
+  rail.classList.remove('vertical-experience-timeline');
+  rail.classList.add('horizontal-story-rail');
+  rail.setAttribute('role', 'region');
+  rail.setAttribute('aria-label', 'WORK EXPERIENCE — scroll sideways to explore');
+  rail.setAttribute('tabindex', '0');
+
+  rail.querySelectorAll('article').forEach(card => {
+    card.removeAttribute('role');
+  });
+
+  if (!horizontalStoryRails.includes(rail)) horizontalStoryRails.push(rail);
+  if (!horizontalStoryStages.some(entry => entry.rail === rail)) {
+    horizontalStoryStages.push({ stage, rail, toolbar });
+  }
+  horizontalStoryResizeObserver?.observe(rail);
+  horizontalStoryResizeObserver?.observe(toolbar);
+  workExperienceStageCache = null;
+  scheduleHorizontalStoryLayout();
+}
+
 function chooseNormalMode() {
-  if (experienceMode) return;
+  if (experienceMode === 'normal') return;
+  teardownAnimationExperience();
   restoreWorkExperienceTimeline();
   experienceMode = 'normal';
   document.body.classList.remove('experience-mode-pending', 'experience-animation');
@@ -1213,6 +1324,7 @@ function chooseNormalMode() {
     speedometerOverlay.setAttribute('aria-hidden', 'true');
   }
   closeExperienceChoice();
+  syncExperienceModeToggle();
   // Count-up, text reveals and image collage are lightweight in both modes.
   textEffects = textEffects || new TextEffectsController({ root, mode: 'normal' });
   // Keep the page usable with native-feeling scrolling and no media preloader.
@@ -1220,17 +1332,24 @@ function chooseNormalMode() {
 }
 
 function chooseAnimationMode() {
-  if (experienceMode) return;
+  if (experienceMode === 'animation') return;
+  enableAnimationWorkExperienceTimeline();
   experienceMode = 'animation';
   document.body.classList.remove('experience-mode-pending', 'experience-normal');
   document.body.classList.add('experience-animation');
   setPortfolioAppearance('dark');
   closeExperienceChoice();
+  syncExperienceModeToggle();
   // The speedometer already ran before this choice. Start cinematic effects only now.
   initializeAnimationExperience();
   textEffects = textEffects || new TextEffectsController({ root, mode: 'animation' });
   lenis.start();
 }
+
+on(experienceModeToggle, 'click', () => {
+  if (experienceMode === 'animation') chooseNormalMode();
+  else chooseAnimationMode();
+});
 
 // Live-site preview selector: switch the embedded page and keep project tabs in sync.
 const heroShowcaseRoot = root.querySelector('[data-hero-showcase]');

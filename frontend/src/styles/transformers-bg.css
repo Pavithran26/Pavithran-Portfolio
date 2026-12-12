@@ -123,21 +123,26 @@ html:not([data-appearance="light"]) body.experience-animation.space-portfolio {
   min-height: 85svh !important;
 }
 
-/* Master Left-Aligned Column System (Everything flush to 5vw, unified 680px width) */
+/* Master Left-Aligned Column System for orbital copy + hero; wide sections center full width */
 .intro-identity,
-.space-content,
-#work .space-content,
-.work-wide-content,
-.space-about .space-content,
 .world-copy,
 .world-section .world-copy,
 .world-section-right .world-copy,
 .space-learning .space-content,
-.space-dawn .space-content,
-.space-contact .space-content {
+.space-dawn .space-content {
   margin-left: 0 !important;
   margin-right: auto !important;
   max-width: 680px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+.space-content,
+.space-about .space-content,
+.space-contact .space-content {
+  margin-left: auto !important;
+  margin-right: auto !important;
+  max-width: min(1240px, 100%) !important;
   width: 100% !important;
   box-sizing: border-box !important;
 }
@@ -220,10 +225,10 @@ html:not([data-appearance="light"]) body.experience-animation.space-portfolio {
   display: flex !important;
   flex-direction: column !important;
   gap: 18px !important;
-  max-width: 680px !important;
+  max-width: 100% !important;
   width: 100% !important;
   margin-left: 0 !important;
-  margin-right: auto !important;
+  margin-right: 0 !important;
   margin-top: 24px !important;
   padding: 0 !important;
 }
@@ -235,7 +240,7 @@ html:not([data-appearance="light"]) body.experience-animation.space-portfolio {
   position: relative !important;
   display: block !important;
   width: 100% !important;
-  max-width: 680px !important;
+  max-width: none !important;
   min-height: auto !important;
   height: auto !important;
   padding: 24px 28px !important;

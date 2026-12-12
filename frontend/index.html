@@ -189,6 +189,22 @@
     </nav>
     <div class="space-header-actions">
       <div id="sun-moon-theme-toggle-mount" class="sun-moon-theme-toggle-mount"></div>
+      <button id="experience-mode-toggle" class="experience-mode-toggle" type="button" data-mode="normal" aria-label="Switch to Animation mode" aria-pressed="false" hidden>
+        <span class="experience-mode-toggle__surface" aria-hidden="true">
+          <svg class="experience-mode-toggle__icon experience-mode-toggle__icon--animate" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <circle class="em-orbit" cx="12" cy="12" r="9" stroke-dasharray="14 8" />
+            <path class="em-star" d="M12 5.2 13.5 9.5 17.8 11 13.5 12.5 12 16.8 10.5 12.5 6.2 11 10.5 9.5Z" />
+            <circle class="em-dot" cx="17.8" cy="6.2" r="1.15" fill="currentColor" stroke="none" />
+          </svg>
+          <svg class="experience-mode-toggle__icon experience-mode-toggle__icon--pro" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <rect x="3.5" y="4" width="7" height="7" rx="1.6" />
+            <rect x="13.5" y="4" width="7" height="7" rx="1.6" />
+            <rect x="3.5" y="13.5" width="7" height="6.5" rx="1.6" />
+            <rect x="13.5" y="13.5" width="7" height="6.5" rx="1.6" />
+          </svg>
+        </span>
+        <span class="experience-mode-tooltip" aria-hidden="true">Animation Mode</span>
+      </button>
       <button id="menu-toggle" class="menu-icon-toggle" type="button" aria-label="Open menu" title="Open menu" aria-controls="mobile-menu" aria-expanded="false">
         <span class="menu-icon" aria-hidden="true"><span></span><span></span><span></span></span>
       </button>

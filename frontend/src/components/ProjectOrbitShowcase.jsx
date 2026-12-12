@@ -82,14 +82,14 @@ const PROJECT_ICONS = {
 };
 
 const ORBIT_CONFIGS = [
-  { radius: "var(--project-orbit-radius-1)", duration: 31, baseOffset: 11 },
-  { radius: "var(--project-orbit-radius-2)", duration: 37, baseOffset: 43 },
-  { radius: "var(--project-orbit-radius-3)", duration: 44, baseOffset: 82 },
-  { radius: "var(--project-orbit-radius-4)", duration: 52, baseOffset: 119 },
-  { radius: "var(--project-orbit-radius-5)", duration: 59, baseOffset: 157 },
-  { radius: "var(--project-orbit-radius-6)", duration: 67, baseOffset: 201 },
-  { radius: "var(--project-orbit-radius-7)", duration: 74, baseOffset: 244 },
-  { radius: "var(--project-orbit-radius-8)", duration: 83, baseOffset: 291 },
+  { radius: "var(--project-orbit-radius-1)", duration: 31, baseOffset: 15 },
+  { radius: "var(--project-orbit-radius-2)", duration: 38, baseOffset: 54 },
+  { radius: "var(--project-orbit-radius-3)", duration: 45, baseOffset: 126 },
+  { radius: "var(--project-orbit-radius-4)", duration: 52, baseOffset: 24 },
+  { radius: "var(--project-orbit-radius-5)", duration: 59, baseOffset: 162 },
+  { radius: "var(--project-orbit-radius-6)", duration: 66, baseOffset: 112 },
+  { radius: "var(--project-orbit-radius-7)", duration: 74, baseOffset: 68 },
+  { radius: "var(--project-orbit-radius-8)", duration: 82, baseOffset: 90 },
 ];
 
 export function ProjectOrbitShowcase({ projects = [] }) {
@@ -108,8 +108,11 @@ export function ProjectOrbitShowcase({ projects = [] }) {
   useEffect(() => {
     if (!openProject) return undefined;
 
-    const previousOverflow = document.body.style.overflow;
+    const previousHtmlOverflow = document.documentElement.style.overflow;
+    const previousBodyOverflow = document.body.style.overflow;
+    document.documentElement.style.overflow = "hidden";
     document.body.style.overflow = "hidden";
+    window.dispatchEvent(new CustomEvent("portfolio:modal-toggle", { detail: { open: true } }));
     const frame = window.requestAnimationFrame(() => closeButtonRef.current?.focus({ preventScroll: true }));
 
     const handleKeyDown = (event) => {
@@ -118,7 +121,9 @@ export function ProjectOrbitShowcase({ projects = [] }) {
     document.addEventListener("keydown", handleKeyDown);
 
     return () => {
-      document.body.style.overflow = previousOverflow;
+      document.documentElement.style.overflow = previousHtmlOverflow;
+      document.body.style.overflow = previousBodyOverflow;
+      window.dispatchEvent(new CustomEvent("portfolio:modal-toggle", { detail: { open: false } }));
       window.cancelAnimationFrame(frame);
       document.removeEventListener("keydown", handleKeyDown);
     };
@@ -133,13 +138,24 @@ export function ProjectOrbitShowcase({ projects = [] }) {
 
   const sourceUrl = openProject?.githubUrl || openProject?.sourceUrl;
   const technologies = (openProject?.technologies || []).slice(0, 8);
-  // Spread two projects across each ring; place any remaining projects on the outermost ring.
-  // This avoids crowding the inner orbits when the project catalogue grows.
-  const orbitGroups = ORBIT_CONFIGS.map((_, ringIndex) =>
-    orderedProjects
-      .map((project, index) => ({ project, index }))
-      .filter(({ index }) => (index < ORBIT_CONFIGS.length * 2 ? index % ORBIT_CONFIGS.length : ORBIT_CONFIGS.length - 1) === ringIndex)
-  );
+  // Foreground-priority orbit layout:
+  // Ring 8 (outermost front): ClanSure
+  // Ring 7: Meet My Cow (PasuCare)
+  // Ring 6: PrismIQ
+  // Rings 1..5: remaining catalog in existing order.
+  const featuredRingIds = { 7: "clansure", 6: "my-cow", 5: "prismiq" };
+  const featuredSet = new Set(Object.values(featuredRingIds));
+  const innerProjects = orderedProjects.filter((project) => !featuredSet.has(project.id));
+  const orbitGroups = ORBIT_CONFIGS.map((_, ringIndex) => {
+    if (featuredRingIds[ringIndex]) {
+      const target = orderedProjects.find((project) => project.id === featuredRingIds[ringIndex]);
+      return target ? [{ project: target, index: orderedProjects.indexOf(target) }] : [];
+    }
+    const innerRingCount = 5;
+    return innerProjects
+      .map((project, idx) => ({ project, index: idx, idx }))
+      .filter(({ idx }) => idx % innerRingCount === ringIndex);
+  });
 
   return (
     <div className="project-orbit-showcase" style={{ "--active-project-accent": PROJECT_ACCENTS[activeProject.id] || activeProject.accentColor || "#70dfa1" }}>
@@ -176,7 +192,7 @@ export function ProjectOrbitShowcase({ projects = [] }) {
                 return (
                   <div
                     key={project.id}
-                    className={`project-orbit-path project-orbit-path--${ringIndex + 1}`}
+                    className={`project-orbit-path project-orbit-path--${ringIndex + 1}${ringIndex === 7 ? " is-flagship-lane" : ""}`}
                     style={{
                       "--orbit-duration": `${orbit.duration}s`,
                       "--orbit-delay": `${delay}s`,
@@ -185,7 +201,7 @@ export function ProjectOrbitShowcase({ projects = [] }) {
                   >
                     <button
                       type="button"
-                      className={`project-orbit-node${selected ? " is-active" : ""}`}
+                      className={`project-orbit-node${selected ? " is-active" : ""}${project.id === "clansure" ? " is-flagship-node" : ""}`}
                       onClick={() => openProjectDetails(project)}
                       aria-label={`Open ${project.title} project details`}
                       title={`Explore ${project.title}`}
@@ -213,6 +229,9 @@ export function ProjectOrbitShowcase({ projects = [] }) {
         <div
           className="project-orbit-modal-backdrop"
           role="presentation"
+          data-lenis-prevent
+          data-lenis-prevent-wheel
+          data-lenis-prevent-touch
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) setOpenProjectId(null);
           }}
@@ -222,6 +241,7 @@ export function ProjectOrbitShowcase({ projects = [] }) {
             role="dialog"
             aria-modal="true"
             aria-labelledby="project-orbit-modal-title"
+            data-lenis-prevent
             style={{ "--active-project-accent": PROJECT_ACCENTS[openProject.id] || openProject.accentColor || "#70dfa1" }}
           >
             <header className="project-orbit-modal-header">
@@ -234,7 +254,7 @@ export function ProjectOrbitShowcase({ projects = [] }) {
               </button>
             </header>
 
-            <div className="project-orbit-modal-scroll">
+            <div className="project-orbit-modal-scroll" data-lenis-prevent data-lenis-prevent-wheel data-lenis-prevent-touch>
               <p className="project-orbit-detail-badge">{openProject.badge || "SELECTED PROJECT"}</p>
               <h2 id="project-orbit-modal-title">{openProject.title}</h2>
               <p className="project-orbit-tagline">{openProject.tagline}</p>

@@ -127,6 +127,8 @@ export class GlitterTextEngine {
   initHeroMorph() {
     const introStatement = document.querySelector('.intro-statement');
     if (!introStatement) return;
+    this.introStatementEl = introStatement;
+    this.originalIntroHtml = introStatement.innerHTML;
 
     // Create the dedicated glitter morph container
     const morphWrap = document.createElement('div');
@@ -304,6 +306,7 @@ export class GlitterTextEngine {
   }
 
   updateScrollGlitter() {
+    if (!this.isActive) return;
     const vh = window.innerHeight;
     const eraseThreshold = vh * 0.18; // When heading is in top 18% of screen
 
@@ -455,6 +458,15 @@ export class GlitterTextEngine {
     this.events.abort();
     if (this.rafId) cancelAnimationFrame(this.rafId);
     if (this.morphTimer) clearTimeout(this.morphTimer);
+    this.glitterHeadings?.forEach(({ chars }) => {
+      chars.forEach((charSpan) => {
+        delete charSpan.dataset.glitterErased;
+        charSpan.classList.remove('glitter-scroll-erased');
+      });
+    });
+    if (this.introStatementEl && this.originalIntroHtml !== undefined) {
+      this.introStatementEl.innerHTML = this.originalIntroHtml;
+    }
     this.canvas?.remove();
     this.particles = [];
   }

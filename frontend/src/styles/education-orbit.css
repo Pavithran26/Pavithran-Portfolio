@@ -69,18 +69,40 @@ html:not([data-appearance="light"]) body.experience-animation #education.space-l
 }
 
 #education .education-content {
-  width: min(100% - 40px, 1140px);
-  max-width: 1140px;
+  width: min(100% - 40px, 1280px);
+  max-width: 1280px;
   margin-inline: auto;
   position: relative;
   z-index: 1;
   background: transparent !important;
 }
 
+#education .education-split-showcase {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(350px, 465px) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(22px, 3vw, 44px);
+  width: 100%;
+}
+
+#education .education-book-inline-mount {
+  position: relative;
+  z-index: 12 !important;
+  min-width: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
 /* Neutralize education-journey.css's .education-orbit spinner/border rules */
 html body #education .education-orbit,
 html body.story-motion #education .education-orbit {
   position: relative !important;
+  z-index: 1 !important;
   inset: auto !important;
   width: 100% !important;
   height: auto !important;
@@ -100,15 +122,17 @@ html body #education .education-orbit::after {
 
 #education .education-orbit__stage {
   position: relative;
-  min-height: clamp(680px, 70vw, 830px);
+  z-index: 1;
+  min-height: clamp(410px, 36vw, 465px);
   display: grid;
   place-items: center;
-  padding-block: clamp(28px, 3.5vw, 48px);
+  padding-block: clamp(14px, 2vw, 24px);
   perspective: 920px;
   perspective-origin: 50% 48%;
   transform-style: preserve-3d;
-  transform: translate3d(var(--portal-scroll-x, 0vw), 0, 0) scale(var(--portal-scroll-scale, 1));
-  will-change: transform;
+  opacity: var(--portal-scroll-opacity, 1);
+  transform: translate3d(var(--portal-scroll-x, 0px), var(--portal-scroll-y, 0px), 0) scale(var(--portal-scroll-scale, 1));
+  will-change: transform, opacity;
   isolation: isolate;
   overflow: visible;
 }
@@ -132,7 +156,7 @@ html body #education .education-orbit::after {
 #education .education-orbit__halo {
   position: absolute;
   z-index: -2;
-  width: min(92vw, 820px);
+  width: min(92vw, 460px);
   aspect-ratio: 1;
   border-radius: 50%;
   background:
@@ -141,13 +165,13 @@ html body #education .education-orbit::after {
     radial-gradient(circle at 48% 84%, rgba(132, 186, 76, 0.34), transparent 48%),
     radial-gradient(circle at 18% 54%, rgba(226, 146, 86, 0.34), transparent 48%),
     radial-gradient(circle, rgba(255, 255, 255, 0.9) 38%, transparent 74%);
-  filter: blur(28px);
-  opacity: var(--portal-scroll-opacity, 1);
+  filter: blur(24px);
+  opacity: 1;
   transform: scale(1);
   transition: opacity 0.16s linear, transform 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.06s;
 }
 #education.is-education-visible .education-orbit__halo {
-  opacity: var(--portal-scroll-opacity, 1);
+  opacity: 1;
   transform: scale(1);
 }
 
@@ -155,21 +179,20 @@ html body #education .education-orbit::after {
 #education .education-orbit__core {
   position: absolute;
   z-index: -1;
-  width: min(90vw, 770px);
+  width: min(88vw, 430px);
   aspect-ratio: 1;
   display: grid;
   place-items: center;
   border-radius: 50%;
   overflow: visible;
   transform-style: preserve-3d;
-  opacity: var(--portal-scroll-opacity, 1);
-  transform: translateZ(-95px) rotateX(calc(var(--portal-rx, 0deg) * 0.45)) rotateY(calc(var(--portal-ry, 0deg) * 0.45 + var(--portal-scroll-ry, 0deg) * 0.55)) scale(1.06);
-  transition: opacity 0.16s linear, transform 0.24s ease-out;
+  opacity: 1;
+  transform: translateZ(-75px) rotateX(calc(var(--portal-rx, 0deg) * 0.45)) rotateY(calc(var(--portal-ry, 0deg) * 0.45 + var(--portal-scroll-ry, 0deg) * 0.55)) scale(1.04);
   pointer-events: none;
   box-shadow:
-    0 24px 72px rgba(24, 54, 48, 0.12),
-    0 0 65px rgba(124, 198, 164, 0.22),
-    0 0 110px rgba(204, 132, 166, 0.14);
+    0 14px 40px rgba(24, 54, 48, 0.08),
+    0 0 32px rgba(124, 198, 164, 0.12);
+  transition: none;
 }
 html[data-appearance="dark"] #education .education-orbit__core {
   box-shadow:
@@ -193,7 +216,7 @@ html[data-appearance="dark"] #education .education-orbit__core {
   opacity: var(--portal-scroll-opacity, 1);
 }
 
-/* White luminous center sits underneath the sweeping outer pastel crescents */
+/* Soft white luminous center & calm dimensional circular doorway underneath the outer crescents */
 #education .education-portal__core-bloom {
   position: absolute;
   z-index: 0;
@@ -203,13 +226,68 @@ html[data-appearance="dark"] #education .education-orbit__core {
   background: radial-gradient(
     circle at 50% 48%,
     #ffffff 0%,
-    #ffffff 42%,
-    rgba(255, 255, 255, 0.96) 56%,
-    rgba(248, 250, 252, 0.72) 72%,
-    rgba(255, 255, 255, 0.18) 88%,
+    #ffffff 44%,
+    rgba(255, 255, 255, 0.94) 58%,
+    rgba(248, 250, 252, 0.68) 74%,
+    rgba(255, 255, 255, 0.14) 89%,
     rgba(255, 255, 255, 0) 100%
   );
-  box-shadow: 0 0 60px rgba(255, 255, 255, 0.55);
+  box-shadow: 0 0 28px rgba(255, 255, 255, 0.28);
+}
+
+/* Soft circular doorway cavity that opens smoothly as the 4 cards glide out */
+#education .education-portal__door-void {
+  position: absolute;
+  z-index: 0;
+  inset: 10%;
+  border-radius: 50%;
+  pointer-events: none;
+  transform: translateZ(-18px) scale(calc(0.45 + 0.55 * var(--door-progress, 1)));
+  opacity: calc(0.32 + 0.68 * var(--door-progress, 1));
+  background:
+    radial-gradient(
+      circle at 50% 52%,
+      rgba(20, 46, 36, 0.065) 0%,
+      rgba(68, 146, 128, 0.06) 34%,
+      rgba(168, 108, 144, 0.04) 56%,
+      rgba(255, 255, 255, 0.52) 82%,
+      rgba(255, 255, 255, 0.88) 100%
+    );
+  box-shadow:
+    inset 0 10px 26px rgba(15, 36, 26, 0.075),
+    inset 0 -8px 20px rgba(255, 255, 255, 0.55);
+}
+
+/* Subtle architectural circular threshold rim framing the doorway */
+#education .education-portal__door-frame {
+  position: absolute;
+  z-index: 1;
+  inset: 9%;
+  border-radius: 50%;
+  pointer-events: none;
+  transform: translateZ(-4px) scale(calc(0.95 + 0.05 * var(--door-progress, 1)));
+  border: 1px solid rgba(255, 255, 255, 0.66);
+  box-shadow:
+    inset 0 4px 12px rgba(18, 48, 34, 0.065),
+    0 0 0 1px rgba(146, 178, 165, 0.16);
+}
+
+html[data-appearance="dark"] #education .education-portal__door-void {
+  background:
+    radial-gradient(
+      circle at 50% 52%,
+      rgba(4, 12, 10, 0.68) 0%,
+      rgba(18, 56, 44, 0.38) 40%,
+      rgba(56, 146, 162, 0.14) 68%,
+      rgba(112, 223, 161, 0.08) 100%
+    );
+  box-shadow: inset 0 14px 34px rgba(0, 0, 0, 0.48);
+}
+html[data-appearance="dark"] #education .education-portal__door-frame {
+  border-color: rgba(180, 232, 210, 0.28);
+  box-shadow:
+    inset 0 6px 16px rgba(0, 0, 0, 0.4),
+    0 0 0 1px rgba(112, 223, 161, 0.16);
 }
 
 #education .education-portal__ring {
@@ -296,26 +374,25 @@ html[data-appearance="dark"] #education .education-orbit__core {
   animation: portal-orbit-ccw 26s linear infinite;
 }
 
-/* Portal inner content: floating in 3D front of the portal orb */
+/* Portal inner content: floating cleanly inside the compact left portal orb */
 #education .education-orbit__portal-inner {
   position: relative;
   z-index: 2;
-  width: min(84vw, 550px);
+  width: min(92%, 372px);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: clamp(18px, 2.5vw, 26px);
-  padding: clamp(14px, 2vw, 22px) 10px;
+  gap: 14px;
+  padding: 10px 6px;
   transform-style: preserve-3d;
-  opacity: var(--portal-scroll-opacity, 1);
+  opacity: 1;
   transform: rotateX(var(--portal-rx, 0deg)) rotateY(calc(var(--portal-ry, 0deg) + var(--portal-scroll-ry, 0deg)));
-  transition: opacity 0.16s linear, transform 0.22s ease-out;
 }
 
 #education .education-orbit__header {
   text-align: center;
-  max-width: 460px;
-  transform: translateZ(30px);
+  max-width: 360px;
+  transform: translateZ(24px);
   filter: drop-shadow(0 8px 18px rgba(15, 23, 42, 0.14));
 }
 
@@ -324,7 +401,7 @@ html body #education.space-learning #education-title {
   max-width: 100% !important;
   text-align: center !important;
   font-family: 'Outfit', system-ui, -apple-system, sans-serif !important;
-  font-size: clamp(1.45rem, 2.8vw, 2.2rem) !important;
+  font-size: clamp(1.16rem, 1.75vw, 1.54rem) !important;
   font-weight: 700 !important;
   line-height: 1.15 !important;
   letter-spacing: -0.025em !important;
@@ -341,21 +418,22 @@ html body #education.space-learning #education-title .education-portal-subtitle 
   font-style: normal !important;
 }
 
-/* 2x2 3D perspective showcase grid emerging out of the circle dimension */
+/* 2x2 flatter showcase grid emerging smoothly from the circular doorway */
 #education .education-orbit__cards {
   position: relative;
   z-index: 2;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(12px, 1.7vw, 18px);
+  gap: 10px;
   width: 100%;
-  transform: perspective(900px) rotateX(10deg) translateZ(18px);
+  transform: perspective(1280px) rotateX(2deg) translateZ(6px);
   transform-style: preserve-3d;
-  transform-origin: 50% 62%;
+  transform-origin: 50% 58%;
 }
 
-/* Full-bleed showcase cards with per-quadrant 3D depth & tilt */
+/* Flatter cards gliding smoothly out of the center doorway without CSS transition stutter */
 #education .education-orbit-card {
+  --door-inv: calc(1 - var(--door-progress, 1));
   position: relative;
   display: flex;
   flex-direction: column;
@@ -366,57 +444,67 @@ html body #education.space-learning #education-title .education-portal-subtitle 
   padding: 0;
   overflow: hidden;
   text-align: left;
-  border-radius: 8px;
+  border-radius: 9px;
   cursor: pointer;
   transform-style: preserve-3d;
-  opacity: 1;
-  transform: translate3d(0, 0, var(--card-z, 24px)) rotateX(var(--card-rx, 8deg)) rotateY(var(--card-ry, 0deg));
+  translate: 0px 0px;
+  scale: 1;
+  opacity: clamp(0, calc(var(--door-progress, 1) * 1.35), 1);
+  transform:
+    translate3d(
+      calc(var(--emerge-x, 0%) * var(--door-inv)),
+      calc(var(--emerge-y, 0%) * var(--door-inv)),
+      calc(var(--card-z, 6px) - (135px * var(--door-inv)))
+    )
+    scale(calc(1 - (0.52 * var(--door-inv))))
+    rotateX(calc(var(--card-rx, 2deg) + (var(--emerge-rx, 4deg) * var(--door-inv))))
+    rotateY(calc(var(--card-ry, 0deg) + (var(--emerge-ry, 0deg) * var(--door-inv))));
   transition:
-    opacity 0.7s ease,
-    transform 0.44s cubic-bezier(0.2, 0.8, 0.2, 1),
-    box-shadow 0.32s ease,
-    border-color 0.28s ease;
+    translate 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    scale 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.26s ease,
+    border-color 0.24s ease;
   box-shadow:
-    0 22px 38px rgba(8, 14, 24, 0.34),
-    0 6px 14px rgba(8, 14, 24, 0.18);
+    0 14px 28px rgba(8, 14, 24, 0.24),
+    0 4px 10px rgba(8, 14, 24, 0.14);
 }
 
 #education .education-orbit-card--1 {
   --emerge-x: 34%;
   --emerge-y: 30%;
-  --card-rx: 11deg;
-  --card-ry: 9deg;
-  --card-z: 22px;
+  --emerge-rx: 4deg;
+  --emerge-ry: -5deg;
+  --card-rx: 2deg;
+  --card-ry: 2deg;
+  --card-z: 6px;
 }
 #education .education-orbit-card--2 {
   --emerge-x: -34%;
   --emerge-y: 30%;
-  --card-rx: 11deg;
-  --card-ry: -9deg;
-  --card-z: 22px;
+  --emerge-rx: 4deg;
+  --emerge-ry: 5deg;
+  --card-rx: 2deg;
+  --card-ry: -2deg;
+  --card-z: 6px;
 }
 #education .education-orbit-card--3 {
   --emerge-x: 34%;
-  --emerge-y: -24%;
-  --card-rx: 3deg;
-  --card-ry: 8deg;
-  --card-z: 56px;
+  --emerge-y: -28%;
+  --emerge-rx: -3deg;
+  --emerge-ry: -5deg;
+  --card-rx: 0.5deg;
+  --card-ry: 1.5deg;
+  --card-z: 12px;
 }
 #education .education-orbit-card--4 {
   --emerge-x: -34%;
-  --emerge-y: -24%;
-  --card-rx: 3deg;
-  --card-ry: -8deg;
-  --card-z: 56px;
+  --emerge-y: -28%;
+  --emerge-rx: -3deg;
+  --emerge-ry: 5deg;
+  --card-rx: 0.5deg;
+  --card-ry: -1.5deg;
+  --card-z: 12px;
 }
-
-#education.is-education-visible .education-orbit-card {
-  animation: portal-card-emerge 0.95s cubic-bezier(0.16, 1, 0.3, 1) backwards;
-}
-#education.is-education-visible .education-orbit-card--1 { animation-delay: 0.06s; }
-#education.is-education-visible .education-orbit-card--2 { animation-delay: 0.14s; }
-#education.is-education-visible .education-orbit-card--3 { animation-delay: 0.22s; }
-#education.is-education-visible .education-orbit-card--4 { animation-delay: 0.3s; }
 
 /* Card 1: Dark atmospheric campus photo (NGP) */
 #education .education-orbit-card--1 {
@@ -503,26 +591,6 @@ html body #education.space-learning #education-title .education-portal-subtitle 
   background: linear-gradient(180deg, rgba(10, 25, 47, 0.36) 0%, rgba(10, 25, 47, 0.72) 52%, rgba(8, 20, 38, 0.94) 100%);
 }
 
-#education .education-orbit-card__index {
-  position: absolute;
-  z-index: 2;
-  top: 9px;
-  left: 10px;
-  padding: 3px 7px;
-  border-radius: 999px;
-  font: 700 8px/1.2 ui-monospace, monospace;
-  letter-spacing: 0.12em;
-  color: #f8fafc;
-  background: rgba(8, 16, 26, 0.56);
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  backdrop-filter: blur(8px);
-}
-#education .education-orbit-card--3 .education-orbit-card__index {
-  color: #1e293b;
-  background: rgba(255, 255, 255, 0.88);
-  border-color: rgba(15, 23, 42, 0.14);
-}
-
 #education .education-orbit-card__arrow {
   position: absolute;
   z-index: 2;
@@ -592,10 +660,11 @@ html body #education.space-learning #education-title .education-portal-subtitle 
 #education .education-orbit-card:hover,
 #education .education-orbit-card:focus-visible {
   z-index: 6;
-  transform: translate3d(0, -6px, 98px) scale(1.06) rotateX(0deg) rotateY(0deg);
+  translate: 0px -4px;
+  scale: 1.035;
   box-shadow:
-    0 34px 58px rgba(6, 12, 22, 0.48),
-    0 0 0 2px rgba(255, 255, 255, 0.88);
+    0 22px 42px rgba(6, 12, 22, 0.34),
+    0 0 0 2px rgba(255, 255, 255, 0.85);
   outline: none;
 }
 #education .education-orbit-card:hover .education-orbit-card__visual img,
@@ -611,6 +680,8 @@ html body #education.space-learning #education-title .education-portal-subtitle 
 #education .education-orbit-hint {
   margin: 10px 0 0;
   text-align: center;
+  opacity: var(--portal-scroll-opacity, 1);
+  transition: opacity 0.16s linear;
   color: rgba(25, 59, 40, 0.66) !important;
   -webkit-text-fill-color: rgba(25, 59, 40, 0.66) !important;
   font: 600 10px ui-monospace, monospace;
@@ -621,39 +692,18 @@ html[data-appearance="dark"] #education .education-orbit-hint {
   -webkit-text-fill-color: rgba(204, 222, 236, 0.72) !important;
 }
 
-/* Selection state: smoothly inspect the chosen institution */
-#education .education-orbit.has-selection .education-orbit__stage {
-  min-height: 360px;
-  transform: none !important;
+/* Active selected institution ring while keeping all 4 cards visible in the compact left Aura */
+#education .education-orbit-card.is-selected {
+  z-index: 5;
+  box-shadow:
+    0 22px 42px rgba(8, 22, 16, 0.36),
+    0 0 0 2.5px #16834b;
 }
-#education .education-orbit.has-selection .education-orbit__core {
-  opacity: 0.34;
-  transform: translateZ(-95px) scale(0.84);
-}
-#education .education-orbit.has-selection .education-orbit__portal-inner {
-  opacity: 1;
-  transform: none;
-}
-#education .education-orbit.has-selection .education-orbit__header {
-  display: none;
-}
-#education .education-orbit.has-selection .education-orbit__cards {
-  width: min(100%, 420px);
-  grid-template-columns: minmax(0, 1fr);
-  transform: none;
-}
-#education .education-orbit.has-selection .education-orbit-card:not(.is-selected) {
-  display: none;
-}
-#education .education-orbit.has-selection .education-orbit-card.is-selected {
-  --card-rx: 0deg;
-  --card-ry: 0deg;
-  --card-z: 0px;
-  opacity: 1;
-  transform: none;
-  animation: none;
-  aspect-ratio: 16 / 9;
-  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.42), 0 0 0 2px rgba(255, 255, 255, 0.75);
+html[data-appearance="dark"] #education .education-orbit-card.is-selected,
+body.experience-animation #education .education-orbit-card.is-selected {
+  box-shadow:
+    0 22px 42px rgba(0, 0, 0, 0.48),
+    0 0 0 2.5px #70dfa1;
 }
 
 #education .education-detail {
@@ -1190,17 +1240,25 @@ body:has(dialog[open]) #education .education-portal__ring {
   animation-play-state: paused !important;
 }
 
-/* Tablet & smaller desktop */
-@media (max-width: 820px) {
+/* Tablet & smaller laptop: stack compact Aura on top and Interactive Book cleanly below */
+@media (max-width: 1040px) {
+  #education .education-split-showcase {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+  #education .education-orbit {
+    max-width: 465px;
+    margin-inline: auto !important;
+  }
   #education .education-orbit__stage {
-    min-height: clamp(580px, 86vw, 700px);
+    min-height: clamp(410px, 60vw, 470px);
   }
   #education .education-orbit__core {
-    width: min(94vw, 660px);
+    width: min(90vw, 430px);
   }
   #education .education-orbit__portal-inner {
-    width: min(84vw, 480px);
-    gap: 16px;
+    width: min(88vw, 372px);
+    gap: 14px;
   }
   #education .education-orbit-card {
     aspect-ratio: 16 / 10.6;
@@ -1282,6 +1340,9 @@ body:has(dialog[open]) #education .education-portal__ring {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  #education .education-orbit {
+    --door-progress: 1 !important;
+  }
   #education .education-orbit__stage {
     transform: none !important;
   }
@@ -1293,11 +1354,16 @@ body:has(dialog[open]) #education .education-portal__ring {
   #education .education-orbit__atmosphere,
   #education .education-orbit__halo,
   #education .education-orbit__core,
+  #education .education-portal__door-void,
+  #education .education-portal__door-frame,
   #education .education-portal__ring,
   #education .education-orbit-card,
   #education .education-detail {
     transition: none !important;
     animation: none !important;
+  }
+  #education .education-orbit-card {
+    opacity: 1 !important;
   }
   #education .education-orbit-card:hover,
   #education .education-orbit-card:focus-visible {

@@ -2,7 +2,7 @@ import * as React from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { BookOpen, ChevronLeft, ChevronRight, Image as ImageIcon, MapPin, RefreshCcw, X } from 'lucide-react';
+import { BookOpen, ChevronLeft, ChevronRight, Image as ImageIcon, MapPin, X } from 'lucide-react';
 import { PORTFOLIO_DATA as profile } from '../../data/portfolioData.js';
 import '../../styles/interactive-book.css';
 
@@ -20,10 +20,11 @@ export interface InteractiveBookProps {
   bookBadge?: string;
   pages: BookPage[];
   open?: boolean;
+  inline?: boolean;
   onClose?: () => void;
 }
 
-const BOOK_OPEN_DURATION = 1.5;
+const BOOK_OPEN_DURATION = 1.25;
 const EASING: [number, number, number, number] = [0.25, 0, 0, 1];
 
 export function InteractiveBook({
@@ -33,23 +34,40 @@ export function InteractiveBook({
   bookBadge = 'Academic Chapter',
   pages,
   open = true,
+  inline = false,
   onClose,
 }: InteractiveBookProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [currentPageIndex, setCurrentPageIndex] = useState(-1);
   const [isHovering, setIsHovering] = useState(false);
-  const [viewportWidth, setViewportWidth] = useState(() =>
+  const [hostWidth, setHostWidth] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth : 1200
   );
+  const wrapRef = useRef<HTMLDivElement | null>(null);
   const reduceMotion = useReducedMotion();
 
   useEffect(() => {
-    const onResize = () => setViewportWidth(window.innerWidth);
-    window.addEventListener('resize', onResize, { passive: true });
-    return () => window.removeEventListener('resize', onResize);
-  }, []);
+    const updateWidth = () => {
+      if (inline && wrapRef.current) {
+        setHostWidth(wrapRef.current.clientWidth || window.innerWidth);
+      } else {
+        setHostWidth(window.innerWidth);
+      }
+    };
+    updateWidth();
+    let ro: ResizeObserver | null = null;
+    if (inline && wrapRef.current && typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(updateWidth);
+      ro.observe(wrapRef.current);
+    }
+    window.addEventListener('resize', updateWidth, { passive: true });
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener('resize', updateWidth);
+    };
+  }, [inline]);
 
-  // Automatically swing the front cover open shortly after opening an institution book
+  // Automatically swing the front cover open shortly after opening/switching an institution book
   useEffect(() => {
     if (!open) {
       setIsOpen(false);
@@ -57,17 +75,23 @@ export function InteractiveBook({
       return;
     }
     setCurrentPageIndex(-1);
-    const timer = window.setTimeout(() => setIsOpen(true), reduceMotion ? 0 : 180);
+    if (inline) setIsOpen(false);
+    const timer = window.setTimeout(() => setIsOpen(true), reduceMotion ? 0 : inline ? 140 : 180);
     return () => window.clearTimeout(timer);
-  }, [open, bookTitle, reduceMotion]);
+  }, [open, bookTitle, inline, reduceMotion]);
 
   const pageWidth = useMemo(() => {
-    if (viewportWidth < 460) return Math.max(150, Math.floor((viewportWidth - 34) / 2));
-    if (viewportWidth < 780) return Math.max(210, Math.floor((viewportWidth - 52) / 2));
+    if (inline) {
+      if (hostWidth < 400) return Math.max(134, Math.floor((hostWidth - 22) / 2));
+      if (hostWidth < 580) return Math.max(162, Math.floor((hostWidth - 28) / 2));
+      return Math.min(286, Math.floor((hostWidth - 32) / 2));
+    }
+    if (hostWidth < 460) return Math.max(150, Math.floor((hostWidth - 34) / 2));
+    if (hostWidth < 780) return Math.max(210, Math.floor((hostWidth - 52) / 2));
     return 345;
-  }, [viewportWidth]);
+  }, [hostWidth, inline]);
 
-  const pageHeight = useMemo(() => Math.round(pageWidth * 1.38), [pageWidth]);
+  const pageHeight = useMemo(() => Math.round(pageWidth * (inline ? 1.32 : 1.38)), [pageWidth, inline]);
   const openDuration = reduceMotion ? 0 : BOOK_OPEN_DURATION;
   const flipDuration = reduceMotion ? 0 : 0.6;
 
@@ -94,13 +118,8 @@ export function InteractiveBook({
     setCurrentPageIndex((prev) => (prev >= 0 ? prev - 1 : prev));
   };
 
-  const restartBook = (e?: React.MouseEvent) => {
-    e?.stopPropagation();
-    setCurrentPageIndex(-1);
-  };
-
   useEffect(() => {
-    if (!open) return;
+    if (!open || inline) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'ArrowRight') nextPage();
       if (e.key === 'ArrowLeft') prevPage();
@@ -114,12 +133,12 @@ export function InteractiveBook({
   });
 
   return (
-    <>
+    <div ref={wrapRef} className={inline ? 'ib-inline-book-wrap' : undefined}>
       <div
         className="ib-stage"
         style={{
-          width: isOpen ? pageWidth * 2 + 24 : pageWidth + 40,
-          height: pageHeight + 24,
+          width: isOpen ? pageWidth * 2 + 16 : pageWidth + 32,
+          height: pageHeight + 16,
         }}
       >
         <motion.div
@@ -236,9 +255,6 @@ export function InteractiveBook({
             <div className="ib-face ib-back-cover" style={{ transform: 'translateZ(-1px)', zIndex: -1 }}>
               <div className="ib-back-end">
                 <p>The End</p>
-                <button type="button" className="ib-restart-btn" onClick={restartBook}>
-                  <RefreshCcw size={14} /> Read Again
-                </button>
               </div>
             </div>
           </div>
@@ -256,9 +272,6 @@ export function InteractiveBook({
           >
             <ChevronLeft size={16} /> Previous
           </button>
-          <span className="ib-page-indicator">
-            Sheet {Math.max(0, currentPageIndex + 1)} / {pages.length}
-          </span>
           <button
             type="button"
             className="ib-nav-btn"
@@ -267,48 +280,22 @@ export function InteractiveBook({
           >
             Next <ChevronRight size={16} />
           </button>
-          {currentPageIndex >= 0 && (
-            <button type="button" className="ib-nav-btn" onClick={restartBook} title="Back to start">
-              <RefreshCcw size={14} />
-            </button>
-          )}
         </div>
       ) : (
         <button type="button" className="ib-hint-text" onClick={handleOpenBook}>
           Click to Open Book
         </button>
       )}
-    </>
+    </div>
   );
 }
 
-export interface EducationBookModalProps {
-  open: boolean;
-  educationIndex: number;
-  onClose: () => void;
-}
-
-export function EducationBookModal({ open, educationIndex, onClose }: EducationBookModalProps) {
-  const returnFocusRef = useRef<HTMLElement | null>(null);
+function buildEducationPages(educationIndex: number) {
   const item = profile.education[educationIndex] || profile.education[0];
-  const mapsQuery = item?.location ? encodeURIComponent(`${item.institution}, ${item.location}`) : '';
+  if (!item) return { item: null, pages: [] as BookPage[] };
+
+  const mapsQuery = item.location ? encodeURIComponent(`${item.institution}, ${item.location}`) : '';
   const mapsHref = mapsQuery ? `https://www.google.com/maps/search/?api=1&query=${mapsQuery}` : '';
-
-  useEffect(() => {
-    if (open) {
-      returnFocusRef.current = document.activeElement as HTMLElement | null;
-      const prevOverflow = document.body.style.overflow;
-      document.body.style.overflow = 'hidden';
-      return () => {
-        document.body.style.overflow = prevOverflow;
-        if (returnFocusRef.current?.isConnected) {
-          window.setTimeout(() => returnFocusRef.current?.focus({ preventScroll: true }), 40);
-        }
-      };
-    }
-  }, [open]);
-
-  if (!item || typeof document === 'undefined') return null;
 
   const pages: BookPage[] = [
     {
@@ -372,8 +359,8 @@ export function EducationBookModal({ open, educationIndex, onClose }: EducationB
             <strong>Stage:</strong> {item.badge || 'Education'}
           </p>
           <p>
-            Click the next page or use keyboard arrows (← / →) to browse through the chronicle. Photos
-            for this institution can be added anytime.
+            Click the next page or use the navigation buttons below to browse through the chronicle.
+            Campus photos for this institution can be added anytime.
           </p>
         </div>
       ),
@@ -385,6 +372,63 @@ export function EducationBookModal({ open, educationIndex, onClose }: EducationB
       ),
     },
   ];
+
+  return { item, pages };
+}
+
+export interface EducationBookInlineProps {
+  educationIndex: number;
+}
+
+export function EducationBookInline({ educationIndex }: EducationBookInlineProps) {
+  const { item, pages } = buildEducationPages(educationIndex);
+  if (!item) return null;
+
+  return (
+    <div className="ib-inline-stage-card">
+      <div className="ib-inline-topbar">
+        <span className="ib-modal-eyebrow">
+          <BookOpen size={14} /> {item.badge || 'Education'}
+        </span>
+        <span className="ib-inline-flip-hint">Click page to turn</span>
+      </div>
+      <InteractiveBook
+        bookTitle={item.institution}
+        bookAuthor={item.degree}
+        bookBadge={item.period || item.badge || 'Education'}
+        pages={pages}
+        open={true}
+        inline={true}
+      />
+    </div>
+  );
+}
+
+export interface EducationBookModalProps {
+  open: boolean;
+  educationIndex: number;
+  onClose: () => void;
+}
+
+export function EducationBookModal({ open, educationIndex, onClose }: EducationBookModalProps) {
+  const returnFocusRef = useRef<HTMLElement | null>(null);
+  const { item, pages } = buildEducationPages(educationIndex);
+
+  useEffect(() => {
+    if (open) {
+      returnFocusRef.current = document.activeElement as HTMLElement | null;
+      const prevOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+      return () => {
+        document.body.style.overflow = prevOverflow;
+        if (returnFocusRef.current?.isConnected) {
+          window.setTimeout(() => returnFocusRef.current?.focus({ preventScroll: true }), 40);
+        }
+      };
+    }
+  }, [open]);
+
+  if (!item || typeof document === 'undefined') return null;
 
   return createPortal(
     <AnimatePresence>
@@ -404,7 +448,7 @@ export function EducationBookModal({ open, educationIndex, onClose }: EducationB
         >
           <div className="ib-modal-topbar">
             <span className="ib-modal-eyebrow">
-              <BookOpen size={14} /> {item.badge || 'Education'} · 0{educationIndex + 1} / 04
+              <BookOpen size={14} /> {item.badge || 'Education'}
             </span>
             <button
               type="button"

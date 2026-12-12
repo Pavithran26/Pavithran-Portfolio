@@ -190,6 +190,37 @@ body.experience-normal .social-flip-section #copy-email {
   background: #edf7f0;
   color: #176c3d;
 }
+html[data-appearance="dark"] body.experience-normal .social-flip-group {
+  border-color: rgba(112, 223, 161, .23);
+  background: linear-gradient(145deg, rgba(16, 39, 25, .9), rgba(4, 13, 8, .94));
+  box-shadow: 0 14px 36px rgba(0, 0, 0, .28), inset 0 1px 0 rgba(255,255,255,.09);
+}
+html[data-appearance="dark"] body.experience-normal .social-flip-front {
+  color: #b8f7ca;
+  border-color: rgba(140, 240, 176, .2);
+  background: linear-gradient(145deg, rgba(28, 66, 42, .96), rgba(6, 21, 12, .98));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.09), 0 3px 10px rgba(0,0,0,.22);
+}
+html[data-appearance="dark"] body.experience-normal .social-flip-back {
+  color: #062311;
+  border-color: rgba(167, 255, 194, .72);
+  background: linear-gradient(145deg, #a8f3be, #56d98b);
+}
+html[data-appearance="dark"] body.experience-normal .social-flip-tooltip {
+  border-color: rgba(112, 223, 161, .25);
+  background: #07150c;
+  color: #e9fff0;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .32);
+}
+html[data-appearance="dark"] body.experience-normal .social-flip-tooltip::after {
+  border-color: rgba(112, 223, 161, .25);
+  background: #07150c;
+}
+html[data-appearance="dark"] body.experience-normal .social-flip-section #copy-email {
+  border-color: rgba(112, 223, 161, .3);
+  background: rgba(112, 223, 161, .1);
+  color: #c9f7d6;
+}
 @media (max-width: 640px) {
   .social-flip-group {
     width: 100%;

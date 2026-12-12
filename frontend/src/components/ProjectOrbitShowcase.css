@@ -698,7 +698,8 @@
   height: 100vh !important;
   height: 100dvh !important;
   padding: clamp(12px, 2.5vw, 32px) !important;
-  overflow: auto !important;
+  overflow: hidden !important;
+  overscroll-behavior: contain !important;
   box-sizing: border-box !important;
   background: rgba(0, 5, 2, .78) !important;
   -webkit-backdrop-filter: blur(15px) saturate(120%) !important;
@@ -712,8 +713,8 @@
   flex-direction: column !important;
   width: min(100%, 1000px) !important;
   max-width: 1000px !important;
-  max-height: min(90vh, 900px) !important;
-  max-height: min(90dvh, 900px) !important;
+  max-height: min(88vh, 860px) !important;
+  max-height: min(88dvh, 860px) !important;
   min-height: 0 !important;
   overflow: hidden !important;
   border: 1px solid color-mix(in srgb, var(--active-project-accent, #70dfa1) 42%, rgba(255,255,255,.12)) !important;
@@ -781,10 +782,14 @@
 }
 
 .project-orbit-modal-scroll {
-  min-height: 0;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
   padding: clamp(22px, 3.2vw, 42px);
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  overscroll-behavior: contain !important;
+  touch-action: pan-y !important;
   scrollbar-color: rgba(125, 194, 146, .5) rgba(255,255,255,.035);
 }
 
@@ -940,14 +945,14 @@
 
 /* Collision-spacing correction: eight wider orbital lanes for the full project catalog. */
 #work .project-orbit-showcase {
-  --project-orbit-radius-1: clamp(72px, min(6.5vw, 12svh), 94px);
-  --project-orbit-radius-2: clamp(112px, min(9.2vw, 16svh), 132px);
-  --project-orbit-radius-3: clamp(152px, min(12vw, 20svh), 170px);
-  --project-orbit-radius-4: clamp(192px, min(15vw, 24svh), 210px);
-  --project-orbit-radius-5: clamp(232px, min(18vw, 28svh), 250px);
-  --project-orbit-radius-6: clamp(272px, min(21vw, 32svh), 290px);
-  --project-orbit-radius-7: clamp(312px, min(24vw, 36svh), 330px);
-  --project-orbit-radius-8: clamp(352px, min(27vw, 40svh), 370px);
+  --project-orbit-radius-1: clamp(86px, min(7.8vw, 13.2svh), 106px);
+  --project-orbit-radius-2: clamp(124px, min(10.5vw, 17svh), 144px);
+  --project-orbit-radius-3: clamp(162px, min(13.2vw, 20.8svh), 182px);
+  --project-orbit-radius-4: clamp(200px, min(16vw, 24.6svh), 220px);
+  --project-orbit-radius-5: clamp(238px, min(18.8vw, 28.4svh), 258px);
+  --project-orbit-radius-6: clamp(276px, min(21.6vw, 32.2svh), 296px);
+  --project-orbit-radius-7: clamp(314px, min(24.4vw, 36svh), 334px);
+  --project-orbit-radius-8: clamp(352px, min(27.2vw, 39.8svh), 372px);
 }
 
 #work .project-orbit-plane {
@@ -979,8 +984,26 @@
   border-style: solid;
 }
 
-#work .project-orbit-ring--1 {
-  border-color: rgba(0, 229, 192, .23);
+#work .project-orbit-ring--8 {
+  border-color: rgba(112, 223, 161, .42) !important;
+  box-shadow: 0 0 18px rgba(112, 223, 161, .12);
+}
+
+#work .project-orbit-path.is-flagship-lane {
+  z-index: 12;
+}
+
+#work .project-orbit-node.is-flagship-node {
+  min-height: 44px;
+  padding: 6px 13px 6px 8px;
+  border-color: color-mix(in srgb, var(--node-accent, #70dfa1) 75%, #ffffff) !important;
+  box-shadow:
+    0 10px 28px rgba(16, 185, 129, .24),
+    0 0 0 2px rgba(112, 223, 161, .22) !important;
+}
+
+#work .project-orbit-node.is-flagship-node .project-orbit-node-name {
+  font-weight: 750;
 }
 
 #work .project-orbit-node {
@@ -997,14 +1020,14 @@
 
 @media (max-width: 759px) {
   #work .project-orbit-showcase {
-    --project-orbit-radius-1: 32px;
-    --project-orbit-radius-2: 45px;
-    --project-orbit-radius-3: 58px;
-    --project-orbit-radius-4: 71px;
-    --project-orbit-radius-5: 84px;
-    --project-orbit-radius-6: 97px;
-    --project-orbit-radius-7: 110px;
-    --project-orbit-radius-8: 123px;
+    --project-orbit-radius-1: 38px;
+    --project-orbit-radius-2: 51px;
+    --project-orbit-radius-3: 64px;
+    --project-orbit-radius-4: 77px;
+    --project-orbit-radius-5: 90px;
+    --project-orbit-radius-6: 103px;
+    --project-orbit-radius-7: 116px;
+    --project-orbit-radius-8: 129px;
   }
 
   #work .project-orbit-plane {
@@ -1191,8 +1214,8 @@ html[data-appearance="light"] #work .project-orbit-ring--8 {
   box-shadow: none !important;
 }
 
-html:not([data-appearance="dark"]) #work .project-orbit-ring--1,
-html[data-appearance="light"] #work .project-orbit-ring--1 {
+html:not([data-appearance="dark"]) #work .project-orbit-ring--8,
+html[data-appearance="light"] #work .project-orbit-ring--8 {
   border-color: rgba(13, 148, 136, .34) !important;
 }
 
@@ -1340,7 +1363,7 @@ html[data-appearance="light"] .project-orbit-modal-scroll .project-orbit-tech-li
   background: #eef8f1 !important;
 }
 
-html:not([data-appearance="light"]) .project-orbit-modal-scroll .project-orbit-secondary-action,
+html:not([data-appearance="dark"]) .project-orbit-modal-scroll .project-orbit-secondary-action,
 html[data-appearance="light"] .project-orbit-modal-scroll .project-orbit-secondary-action {
   border-color: rgba(22, 131, 75, .28) !important;
   color: #176c3d !important;

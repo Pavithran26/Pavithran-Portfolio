@@ -569,3 +569,78 @@ html[data-appearance="light"] .ib-page-indicator {
 html[data-appearance="light"] .ib-hint-text {
   color: #274f37;
 }
+
+/* Inline Side-by-Side Book Stage */
+.ib-inline-stage-card {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.ib-inline-topbar {
+  width: min(600px, 100%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ib-inline-flip-hint {
+  font-family: 'Fragment Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(25, 59, 40, 0.62);
+}
+
+html[data-appearance="dark"] .ib-inline-flip-hint,
+body.experience-animation .ib-inline-flip-hint {
+  color: rgba(208, 232, 218, 0.66);
+}
+
+.ib-inline-book-wrap {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.ib-inline-book-wrap .ib-page-front,
+.ib-inline-book-wrap .ib-page-back,
+.ib-inline-book-wrap .ib-cover-inner,
+.ib-inline-book-wrap .ib-back-cover {
+  padding: clamp(12px, 1.8vw, 20px);
+}
+
+.ib-inline-book-wrap .ib-page-body p {
+  font-size: clamp(0.75rem, 1vw, 0.85rem) !important;
+  line-height: 1.5;
+  margin: 0 0 9px !important;
+}
+
+.ib-inline-book-wrap .ib-page-body h4 {
+  font-size: clamp(0.92rem, 1.3vw, 1.08rem) !important;
+  margin: 0 0 8px !important;
+}
+
+.ib-inline-book-wrap .ib-meta-block {
+  padding: 8px 10px;
+  margin-bottom: 10px;
+}
+
+.ib-inline-book-wrap .ib-meta-row {
+  margin-bottom: 5px;
+}
+
+.ib-inline-book-wrap .ib-meta-row strong {
+  font-size: 0.76rem;
+}
+
+.ib-inline-book-wrap .ib-photo-slot {
+  margin-top: 8px;
+  padding: 12px 10px;
+}

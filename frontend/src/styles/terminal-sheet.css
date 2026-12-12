@@ -1,12 +1,12 @@
-/* ── VengeanceUI ShareSheet-inspired Developer Terminal Modal ── */
+/* ── Authentic Ubuntu GNOME Terminal Modal (ShareSheet spring entrance) ── */
 
 .kts-root {
-  --s-bg: #191c22;
-  --s-elev: #22262e;
-  --s-line: #30343c;
-  --s-text: #f5f6f8;
-  --s-muted: #9a9da7;
-  --s-icon: #252a32;
+  --s-bg: #0c1016;
+  --s-bar: #1e222a;
+  --s-elev: #11161f;
+  --s-line: rgba(255, 255, 255, 0.11);
+  --s-text: #eef2f6;
+  --s-muted: #94a3b8;
   position: fixed;
   inset: 0;
   z-index: 100050;
@@ -14,120 +14,142 @@
   align-items: center;
   justify-content: center;
   padding: 16px;
-  font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif;
+  font-family: 'Fira Code', 'Ubuntu Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   color: var(--s-text);
-}
-
-.kts-root.kts-light {
-  --s-bg: #ffffff;
-  --s-elev: #f4f5f8;
-  --s-line: #e4e6ec;
-  --s-text: #15171c;
-  --s-muted: #696d77;
-  --s-icon: #f1f2f5;
 }
 
 .kts-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(6, 7, 11, 0.76);
+  background: rgba(5, 8, 12, 0.72);
   -webkit-backdrop-filter: blur(5px);
   backdrop-filter: blur(5px);
 }
 
-.kts-root.kts-light .kts-backdrop {
-  background: rgba(15, 23, 20, 0.42);
-}
-
-.kts-sheet {
+.kts-sheet.kts-gnome-window {
   position: relative;
   z-index: 2;
-  width: min(680px, calc(100vw - 24px));
-  max-height: min(86dvh, 720px);
+  width: min(820px, calc(100vw - 24px));
+  height: min(84dvh, 640px);
   display: flex;
   flex-direction: column;
   overflow: hidden;
   background: var(--s-bg);
   color: var(--s-text);
   border: 1px solid var(--s-line);
-  border-radius: 25px;
-  box-shadow: 0 28px 90px rgba(0, 0, 0, 0.58);
-  padding: 0 20px 18px;
+  border-radius: 14px;
+  box-shadow: 0 32px 96px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.04);
+  padding: 0;
   box-sizing: border-box;
+  transition: width 0.22s ease, height 0.22s ease;
 }
 
-.kts-root.kts-light .kts-sheet {
-  box-shadow: 0 24px 70px rgba(15, 35, 22, 0.22);
+.kts-sheet.kts-gnome-window.is-maximized {
+  width: min(96vw, 1280px);
+  height: 90dvh;
 }
 
 .kts-sheet button:focus-visible,
 .kts-sheet a:focus-visible {
-  outline: 2px solid #16834b;
+  outline: 2px solid #4ade80;
   outline-offset: 2px;
 }
 
-.kts-handle {
-  height: 4px;
-  width: 32px;
-  border-radius: 10px;
-  background: var(--s-muted);
-  opacity: 0.55;
-  margin: 10px auto 14px;
-  flex-shrink: 0;
-}
-
-.kts-heading {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 14px;
-  margin-bottom: 14px;
-  flex-shrink: 0;
-}
-
-.kts-heading-main {
-  min-width: 0;
-  display: flex;
+.kts-gnome-bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 10px;
+  min-height: 44px;
+  padding: 6px 12px;
+  background: var(--s-bar);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  user-select: none;
+  flex-shrink: 0;
 }
 
-.kts-heading h2 {
-  margin: 0 !important;
-  font-size: 16px !important;
-  font-weight: 650 !important;
-  line-height: 22px !important;
-  letter-spacing: -0.25px !important;
-  color: var(--s-text) !important;
-  -webkit-text-fill-color: var(--s-text) !important;
+.kts-gnome-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
-.kts-heading p {
-  margin: 2px 0 0 !important;
-  color: var(--s-muted) !important;
-  -webkit-text-fill-color: var(--s-muted) !important;
-  font-size: 11px !important;
-  line-height: 15px !important;
-  font-family: 'Fragment Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+.kts-gnome-chip {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: #cbd5e1;
+  border-radius: 6px;
+  padding: 3px 9px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
 }
 
-.kts-close,
-.kts-back {
-  border: 1px solid var(--s-line);
-  color: var(--s-text);
-  background: var(--s-elev);
+.kts-gnome-chip:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+.kts-gnome-title {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #e2e8f0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kts-gnome-badge {
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(233, 84, 32, 0.22);
+  border: 1px solid rgba(233, 84, 32, 0.48);
+  color: #fdba74;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  text-transform: lowercase;
+}
+
+.kts-gnome-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 7px;
+}
+
+.kts-win-btn {
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
-  width: 28px;
-  height: 28px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.08);
+  color: #d6dde6;
   display: inline-grid;
   place-items: center;
   cursor: pointer;
-  flex-shrink: 0;
-  transition: transform 0.15s ease, background 0.15s ease;
+  transition: background 0.15s ease, transform 0.14s ease, color 0.15s ease;
 }
 
-.kts-close:hover,
-.kts-back:hover {
+.kts-win-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+.kts-win-close {
+  background: #e95420;
+  border-color: #e95420;
+  color: #ffffff;
+}
+
+.kts-win-close:hover {
+  background: #f06535;
   transform: scale(1.06);
 }
 
@@ -211,15 +233,13 @@
   color: var(--s-text);
 }
 
-/* Interactive Console Mount inside Elevated Surface */
+/* Interactive Console Mount inside GNOME Terminal Window */
 .kts-console-shell {
   position: relative;
   flex: 1 1 auto;
-  min-height: 320px;
-  height: clamp(340px, 58dvh, 510px);
-  border-radius: 16px;
-  border: 1px solid var(--s-line);
-  background: var(--s-elev);
+  min-height: 0;
+  height: 100%;
+  background: transparent;
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -251,33 +271,25 @@
   height: auto;
   flex: 1 1 auto;
   min-height: 0;
+  max-height: none;
 }
 
-.kts-root.kts-light .kts-console-mount [data-theme] {
-  --term-bg: #f8fafc;
-  --term-header: #eef2f6;
-  --term-border: #dfe4ec;
-  --term-text: #15221b;
-  --term-prompt-user: #16834b;
-  --term-prompt-host: #0f766e;
-  --term-cyan: #0e7490;
-  --term-highlight: #16834b;
-  --term-accent: #16834b;
-}
-
-.kts-root.kts-light .kts-console-mount .terminal-footer {
-  background: #eff3f8 !important;
-  border-top-color: #dde3eb !important;
-  color: #5b6472 !important;
-}
-
-.kts-root.kts-light .kts-console-mount .term-input {
-  color: #15221b !important;
-}
-
-.kts-root.kts-light .kts-console-mount .prompt-path,
-.kts-root.kts-light .kts-console-mount .term-text-muted {
-  color: #526259 !important;
+@media (max-width: 560px) {
+  .kts-root {
+    padding: 8px;
+  }
+  .kts-sheet.kts-gnome-window {
+    width: calc(100vw - 16px);
+    height: min(86dvh, 620px);
+    border-radius: 12px;
+  }
+  .kts-gnome-bar {
+    grid-template-columns: auto 1fr auto;
+    padding: 6px 10px;
+  }
+  .kts-gnome-chip {
+    display: none;
+  }
 }
 
 /* Subview List ('More Options' style grouped panel) */

@@ -5,7 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { DevTerminalConsole } from '../DevTerminalConsole.js';
 import '../../styles/terminal-sheet.css';
 
-// Shared body scroll lock matching the VengeanceUI ShareSheet interaction model
+// Shared body scroll lock matching the ShareSheet interaction model
 let bodyScrollLocks = 0;
 let bodyOverflowBeforeLock = '';
 function lockBodyScroll() {
@@ -39,7 +39,8 @@ export interface TerminalSheetProps {
 
 export function TerminalSheet({ open, onClose, onTerminalInstance }: TerminalSheetProps) {
   const mounted = useSyncExternalStore(subscribeToMount, getClientMountSnapshot, getServerMountSnapshot);
-  const [siteLight, setSiteLight] = useState(false);
+  const [cwdDisplay, setCwdDisplay] = useState('~');
+  const [maximized, setMaximized] = useState(false);
 
   const sheetRef = useRef<HTMLDivElement | null>(null);
   const terminalMountRef = useRef<HTMLDivElement | null>(null);
@@ -49,28 +50,6 @@ export function TerminalSheet({ open, onClose, onTerminalInstance }: TerminalShe
   const mountId = useId().replace(/:/g, '');
   const reduced = useReducedMotion();
 
-  // Sync automatically with the portfolio's active dark/light appearance
-  useEffect(() => {
-    const sync = () => {
-      const appearance = document.documentElement.dataset.appearance;
-      if (appearance === 'light') {
-        setSiteLight(true);
-      } else if (appearance === 'dark') {
-        setSiteLight(false);
-      } else {
-        setSiteLight(!document.documentElement.classList.contains('dark'));
-      }
-    };
-    sync();
-    const mo = new MutationObserver(sync);
-    mo.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['class', 'data-appearance'],
-    });
-    return () => mo.disconnect();
-  }, []);
-
-  // Capture focus opener on open and restore it cleanly on close
   useEffect(() => {
     if (open) {
       returnFocusRef.current = document.activeElement as HTMLElement | null;
@@ -83,7 +62,7 @@ export function TerminalSheet({ open, onClose, onTerminalInstance }: TerminalShe
     }
   }, [open]);
 
-  // Lock body scroll & manage Escape + Tab trap while preserving terminal Tab autocomplete
+  // Body scroll lock & Escape + Tab focus trap (while letting terminal Tab complete commands)
   useEffect(() => {
     if (!mounted || !open) return;
     const releaseScrollLock = lockBodyScroll();
@@ -122,7 +101,6 @@ export function TerminalSheet({ open, onClose, onTerminalInstance }: TerminalShe
     };
   }, [open, mounted, onClose]);
 
-  // Instantiate clean interactive DevTerminalConsole inside the sheet
   useEffect(() => {
     if (!mounted || !open) return;
     const mountEl = terminalMountRef.current;
@@ -130,9 +108,12 @@ export function TerminalSheet({ open, onClose, onTerminalInstance }: TerminalShe
 
     if (!terminalInstanceRef.current || !mountEl.querySelector('#term-box-root')) {
       mountEl.id = `kts-term-${mountId}`;
-      const instance = new DevTerminalConsole(mountEl.id, { isFloating: false });
+      const instance = new DevTerminalConsole(mountEl.id, {
+        isFloating: false,
+        onCwdChange: (nextCwd: string) => setCwdDisplay(nextCwd || '~'),
+      });
       if (instance.input) {
-        instance.input.setAttribute('aria-label', 'Terminal command');
+        instance.input.setAttribute('aria-label', 'Linux terminal command');
       }
       instance.close = () => onClose();
       terminalInstanceRef.current = instance;
@@ -146,7 +127,6 @@ export function TerminalSheet({ open, onClose, onTerminalInstance }: TerminalShe
     return () => window.clearTimeout(focusTimer);
   }, [mounted, open, mountId, onClose, onTerminalInstance]);
 
-  // Stop matrix animation cleanly on unmount
   useEffect(() => {
     return () => {
       terminalInstanceRef.current?.stopMatrix?.();
@@ -154,14 +134,12 @@ export function TerminalSheet({ open, onClose, onTerminalInstance }: TerminalShe
     };
   }, [onTerminalInstance]);
 
-  const resolvedTheme = siteLight ? 'light' : 'dark';
-
   if (!mounted) return null;
 
   return createPortal(
     <AnimatePresence>
       {open && (
-        <div className={`kts-root kts-${resolvedTheme}`} data-theme={resolvedTheme}>
+        <div className="kts-root" data-theme="dark" data-lenis-prevent="" data-lenis-prevent-wheel="">
           <motion.div
             className="kts-backdrop"
             initial={{ opacity: 0 }}
@@ -178,41 +156,63 @@ export function TerminalSheet({ open, onClose, onTerminalInstance }: TerminalShe
             role="dialog"
             aria-modal="true"
             aria-labelledby={titleId}
-            className="kts-sheet"
-            initial={{ opacity: 0, y: reduced ? 0 : 70, scale: reduced ? 1 : 0.97 }}
+            className={`kts-sheet kts-gnome-window${maximized ? ' is-maximized' : ''}`}
+            initial={{ opacity: 0, y: reduced ? 0 : 54, scale: reduced ? 1 : 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: reduced ? 0 : 50, scale: reduced ? 1 : 0.98 }}
+            exit={{ opacity: 0, y: reduced ? 0 : 38, scale: reduced ? 1 : 0.98 }}
             transition={reduced ? { duration: 0 } : sheetTransition}
           >
-            <div className="kts-handle" aria-hidden="true" />
-
-            <div className="kts-heading">
-              <div className="kts-heading-main">
-                <div>
-                  <h2 id={titleId}>Developer Terminal</h2>
-                  <p>pavithran@ubuntu: ~ · Press Tab for autocomplete</p>
-                </div>
-              </div>
-              <button
-                type="button"
-                className="kts-close"
-                onClick={onClose}
-                aria-label="Close developer terminal"
-              >
-                <svg
-                  width={16}
-                  height={16}
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
+            {/* Authentic Ubuntu GNOME Terminal Headerbar */}
+            <div className="kts-gnome-bar">
+              <div className="kts-gnome-tools">
+                <button
+                  type="button"
+                  className="kts-gnome-chip"
+                  onClick={() => terminalInstanceRef.current?.clearScreen()}
+                  title="Clear scrollback (Ctrl+L)"
                 >
-                  <path d="M6 6l12 12M18 6 6 18" />
-                </svg>
-              </button>
+                  clear
+                </button>
+                <button
+                  type="button"
+                  className="kts-gnome-chip"
+                  onClick={() => terminalInstanceRef.current?.cycleTheme()}
+                  title="Cycle TTY color palette"
+                >
+                  theme
+                </button>
+              </div>
+
+              <div className="kts-gnome-title" id={titleId}>
+                <span className="kts-gnome-badge" aria-hidden="true">bash</span>
+                <span>pavithran@ubuntu: {cwdDisplay}</span>
+              </div>
+
+              <div className="kts-gnome-controls">
+                <button
+                  type="button"
+                  className="kts-win-btn"
+                  onClick={() => setMaximized((prev) => !prev)}
+                  aria-label={maximized ? 'Restore terminal size' : 'Maximize terminal'}
+                  aria-pressed={maximized}
+                  title={maximized ? 'Restore' : 'Maximize'}
+                >
+                  <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
+                    <rect x="2" y="2" width="8" height="8" rx="1" />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  className="kts-win-btn kts-win-close"
+                  onClick={onClose}
+                  aria-label="Close terminal"
+                  title="Close (Esc)"
+                >
+                  <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
+                    <path d="M2.5 2.5l7 7M9.5 2.5l-7 7" />
+                  </svg>
+                </button>
+              </div>
             </div>
 
             <div className="kts-console-shell">
