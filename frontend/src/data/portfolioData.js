@@ -2,19 +2,26 @@
 export const PORTFOLIO_DATA = {
   "name": "Pavithran S",
   "role": "Forward Deployed Engineer (FDE)",
+  "roleNote": "Forward Deployed Engineer (FDE) is Pavithran's independent/personal engineering identity on his portfolio and is unrelated to his Software Engineer role at OWLSure.",
   "tagline": "Forward Deployed Engineer (FDE) • Backend, AI/RAG & High-Impact Systems",
   "summary": "Multi-stack Software Engineer who enjoys turning real-world problems into practical software solutions. Proven experience spanning backend engineering, REST APIs, modern web development, databases, AI/RAG systems, UI enhancement, DevOps, CI/CD, and cloud deployment across insurance, education, and enterprise ERP domains.",
   "company": "OWLSure, a business unit of ValueMomentum",
   "experienceStart": "June 8, 2026",
   "hometown": "M. Vellampatti, Harur Taluk, Dharmapuri District, Tamil Nadu, India",
-  "location": "Dharmapuri / Coimbatore, Tamil Nadu, India",
-  "email": "pavithran2004cs@gmail.com",
+  "location": "Coimbatore / Dharmapuri, Tamil Nadu, India",
+  "workCity": "Coimbatore, Tamil Nadu, India",
+  "languages": ["Tamil", "English"],
+  "availability": "Open to freelance, consulting, and hackathon mentoring",
+  "email": "pavithran@pavithran26.net",
+  "secondaryEmail": "pavithran2004cs@gmail.com",
+  "phone": "+917845911687",
+  "secondaryPhone": "+917397658927",
   "birthInfo": "August 2004",
   "totalExperience": "~8 Months Enterprise Experience (as of Sep 2026)",
   "links": {
     "github": "https://github.com/Pavithran26",
     "linkedin": "https://linkedin.com/in/pavithran-s-ab85a9235",
-    "leetcode": "https://www.leetcode.com/u/dawn26/",
+    "leetcode": "https://leetcode.com/u/pavithran26s/",
     "codechef": "https://www.codechef.com/users/pavithran26",
     "hackerrank": "https://www.hackerrank.com/profile/pavithran2004cs",
     "geeksforgeeks": "https://auth.geeksforgeeks.org/user/pavithraw7mx",
@@ -50,7 +57,7 @@ export const PORTFOLIO_DATA = {
       "location": "Coimbatore, Tamil Nadu",
       "badge": "Postgraduate Degree",
       "visualStage": "graduate",
-      "highlights": "Specialized in data analytics, machine learning pipelines, RAG systems, vector embeddings, and distributed databases. Final-year major project: Sattam AI, a Tamil Nadu legal knowledge assistant for web and mobile."
+      "highlights": "Specialized in data analytics, machine learning pipelines, RAG systems, vector embeddings, and distributed databases. Final-year major project: Sattam AI, built with Flutter (Android & iOS), Next.js (web), Python FastAPI (backend), Firebase Google Auth, and Cloud Firestore to answer Tamil Nadu-specific law queries."
     },
     {
       "institution": "PSG College of Arts and Science",
@@ -122,7 +129,7 @@ export const PORTFOLIO_DATA = {
       "date": "March 21–22, 2025",
       "location": "Coimbatore, Tamil Nadu",
       "badge": "🏆 1st Place Champion",
-      "description": "Won 1st prize building high-impact software solutions under rigorous 24-hour hackathon conditions."
+      "description": "Won 1st prize by building a solution to answer college admission and facility-related queries under 24-hour hackathon conditions."
     },
     {
       "title": "Mission Possible 2026 — PrismIQ Team Winner",

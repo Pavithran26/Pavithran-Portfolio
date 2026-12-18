@@ -32,10 +32,41 @@ class InMemoryVectorStore:
         import math
         import re
 
-        query_tokens = (
-            {t for t in re.findall(r"[a-z0-9]{2,}", query_text.lower()) if t not in {"what", "who", "are", "the", "is", "did", "for", "can", "you", "about", "tell", "me", "how"}}
-            if query_text else set()
-        )
+        stopwords = {"what", "who", "are", "the", "is", "did", "for", "can", "you", "about", "tell", "me", "how", "share", "please", "give"}
+        synonyms = {
+            "contact": {"email", "mail", "mobile", "phone", "whatsapp", "linkedin", "github", "links", "portfolio", "reach"},
+            "reach": {"email", "mobile", "phone", "whatsapp", "linkedin", "contact"},
+            "phone": {"mobile", "whatsapp", "917845911687", "917397658927", "contact"},
+            "mobile": {"phone", "whatsapp", "917845911687", "917397658927"},
+            "number": {"mobile", "phone", "whatsapp", "917845911687", "917397658927"},
+            "email": {"mail", "pavithran26.net", "gmail.com"},
+            "mail": {"email", "pavithran26.net", "gmail.com"},
+            "tobi": {"naruto", "assistant"},
+            "name": {"tobi", "naruto", "pavithran"},
+            "sattam": {"law", "tamil", "flutter", "firestore"},
+            "law": {"sattam", "legal", "tamil"},
+            "kalam": {"hackathon", "admission", "facility"},
+            "cert": {"certifications", "anthropic", "claude", "internship", "guvi"},
+            "certificate": {"certifications", "anthropic", "claude", "internship", "guvi"},
+            "certificates": {"certifications", "anthropic", "claude", "internship", "guvi"},
+            "certifications": {"certifications", "anthropic", "claude", "internship", "guvi"},
+            "freelance": {"availability", "open", "consulting"},
+            "language": {"languages", "tamil", "english"},
+            "languages": {"tamil", "english"},
+        }
+
+        query_tokens = set()
+        if query_text:
+            for raw in re.findall(r"[a-z0-9]{2,}", query_text.lower()):
+                if raw in stopwords:
+                    continue
+                token = raw[:-1] if raw.endswith("s") and len(raw) > 4 and raw not in {"skills", "projects", "links", "numbers", "languages", "certifications", "ios"} else raw
+                query_tokens.add(token)
+                if token in synonyms:
+                    query_tokens.update(synonyms[token])
+                if raw in synonyms:
+                    query_tokens.update(synonyms[raw])
+
         norm_a = math.sqrt(sum(a * a for a in query_embedding)) or 1.0
         scored = []
         for chunk, emb in zip(self.chunks, self.embeddings):
@@ -51,7 +82,7 @@ class InMemoryVectorStore:
             if query_tokens:
                 content_lower = chunk.content.lower()
                 hits = sum(1 for t in query_tokens if t in content_lower)
-                lexical_bonus = (hits / len(query_tokens)) * 0.45
+                lexical_bonus = (hits / max(1, min(len(query_tokens), 6))) * 0.45
                 if "retrieval question examples" in content_lower:
                     lexical_bonus -= 0.55
 

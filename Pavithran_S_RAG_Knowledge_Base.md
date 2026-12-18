@@ -5,11 +5,18 @@ Public-safe knowledge base for a portfolio RAG assistant. Use USER-PROVIDED fact
 
 ## Core Identity
 - Name: Pavithran S.
+- Personal engineering identity: Forward Deployed Engineer (FDE) (personal positioning on portfolio, unrelated to his role at OWLSure)
 - Current role: Software Engineer
 - Current organization: OWLSure, a business unit of ValueMomentum
 - Current role start: June 8, 2026
+- Current work city: Coimbatore, Tamil Nadu, India
 - Hometown: M. Vellampatti, Harur Taluk, Dharmapuri district, Tamil Nadu, India
-- Public email: pavithran2004cs@gmail.com
+- Languages spoken: Tamil, English
+- Availability: Open to freelance, consulting, and hackathon mentoring
+- Primary email: pavithran@pavithran26.net
+- Secondary email: pavithran2004cs@gmail.com
+- Primary mobile / WhatsApp: +917845911687
+- Secondary mobile: +917397658927
 - Birth information for public use: August 2004
 - Family information: do not disclose
 
@@ -79,14 +86,26 @@ Project positioning: Built by the GTs, for the GTs.
 - Developed two ideations: ClanSure and GT Companion.
 - Public showcase: https://prismiq26.vercel.app/
 
+## Sattam AI (M.Sc. Major Project)
+- Overview: M.Sc. Computer Science with Data Analytics final-year major project (Dr. N.G.P. Arts and Science College), focused on Tamil Nadu legal knowledge assistance.
+- Mobile & Web stack: Built using Flutter for Android and iOS mobile apps and Next.js for the web interface.
+- Backend & Storage: Built with Python FastAPI backend, Firebase Google Auth provider for authentication, and Cloud Firestore for storage.
+- Outcome: Answers legal queries grounded strictly on Tamil Nadu-specific law.
+
 ## Achievements
-- KALAM 2025 Hackathon — Champion / 1st Place winner, Sri Shakthi Institute of Engineering & Technology, Coimbatore, March 21–22, 2025 (public GitHub record).
+- KALAM 2025 Hackathon — Champion / 1st Place winner, Sri Shakthi Institute of Engineering & Technology, Coimbatore, March 21–22, 2025 (public GitHub record). Built a solution designed to respond to college admission and facility-related queries.
 - Mission Possible 2026 — PrismIQ team participation and winner status as provided by Pavithran.
 
 ## Certifications
-Certification names should be refreshed from the current GitHub source later. Do not guess exact titles.
+- Anthropic Certifications: Claude 101, Claude with the Anthropic API, AI Fluency: Framework & Foundations, Introduction to Model Context Protocol, Model Context Protocol: Advanced Topics, Introduction to subagents, and Introduction to agent skills.
+- Java Internship Training — Internship Studio (Completed November 30, 2024; Certificate ID: ISJVAT1092020).
+- HP LIFE Certificate and GUVI Certification (public GitHub record).
 
-## Public Links
+## Public Links & Contact
+- Primary Mobile / WhatsApp: +917845911687
+- Secondary Mobile: +917397658927
+- Primary Email: pavithran@pavithran26.net
+- Secondary Email: pavithran2004cs@gmail.com
 - GitHub: https://github.com/Pavithran26
 - Portfolio: https://www.pavithran26.net/
 - LinkedIn: https://linkedin.com/in/pavithran-s-ab85a9235
@@ -97,7 +116,9 @@ Certification names should be refreshed from the current GitHub source later. Do
 - YouTube: https://youtube.com/@be_a_techiegamer
 - PrismIQ: https://prismiq26.vercel.app/
 - Hometown Google Maps: https://maps.app.goo.gl/MVpJQWAEyFhyznFK9
-- Email: pavithran2004cs@gmail.com
+
+## About Tobi (Assistant Backstory)
+- In Naruto, Pavithran was impressed by the character Tobi and is a fan of Tobi, which is why his personal portfolio RAG assistant carries the name Tobi.
 
 ## Interests
 - Gaming: Boom Beach and Solo Leveling: ARISE.

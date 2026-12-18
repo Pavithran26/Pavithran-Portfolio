@@ -67,8 +67,8 @@ const INTENT_RULES = [
   { pattern: /\b(education|college|school|degree|msc|bsc|ngp|psg|kongu|vellampatti|study)\b/i, tags: ['education'] },
   { pattern: /\b(award|awards|achievement|hackathon|kalam|mission|winner|prize|recognition)\b/i, tags: ['achievement'] },
   { pattern: /\b(cert|certificate|certification|anthropic|mcp|claude|training|java)\b/i, tags: ['certification'] },
-  { pattern: /\b(contact|email|mail|github|linkedin|leetcode|reach|hire|website)\b/i, tags: ['contact', 'bio'] },
-  { pattern: /\b(goal|goals|future|ambition|roadmap|hobby|hobbies|gaming|interest|philosophy)\b/i, tags: ['ambition', 'interests'] }
+  { pattern: /\b(contact|email|mail|mobile|phone|number|numbers|whatsapp|call|github|linkedin|leetcode|reach|hire|website|available|availability|freelance)\b/i, tags: ['contact', 'bio'] },
+  { pattern: /\b(goal|goals|future|ambition|roadmap|hobby|hobbies|gaming|interest|philosophy|naruto|tobi|language|languages|tamil|english|city)\b/i, tags: ['ambition', 'interests', 'bio'] }
 ];
 
 let cachedDocs = null;
@@ -80,14 +80,15 @@ function buildKnowledgeDocs() {
   docs.push({
     tag: 'bio',
     title: `${PORTFOLIO_DATA.name} — Profile Overview`,
-    snippet: `${PORTFOLIO_DATA.role} at ${PORTFOLIO_DATA.experience?.[0]?.company || 'OWLSure'}. Based in ${PORTFOLIO_DATA.location}.`,
+    snippet: `${PORTFOLIO_DATA.role} · Software Engineer at ${PORTFOLIO_DATA.experience?.[0]?.company || 'OWLSure'}. Based in ${PORTFOLIO_DATA.workCity || PORTFOLIO_DATA.location}.`,
     body: [
-      `**${PORTFOLIO_DATA.name}** is a **${PORTFOLIO_DATA.role}** (${PORTFOLIO_DATA.shortRole || 'FDE'}), currently working as a **Software Engineer at ${PORTFOLIO_DATA.experience?.[0]?.company || 'OWLSure'}**.`,
-      `- **Location**: ${PORTFOLIO_DATA.location} (Hometown: ${PORTFOLIO_DATA.hometown})`,
-      `- **Core Philosophy**: "${PORTFOLIO_DATA.philosophy}"`,
-      `- **Key Impact**: ${(PORTFOLIO_DATA.stats || []).map((s) => `${s.value} ${s.label}`).join(' · ')}`
+      `**${PORTFOLIO_DATA.name}** is a **Software Engineer at ${PORTFOLIO_DATA.experience?.[0]?.company || 'OWLSure'}** (while **${PORTFOLIO_DATA.role}** is his independent/personal engineering identity, unrelated to OWLSure).`,
+      `- **Work City & Hometown**: ${PORTFOLIO_DATA.workCity || PORTFOLIO_DATA.location} (Hometown: ${PORTFOLIO_DATA.hometown})`,
+      `- **Languages**: ${(PORTFOLIO_DATA.languages || ['Tamil', 'English']).join(', ')}`,
+      `- **Availability**: ${PORTFOLIO_DATA.availability || 'Open to freelance, consulting, and hackathon mentoring'}`,
+      `- **About Tobi**: Named after Tobi from *Naruto*, whom Pavithran admires.`
     ].join('\n'),
-    searchText: `${PORTFOLIO_DATA.name} ${PORTFOLIO_DATA.role} ${PORTFOLIO_DATA.tagline} ${PORTFOLIO_DATA.philosophy} ${PORTFOLIO_DATA.location} ${PORTFOLIO_DATA.hometown}`
+    searchText: `${PORTFOLIO_DATA.name} ${PORTFOLIO_DATA.role} ${PORTFOLIO_DATA.tagline} ${PORTFOLIO_DATA.workCity || ''} ${PORTFOLIO_DATA.location} ${PORTFOLIO_DATA.hometown} tamil english open freelance consulting naruto tobi`
   });
 
   (PORTFOLIO_DATA.experience || []).forEach((job) => {
@@ -201,16 +202,19 @@ function buildKnowledgeDocs() {
   docs.push({
     tag: 'contact',
     title: 'Contact & Developer Profiles',
-    snippet: PORTFOLIO_DATA.email,
+    snippet: `${PORTFOLIO_DATA.phone} · ${PORTFOLIO_DATA.email}`,
     body: [
       `**Connect with Pavithran S**:`,
-      `- **Email**: ${PORTFOLIO_DATA.email}`,
-      `- **Website**: ${PORTFOLIO_DATA.website}`,
+      `- **Primary Mobile / WhatsApp**: ${PORTFOLIO_DATA.phone || '+917845911687'}`,
+      `- **Secondary Mobile**: ${PORTFOLIO_DATA.secondaryPhone || '+917397658927'}`,
+      `- **Primary Email**: ${PORTFOLIO_DATA.email}`,
+      `- **Secondary Email**: ${PORTFOLIO_DATA.secondaryEmail || 'pavithran2004cs@gmail.com'}`,
+      `- **Website**: ${PORTFOLIO_DATA.website || PORTFOLIO_DATA.links?.portfolio}`,
       `- **GitHub**: ${PORTFOLIO_DATA.links?.github}`,
       `- **LinkedIn**: ${PORTFOLIO_DATA.links?.linkedin}`,
       `- **LeetCode**: ${PORTFOLIO_DATA.links?.leetcode}`
     ].join('\n'),
-    searchText: `contact email github linkedin leetcode social reach hire ${PORTFOLIO_DATA.email} ${PORTFOLIO_DATA.website}`
+    searchText: `contact email mail mobile phone whatsapp number reach hire ${PORTFOLIO_DATA.phone} ${PORTFOLIO_DATA.secondaryPhone} ${PORTFOLIO_DATA.email} ${PORTFOLIO_DATA.secondaryEmail} ${PORTFOLIO_DATA.links?.portfolio} github linkedin leetcode`
   });
 
   cachedDocs = docs;

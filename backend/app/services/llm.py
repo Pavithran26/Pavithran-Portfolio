@@ -27,7 +27,7 @@ def _synthesize_grounded_fallback(query: str, context_chunks: List[SourceChunk])
     for chunk in context_chunks[:3]:
         cleaned = " ".join(chunk.content.split())
         if cleaned:
-            snippets.append(f"- {cleaned[:260]}{'…' if len(cleaned) > 260 else ''}")
+            snippets.append(f"- {cleaned[:420]}{'…' if len(cleaned) > 420 else ''}")
     body = "\n".join(snippets) if snippets else "I checked Pavithran's portfolio knowledge base, but no matching section was found."
     if is_intro:
         return f"{TOBI_GREETING}\n\n{body}"
