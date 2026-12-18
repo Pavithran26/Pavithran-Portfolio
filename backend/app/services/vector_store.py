@@ -32,7 +32,13 @@ class InMemoryVectorStore:
         import math
         import re
 
-        stopwords = {"what", "who", "are", "the", "is", "did", "for", "can", "you", "about", "tell", "me", "how", "share", "please", "give", "pavi", "pavithran", "pavithrans"}
+        stopwords = {
+            "what", "who", "are", "the", "is", "did", "for", "can", "you", "about", "tell",
+            "me", "how", "share", "please", "give", "pavi", "pavithran", "pavithrans",
+            "in", "to", "on", "at", "of", "by", "or", "as", "it", "my", "do", "an", "be",
+            "he", "his", "him", "she", "her", "was", "has", "have", "had", "does", "will",
+            "and", "with", "from", "that", "this", "any", "your",
+        }
         synonyms = {
             "contact": {"email", "mail", "mobile", "phone", "whatsapp", "linkedin", "github", "links", "portfolio", "reach"},
             "reach": {"email", "mobile", "phone", "whatsapp", "linkedin", "contact"},
@@ -108,7 +114,11 @@ class InMemoryVectorStore:
             lexical_bonus = 0.0
             if query_tokens:
                 content_lower = chunk.content.lower()
-                hits = sum(1 for t in query_tokens if t in content_lower)
+                hits = sum(
+                    1
+                    for t in query_tokens
+                    if (t in content_lower if len(t) > 3 else bool(re.search(rf"\b{re.escape(t)}\b", content_lower)))
+                )
                 lexical_bonus = (hits / max(1, min(len(query_tokens), 6))) * 0.45
                 if "retrieval question examples" in content_lower:
                     lexical_bonus -= 0.55
