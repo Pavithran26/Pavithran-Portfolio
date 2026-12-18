@@ -7,6 +7,7 @@ import './styles/project-archive.css';
 import { PROJECTS_DATA } from './data/projectsData.js';
 import { PROJECT_SCENES } from './components/ProjectVisuals.js';
 import { PortfolioDialogs } from './components/PortfolioDialogs.js';
+import { RAGService } from './services/ragService.js';
 import { getClaraEyeAvatarHtml } from './components/ClaraWidget.js';
 import { escapeHtml as html } from './utils/helpers.js';
 
@@ -33,6 +34,7 @@ if (projectEye) {
   }
 }
 const dialogs = new PortfolioDialogs();
+RAGService.warmup();
 const events = new AbortController();
 document.addEventListener('click', event => {
   const target = event.target.closest('[data-project], [data-dialog]');

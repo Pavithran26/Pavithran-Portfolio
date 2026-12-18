@@ -7,11 +7,11 @@ from app.models.schemas import QueryRequest, QueryResponse, SourceChunk
 
 
 def test_health_endpoint_returns_healthy_status():
-    settings = Settings(APP_NAME="DAWN test", APP_ENV="test")
+    settings = Settings(APP_NAME="Tobi test", APP_ENV="test")
     response = asyncio.run(health_check(settings))
 
     assert response.status == "ok"
-    assert response.app_name == "DAWN test"
+    assert response.app_name == "Tobi test"
     assert response.environment == "test"
 
 
@@ -28,7 +28,7 @@ def test_rag_query_endpoint_returns_typed_answer():
 
     response = asyncio.run(
         query_rag_pipeline(
-            QueryRequest(query="What is DAWN?", top_k=2),
+            QueryRequest(query="Who is Tobi?", top_k=2),
             rag_service=FakeRAGService(),
         )
     )

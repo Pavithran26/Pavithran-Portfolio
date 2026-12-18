@@ -8,6 +8,7 @@ import { PROJECTS_DATA } from './data/projectsData.js';
 import { SPACE_CHAPTERS as chapters } from './data/spaceJourneyData.js';
 import { ALL_TECHNOLOGIES } from './data/allTechnologies.js';
 import { PortfolioDialogs } from './components/PortfolioDialogs.js';
+import { RAGService, RAG_HEALTH_STATE } from './services/ragService.js';
 import { projectVisual, PROJECT_SCENES } from './components/ProjectVisuals.js';
 import { technologyIcons } from './components/TechnologyIcons.js';
 import { StaggeredGrid } from './components/ui/staggered-grid.jsx';
@@ -764,8 +765,8 @@ if (dawnAiMount) {
     dawnAiButtonRoot.render(createElement(ShinyButton, {
       id: 'dawn-eye',
       dataDialog: 'dawn',
-      ariaLabel: 'Open DAWN AI guide',
-      label: 'DAWN AI',
+      ariaLabel: 'Open Tobi RAG assistant',
+      label: 'Tobi AI',
       className: 'dawn-eye dawn-shiny-button',
       fillColor: '#07140b',
       labelColor: '#eaf8ee',
@@ -1112,7 +1113,10 @@ on(document, 'click', event => {
   const action = event.target.closest('[data-dialog], [data-project], [data-ask], [data-technology], [data-inspect-world], [data-tool-card]');
   if (!action) return;
 
-  if (action.dataset.dialog) dialogs.open(action.dataset.dialog);
+  if (action.dataset.dialog === 'dawn') {
+    if (dawnMascotController?.handleDawnTrigger?.()) return;
+    dialogs.open('dawn');
+  } else if (action.dataset.dialog) dialogs.open(action.dataset.dialog);
   else if (action.dataset.project) dialogs.openProject(action.dataset.project);
   else if (action.dataset.ask) dialogs.openDawn(action.dataset.ask);
   else if (action.hasAttribute('data-tool-card')) dialogs.openToolCard({
@@ -1538,22 +1542,129 @@ on(window, 'keydown', (e) => {
   }
 });
 
-// Bottom-left floating Tobi Akatsuki mascot that opens the interactive DAWN RAG bot
+// Bottom-left floating Tobi Akatsuki mascot + pre-warm RAG wake-up toaster
 function mountDawnCornerMascot() {
   document.getElementById('dawn-corner-mascot')?.remove();
+  document.getElementById('dawn-rag-toaster')?.remove();
+
   const btn = document.createElement('button');
   btn.id = 'dawn-corner-mascot';
   btn.type = 'button';
   btn.className = 'dawn-corner-mascot';
   btn.dataset.dialog = 'dawn';
-  btn.setAttribute('aria-label', 'Ask DAWN AI assistant');
+  btn.dataset.ragState = RAGService.getHealthState();
+  btn.setAttribute('aria-label', 'Ask Tobi, Pavithran S personal RAG assistant');
   btn.innerHTML = `
+    <span class="dawn-corner-mascot__tooltip" aria-hidden="true">
+      <span class="dawn-corner-mascot__tooltip-dot"></span>
+      Tobi is waking up the RAG…
+    </span>
     <img class="dawn-corner-mascot__sprite" src="/images/dawn-tobi.png" alt="" decoding="async" draggable="false" />
   `;
+
+  const toaster = document.createElement('div');
+  toaster.id = 'dawn-rag-toaster';
+  toaster.className = 'dawn-rag-toaster';
+  toaster.setAttribute('role', 'status');
+  toaster.setAttribute('aria-live', 'polite');
+  toaster.hidden = true;
+  toaster.innerHTML = `
+    <span class="dawn-rag-toaster__dot" aria-hidden="true"></span>
+    <div class="dawn-rag-toaster__copy">
+      <strong class="dawn-rag-toaster__title">Tobi is waking up the RAG…</strong>
+      <span class="dawn-rag-toaster__sub">Booting cloud engine · opens automatically once healthy (click Tobi again to open now)</span>
+    </div>
+    <button type="button" class="dawn-rag-toaster__close" aria-label="Dismiss status">×</button>
+  `;
+
+  const titleEl = toaster.querySelector('.dawn-rag-toaster__title');
+  const subEl = toaster.querySelector('.dawn-rag-toaster__sub');
+  const closeBtn = toaster.querySelector('.dawn-rag-toaster__close');
+
+  let pendingOpenOnReady = false;
+  let hideTimer = 0;
+
+  const hideToaster = () => {
+    if (hideTimer) {
+      clearTimeout(hideTimer);
+      hideTimer = 0;
+    }
+    toaster.hidden = true;
+    pendingOpenOnReady = false;
+  };
+
+  closeBtn?.addEventListener('click', (event) => {
+    event.stopPropagation();
+    hideToaster();
+  });
+
+  const onEscapeKey = (event) => {
+    if (event.key === 'Escape' && !toaster.hidden) hideToaster();
+  };
+  document.addEventListener('keydown', onEscapeKey);
+
+  const handleDawnTrigger = () => {
+    const state = RAGService.getHealthState();
+    if (state !== RAG_HEALTH_STATE.WARMING) {
+      hideToaster();
+      return false;
+    }
+
+    // Second click while waking opens DAWN immediately without forcing the visitor to wait.
+    if (pendingOpenOnReady) {
+      hideToaster();
+      return false;
+    }
+
+    pendingOpenOnReady = true;
+    toaster.dataset.ragState = state;
+    if (titleEl) titleEl.textContent = 'Tobi is waking up the RAG…';
+    if (subEl) subEl.textContent = 'Opens automatically once healthy · click Tobi again to open now';
+    toaster.hidden = false;
+    return true;
+  };
+
+  const unsubHealth = RAGService.subscribeHealth((state) => {
+    btn.dataset.ragState = state;
+    toaster.dataset.ragState = state;
+
+    if (state === RAG_HEALTH_STATE.READY && pendingOpenOnReady) {
+      pendingOpenOnReady = false;
+      if (titleEl) titleEl.textContent = 'RAG is awake! Opening Tobi…';
+      if (subEl) subEl.textContent = 'Connected to Tobi, personal RAG assistant of Pavithran S';
+      toaster.hidden = false;
+      hideTimer = window.setTimeout(() => {
+        toaster.hidden = true;
+        if (!document.querySelector('dialog[open]')) {
+          dialogs.open('dawn');
+        }
+      }, 420);
+    } else if (state === RAG_HEALTH_STATE.OFFLINE && pendingOpenOnReady) {
+      hideToaster();
+      if (!document.querySelector('dialog[open]')) {
+        dialogs.open('dawn');
+      }
+    }
+  });
+
   document.body.appendChild(btn);
-  return () => btn.remove();
+  document.body.appendChild(toaster);
+
+  // Fire background Render health ping right when pavithran26.net opens
+  RAGService.warmup();
+
+  return {
+    handleDawnTrigger,
+    dispose: () => {
+      unsubHealth();
+      if (hideTimer) clearTimeout(hideTimer);
+      document.removeEventListener('keydown', onEscapeKey);
+      btn.remove();
+      toaster.remove();
+    }
+  };
 }
-const disposeDawnMascot = mountDawnCornerMascot();
+const dawnMascotController = mountDawnCornerMascot();
 
 // Start the performance gauge immediately on every visit. The two experience
 // choices remain hidden until the initial gauge sequence is complete (or times out).
@@ -1573,7 +1684,7 @@ if (import.meta.hot) {
     textEffects?.dispose();
     horizontalStoryResizeObserver?.disconnect();
     if (horizontalStoryFrame !== null) cancelAnimationFrame(horizontalStoryFrame);
-    disposeDawnMascot?.();
+    dawnMascotController?.dispose?.();
     document.documentElement.classList.remove('has-side-scroll-reveals');
     spotlight?.dispose();
     transformersBg?.dispose();

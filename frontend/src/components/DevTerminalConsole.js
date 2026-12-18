@@ -103,7 +103,7 @@ export class DevTerminalConsole {
                     '  cd projects && ls  Browse architectural project specs',
                     '  neofetch           Show Linux workstation & stack specs',
                     '  cat bio.txt        Read engineer profile',
-                    '  ps aux             Inspect active DAWN & WebGL services',
+                    '  ps aux             Inspect active Tobi RAG & WebGL services',
                   ].join('\n'),
                 },
                 'bio.txt': {
@@ -189,12 +189,12 @@ export class DevTerminalConsole {
                   type: 'dir',
                   perms: 'drwx------',
                   children: {
-                    'dawn.env': {
+                    'tobi.env': {
                       type: 'file',
                       perms: '-rw-------',
                       size: 164,
                       content: [
-                        'APP_NAME="DAWN AI RAG Engine"',
+                        'APP_NAME="Tobi — Personal RAG Assistant"',
                         'LLM_PROVIDER=gemini',
                         'LLM_MODEL=gemini-1.5-flash',
                         'EMBEDDING_MODEL=models/text-embedding-004',
@@ -214,7 +214,7 @@ export class DevTerminalConsole {
                     'export EDITOR="nvim"',
                     'export TERM="xterm-256color"',
                     'alias ll="ls -alF"',
-                    'alias dawn="curl -s /api/v1/health"',
+                    'alias tobi="curl -s /api/v1/health"',
                   ].join('\n'),
                 },
               },
@@ -606,7 +606,7 @@ export class DevTerminalConsole {
           <div><span class="cmd-name">grep &lt;text&gt; [file]</span> — Search text across files in current directory</div>
           <div><span class="cmd-name">ps aux / uptime / uname -a</span> — Inspect running services &amp; kernel info</div>
           <div><span class="cmd-name">git status / git log</span> — View portfolio repository status</div>
-          <div><span class="cmd-name">curl /api/v1/health</span> — Probe DAWN RAG health endpoint</div>
+          <div><span class="cmd-name">curl /api/v1/health</span> — Probe Tobi RAG health endpoint</div>
           <div><span class="cmd-name">about / experience / education</span> — Detailed profile &amp; career dossiers</div>
           <div><span class="cmd-name">skills / projects / achievements</span> — Engineering stack, work &amp; honors</div>
           <div><span class="cmd-name">contact / socials</span> — Direct email &amp; verified developer links</div>
@@ -871,7 +871,7 @@ export class DevTerminalConsole {
           'pavithran  901  0.0  0.1  10420  5240 pts/1    Ss   16:19   0:00 /bin/bash',
         ]
       : [
-          '  412 ?        00:00:21 uvicorn (dawn-api)',
+          '  412 ?        00:00:21 uvicorn (tobi-rag-api)',
           '  518 pts/0    00:00:42 vite (frontend)',
           '  603 ?        00:00:12 postgres (pgvector)',
           '  901 pts/1    00:00:00 bash',
@@ -924,14 +924,14 @@ export class DevTerminalConsole {
 Your branch is up to date with 'origin/main'.
 
 nothing to commit, working tree clean
-Active experience: DAWN AI + 3D Portfolio (${escapeHtml(PORTFOLIO_DATA.links.portfolio)})</pre>`);
+Active experience: Tobi RAG Assistant + 3D Portfolio (${escapeHtml(PORTFOLIO_DATA.links.portfolio)})</pre>`);
     } else if (sub === 'log') {
       this.appendOutput(`<pre class="term-pre">commit a9f4e21 (HEAD -> main, origin/main)
 Author: Pavithran S &lt;${escapeHtml(PORTFOLIO_DATA.email)}&gt;
     feat: Linux realistic terminal, compact Aura + inline book split
 
 commit 7f6aea1
-    feat: interactive 3D project orbit &amp; DAWN RAG fallback pipeline</pre>`);
+    feat: interactive 3D project orbit &amp; Tobi RAG fallback pipeline</pre>`);
     } else {
       this.appendOutput('<div class="term-line">Try <code>git status</code> or <code>git log</code>.</div>');
     }
@@ -943,7 +943,7 @@ commit 7f6aea1
       this.appendOutput(`<pre class="term-pre">HTTP/1.1 200 OK
 content-type: application/json
 
-{"status":"ok","service":"DAWN AI RAG","llm":"gemini-1.5-flash","vector_store":"pgvector"}</pre>`);
+{"status":"ok","service":"Tobi — Personal RAG Assistant","llm":"gemini-1.5-flash","vector_store":"pgvector"}</pre>`);
     } else {
       this.appendOutput(`<pre class="term-pre">HTTP/1.1 200 OK
 server: nginx/1.24.0 (Ubuntu)

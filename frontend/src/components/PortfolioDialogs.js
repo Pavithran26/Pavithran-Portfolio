@@ -28,6 +28,8 @@ export class PortfolioDialogs {
     this.dialog.addEventListener('click', event => { if (event.target === this.dialog) { const rect = this.dialog.getBoundingClientRect(); if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) this.dialog.close(); } });
     this.dialog.addEventListener('close', () => {
       this.request?.abort();
+      this._dawnHealthUnsub?.();
+      this._dawnHealthUnsub = null;
       this.terminal?.stopMatrix();
       if (this.opener?.isConnected) this.opener.focus({ preventScroll: true });
     });
@@ -35,6 +37,8 @@ export class PortfolioDialogs {
 
   show(label, title, content, type = 'detail') {
     this.request?.abort();
+    this._dawnHealthUnsub?.();
+    this._dawnHealthUnsub = null;
     this.terminal?.stopMatrix();
     this.closeTerminalSheet?.();
     if (this.terminalMount?.isConnected) this.terminalMount.remove();
@@ -113,7 +117,7 @@ export class PortfolioDialogs {
       ${chapter.groups.map(group => `<h3>${html(group.label)}</h3>${tags(group.items)}`).join('')}
       <h3>In practice</h3>${details.flatMap(layer => layer.projects).map(project => `<article class="detail-entry"><h4>${html(project.name)}</h4><span class="eyebrow">${html(project.role)}</span><p>${html(project.details)}</p></article>`).join('')}
       ${details.filter(layer => layer.codeSnippet).map(layer => `<details class="code-detail"><summary>${html(layer.title)} — code example</summary><pre><code>${html(layer.codeSnippet)}</code></pre></details>`).join('')}
-      ${chapter.id === 'ai' ? '<div class="detail-actions"><button class="button button-light" type="button" data-dialog="dawn">Try DAWN AI ↗</button></div>' : ''}
+      ${chapter.id === 'ai' ? '<div class="detail-actions"><button class="button button-light" type="button" data-dialog="dawn">Ask Tobi ↗</button></div>' : ''}
     `);
   }
 
@@ -327,12 +331,12 @@ export class PortfolioDialogs {
   }
 
   openDawn(question) {
-    this.show('DAWN', 'Portfolio assistant', `
-      <div class="chat-transcript" role="log" aria-label="Conversation with DAWN" aria-live="polite">
+    this.show('Tobi', 'Personal RAG assistant', `
+      <div class="chat-transcript" role="log" aria-label="Conversation with Tobi" aria-live="polite">
         <div class="chat-empty">
-          <img class="dawn-dialog-avatar" src="/images/dawn-tobi.png" alt="" width="64" height="114" decoding="async" />
-          <h3>DAWN</h3>
-          <p>Pavithran's grounded AI assistant. Ask about his roles, projects, tech stack, education, or awards.</p>
+          <img class="dawn-dialog-avatar" src="/images/dawn-tobi.png" alt="Tobi — Pavithran S's personal RAG assistant" width="64" height="114" decoding="async" />
+          <h3>Tobi</h3>
+          <p>Hi! I'm Tobi, personal RAG assistant of Pavithran S — you can ask me anything about Pavithran.</p>
           <div class="dawn-starter-chips">
             <button type="button" class="dawn-starter-chip" data-dawn-starter="Tell me about Pavithran S and his work at OWLSure">About &amp; OWLSure role</button>
             <button type="button" class="dawn-starter-chip" data-dawn-starter="What projects has Pavithran built?">Featured Projects</button>
@@ -340,7 +344,7 @@ export class PortfolioDialogs {
           </div>
         </div>
       </div>
-      <div class="chat-compose"><p class="chat-status" role="status"></p><form class="chat-form"><label class="visually-hidden" for="dawn-question">Message DAWN</label><textarea id="dawn-question" rows="1" placeholder="Message DAWN…" maxlength="2000" required></textarea><button type="submit" class="chat-send" aria-label="Send message"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button></form><p class="chat-footnote">Grounded in Pavithran's verified portfolio knowledge base.</p></div>
+      <div class="chat-compose"><p class="chat-status" role="status"></p><form class="chat-form"><label class="visually-hidden" for="dawn-question">Message Tobi</label><textarea id="dawn-question" rows="1" placeholder="Ask Tobi anything about Pavithran…" maxlength="2000" required></textarea><button type="submit" class="chat-send" aria-label="Send message"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button></form><p class="chat-footnote">Tobi · Grounded in Pavithran's verified portfolio knowledge base.</p></div>
     `, 'dawn');
     const form = this.body.querySelector('form');
     const input = this.body.querySelector('#dawn-question');
@@ -348,10 +352,18 @@ export class PortfolioDialogs {
     const submit = form.querySelector('button');
     const status = this.body.querySelector('.chat-status');
     let busy = false;
+    this._dawnHealthUnsub = RAGService.subscribeHealth((healthState) => {
+      if (busy || this.view !== 'dawn') return;
+      if (healthState === 'warming') {
+        status.textContent = 'Tobi is waking up the RAG…';
+      } else if (status.textContent === 'Tobi is waking up the RAG…') {
+        status.textContent = '';
+      }
+    });
     const append = (role, text, sources = []) => {
       const message = document.createElement('div');
       message.className = `chat-message ${role}`;
-      message.innerHTML = `<span class="eyebrow">${role === 'user' ? 'YOU' : 'DAWN'}</span><div>${formatMarkdown(text)}</div>${sources.length ? `<details><summary>Sources (${sources.length})</summary>${sources.map(source => `<p><strong>${html(source.title || source.source || 'Portfolio knowledge base')}</strong>${source.snippet ? ': ' + html(source.snippet) : ''}</p>`).join('')}</details>` : ''}`;
+      message.innerHTML = `<span class="eyebrow">${role === 'user' ? 'YOU' : 'TOBI'}</span><div>${formatMarkdown(text)}</div>${sources.length ? `<details><summary>Sources (${sources.length})</summary>${sources.map(source => `<p><strong>${html(source.title || source.source || 'Portfolio knowledge base')}</strong>${source.snippet ? ': ' + html(source.snippet) : ''}</p>`).join('')}</details>` : ''}`;
       transcript.querySelector('.chat-empty')?.remove();
       transcript.appendChild(message); transcript.scrollTop = transcript.scrollHeight;
     };
@@ -359,7 +371,7 @@ export class PortfolioDialogs {
       if (busy || !questionText.trim()) return;
       busy = true; submit.disabled = true; transcript.setAttribute('aria-busy', 'true');
       input.value = ''; input.style.height = 'auto'; append('user', questionText);
-      status.textContent = 'DAWN is thinking…';
+      status.textContent = 'Tobi is thinking…';
       this.request = new AbortController();
       const request = this.request;
       try {
@@ -371,7 +383,7 @@ export class PortfolioDialogs {
         status.textContent = '';
       } catch {
         if (request.signal.aborted) return;
-        append('assistant', 'DAWN is unavailable right now. Please try again, or explore the projects and experience sections. You can also reach Pavithran by email.');
+        append('assistant', 'Tobi is unavailable right now. Please try again, or explore the projects and experience sections. You can also reach Pavithran by email.');
         status.textContent = 'Your question was not answered. Please try again.';
       } finally {
         busy = false; submit.disabled = false; transcript.setAttribute('aria-busy', 'false');

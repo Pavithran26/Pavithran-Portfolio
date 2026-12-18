@@ -11,7 +11,7 @@
 
 export function getClaraPillHtml(extraClass = '', id = 'fab-rag-btn') {
   return `
-    <button id="${id}" class="clara-ai-pill-btn ${extraClass}" aria-label="Meet DAWN AI Assistant" type="button">
+    <button id="${id}" class="clara-ai-pill-btn ${extraClass}" aria-label="Meet Tobi AI Assistant" type="button">
       <div class="clara-eye-wrapper">
         <div class="clara-eye-sclera">
           <div class="clara-eye-iris">
@@ -21,13 +21,13 @@ export function getClaraPillHtml(extraClass = '', id = 'fab-rag-btn') {
         </div>
       </div>
       <div class="clara-text-group">
-        <span class="clara-eyebrow">MEET DAWN</span>
-        <span class="clara-title">AI Assistant</span>
+        <span class="clara-eyebrow">MEET TOBI</span>
+        <span class="clara-title">Personal RAG</span>
       </div>
       <div class="clara-status-pulse" title="Online & Ready">
         <span class="clara-status-dot"></span>
       </div>
-      <div class="clara-tooltip">DAWN AI Assistant</div>
+      <div class="clara-tooltip">Tobi — Personal RAG Assistant</div>
     </button>
   `;
 }

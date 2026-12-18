@@ -185,3 +185,215 @@ body:has(.ib-modal-backdrop) .dawn-corner-mascot {
   border-color: var(--accent, #16834b);
   color: #ffffff;
 }
+
+/* ── Pre-warm Waking Tooltip & Floating Toaster for Tobi Mascot ── */
+.dawn-corner-mascot__tooltip {
+  position: absolute;
+  left: 4px;
+  bottom: calc(100% + 8px);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  background: rgba(9, 24, 15, 0.94);
+  color: #fef3c7;
+  font-family: 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.67rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.dawn-corner-mascot[data-rag-state="warming"]:hover .dawn-corner-mascot__tooltip,
+.dawn-corner-mascot[data-rag-state="warming"]:focus-visible .dawn-corner-mascot__tooltip {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.dawn-corner-mascot__tooltip-dot,
+.dawn-rag-toaster__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #fbbf24;
+  box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.7);
+  flex-shrink: 0;
+  animation: dawn-waking-pulse 1.35s ease-out infinite;
+}
+
+.dawn-rag-toaster[data-rag-state="ready"] .dawn-rag-toaster__dot {
+  background: #34d399;
+  box-shadow: 0 0 10px rgba(52, 211, 153, 0.85);
+  animation: none;
+}
+
+.dawn-rag-toaster {
+  position: fixed;
+  left: clamp(12px, 2vw, 24px);
+  bottom: clamp(126px, 17vh, 166px);
+  z-index: 970;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  max-width: min(320px, calc(100vw - 24px));
+  padding: 11px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(251, 191, 36, 0.42);
+  background: rgba(7, 22, 13, 0.94);
+  color: #f0fdf4;
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  animation: dawn-toaster-in 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.dawn-rag-toaster[hidden],
+body.experience-mode-pending .dawn-rag-toaster,
+body:has(dialog[open]) .dawn-rag-toaster,
+body:has(.kts-root) .dawn-rag-toaster,
+body:has(.ib-modal-backdrop) .dawn-rag-toaster {
+  display: none !important;
+}
+
+.dawn-rag-toaster[data-rag-state="ready"] {
+  border-color: rgba(112, 223, 161, 0.6);
+}
+
+.dawn-rag-toaster__dot {
+  margin-top: 5px;
+}
+
+.dawn-rag-toaster__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.dawn-rag-toaster__title {
+  font-family: 'Outfit', system-ui, sans-serif;
+  font-size: 0.86rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #fef3c7;
+}
+
+.dawn-rag-toaster[data-rag-state="ready"] .dawn-rag-toaster__title {
+  color: #a7f3d0;
+}
+
+.dawn-rag-toaster__sub {
+  font-family: 'Outfit', system-ui, sans-serif;
+  font-size: 0.72rem;
+  line-height: 1.35;
+  color: #b7d7c2;
+}
+
+.dawn-rag-toaster__close {
+  margin-left: auto;
+  padding: 2px 5px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #9dc2aa;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.dawn-rag-toaster__close:hover,
+.dawn-rag-toaster__close:focus-visible {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+html[data-appearance="light"] .dawn-corner-mascot__tooltip {
+  border-color: rgba(217, 119, 6, 0.32);
+  background: rgba(255, 255, 255, 0.96);
+  color: #92400e;
+  box-shadow: 0 10px 24px rgba(17, 56, 33, 0.15);
+}
+
+html[data-appearance="light"] .dawn-rag-toaster {
+  border-color: rgba(217, 119, 6, 0.34);
+  background: rgba(255, 255, 255, 0.96);
+  color: #183b28;
+  box-shadow: 0 16px 36px rgba(17, 56, 33, 0.18);
+}
+
+html[data-appearance="light"] .dawn-rag-toaster[data-rag-state="ready"] {
+  border-color: rgba(22, 131, 75, 0.45);
+}
+
+html[data-appearance="light"] .dawn-rag-toaster__title {
+  color: #92400e;
+}
+
+html[data-appearance="light"] .dawn-rag-toaster[data-rag-state="ready"] .dawn-rag-toaster__title {
+  color: #166534;
+}
+
+html[data-appearance="light"] .dawn-rag-toaster__sub {
+  color: #466651;
+}
+
+html[data-appearance="light"] .dawn-rag-toaster__close {
+  color: #52725b;
+}
+
+html[data-appearance="light"] .dawn-rag-toaster__close:hover,
+html[data-appearance="light"] .dawn-rag-toaster__close:focus-visible {
+  color: #183b28;
+  background: rgba(22, 131, 75, 0.08);
+}
+
+@keyframes dawn-waking-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.7);
+  }
+  70% {
+    box-shadow: 0 0 0 7px rgba(251, 191, 36, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(251, 191, 36, 0);
+  }
+}
+
+@keyframes dawn-toaster-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 520px) {
+  .dawn-rag-toaster {
+    left: 10px;
+    bottom: 102px;
+    max-width: calc(100vw - 20px);
+    padding: 10px 12px;
+  }
+
+  .dawn-corner-mascot__tooltip {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dawn-corner-mascot__tooltip-dot,
+  .dawn-rag-toaster__dot,
+  .dawn-rag-toaster {
+    animation: none !important;
+  }
+}

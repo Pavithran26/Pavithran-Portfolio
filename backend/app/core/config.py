@@ -6,7 +6,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
     # Application Settings
-    APP_NAME: str = "DAWN AI RAG Service"
+    APP_NAME: str = "Tobi — Personal RAG Service"
     APP_ENV: str = "development"
     DEBUG: bool = True
     HOST: str = "0.0.0.0"

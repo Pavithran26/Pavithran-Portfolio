@@ -69,7 +69,7 @@ export const STACK_CHAPTERS = [
       { mark: 'Vec', name: 'Embeddings', role: 'Meaning-aware retrieval', search: 'Embeddings' },
       { mark: 'RAG', name: 'RAG', role: 'Answers with source context', search: 'AI, RAG' }
     ],
-    application: 'DAWN AI, policy analysis & learning assistants', sceneLabel: 'RETRIEVE / CONTEXT / GENERATE',
+    application: 'Tobi AI, policy analysis & learning assistants', sceneLabel: 'RETRIEVE / CONTEXT / GENERATE',
     layerIndexes: [2], detail: 'Inspect AI', next: 'Next: explore the work'
   }
 ];

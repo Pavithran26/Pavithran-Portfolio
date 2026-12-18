@@ -12,11 +12,44 @@ const getApiBase = () => {
   return envUrl ? envUrl.replace(/\/$/, '') : '';
 };
 
+const isLocalDevHost = () =>
+  typeof window !== 'undefined' &&
+  /^(localhost|127\.0\.0\.1)$/i.test(window.location?.hostname || '');
+
+const waitMs = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+export const RAG_HEALTH_STATE = Object.freeze({
+  IDLE: 'idle',
+  WARMING: 'warming',
+  READY: 'ready',
+  OFFLINE: 'offline'
+});
+
+let healthState = RAG_HEALTH_STATE.IDLE;
+let warmupPromise = null;
+const healthListeners = new Set();
+
+function notifyHealthListeners() {
+  for (const listener of healthListeners) {
+    try {
+      listener(healthState);
+    } catch {
+      // Ignore subscriber errors so health state propagation stays resilient.
+    }
+  }
+}
+
+function setHealthState(nextState) {
+  if (healthState === nextState) return;
+  healthState = nextState;
+  notifyHealthListeners();
+}
+
 const STOP_WORDS = new Set([
   'a', 'an', 'and', 'are', 'as', 'at', 'be', 'by', 'can', 'did', 'do', 'does',
   'for', 'from', 'how', 'i', 'in', 'is', 'it', 'me', 'my', 'of', 'on', 'or',
   'tell', 'that', 'the', 'this', 'to', 'what', 'when', 'where', 'which', 'who',
-  'why', 'with', 'you', 'your', 'about', 'pavithran', 'dawn'
+  'why', 'with', 'you', 'your', 'about', 'pavithran', 'dawn', 'tobi'
 ]);
 
 const tokenize = (text) =>
@@ -240,7 +273,10 @@ export function queryLocalKnowledgeBase(question, topK = 4) {
 
   const finalDocs = selected.length ? selected : scored.slice(0, Math.min(2, scored.length)).map((item) => item.doc);
 
-  const answer = finalDocs.map((doc) => doc.body).join('\n\n');
+  const isGreeting = /\b(hi|hello|hey|who are you|tobi|introduce|assistant)\b/i.test(qLower) || tokens.length === 0;
+  const introLine = "Hi! I'm Tobi, personal RAG assistant of Pavithran S — you can ask me anything about Pavithran.";
+  const bodyText = finalDocs.map((doc) => doc.body).join('\n\n');
+  const answer = isGreeting ? `${introLine}\n\n${bodyText}` : bodyText;
   const sources = finalDocs.map((doc) => ({
     title: doc.title,
     snippet: doc.snippet
@@ -250,16 +286,107 @@ export function queryLocalKnowledgeBase(question, topK = 4) {
 }
 
 export class RAGService {
+  static getHealthState() {
+    return healthState;
+  }
+
+  static isReady() {
+    return healthState === RAG_HEALTH_STATE.READY;
+  }
+
+  static isWarming() {
+    return healthState === RAG_HEALTH_STATE.WARMING;
+  }
+
+  static subscribeHealth(listener) {
+    if (typeof listener !== 'function') return () => {};
+    healthListeners.add(listener);
+    try {
+      listener(healthState);
+    } catch {
+      // Ignore initial callback error
+    }
+    return () => healthListeners.delete(listener);
+  }
+
+  static resetHealthState() {
+    warmupPromise = null;
+    setHealthState(RAG_HEALTH_STATE.IDLE);
+  }
+
+  static warmup({ force = false, retries, timeoutMs, retryDelayMs } = {}) {
+    if (!force && healthState === RAG_HEALTH_STATE.READY) {
+      return Promise.resolve({ ok: true, state: healthState });
+    }
+    if (!force && warmupPromise) {
+      return warmupPromise;
+    }
+
+    const apiBase = getApiBase();
+    const localWithoutRemote = isLocalDevHost() && !apiBase;
+    const maxAttempts = retries ?? (localWithoutRemote ? 1 : 3);
+    const attemptTimeoutMs = timeoutMs ?? (localWithoutRemote ? 2500 : 18000);
+    const delayBetweenAttemptsMs = retryDelayMs ?? (localWithoutRemote ? 300 : 1500);
+
+    setHealthState(RAG_HEALTH_STATE.WARMING);
+
+    const runWarmup = async () => {
+      try {
+        for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+          const data = await RAGService.checkHealth({ timeoutMs: attemptTimeoutMs });
+          if (data) {
+            return { ok: true, state: healthState, data };
+          }
+          if (attempt < maxAttempts) {
+            await waitMs(delayBetweenAttemptsMs);
+          }
+        }
+        if (healthState !== RAG_HEALTH_STATE.READY) {
+          setHealthState(RAG_HEALTH_STATE.OFFLINE);
+        }
+        return { ok: false, state: healthState };
+      } finally {
+        if (warmupPromise === currentPromise) {
+          warmupPromise = null;
+        }
+      }
+    };
+
+    const currentPromise = runWarmup();
+    warmupPromise = currentPromise;
+    return currentPromise;
+  }
+
   static async query(question, topK = 4, { signal } = {}) {
+    if (signal?.aborted) {
+      throw signal.reason || new DOMException('Aborted', 'AbortError');
+    }
+
+    if (healthState === RAG_HEALTH_STATE.WARMING && warmupPromise) {
+      await new Promise((resolve, reject) => {
+        let settled = false;
+        const onAbort = () => {
+          if (settled) return;
+          settled = true;
+          reject(signal?.reason || new DOMException('Aborted', 'AbortError'));
+        };
+        signal?.addEventListener('abort', onAbort, { once: true });
+        Promise.resolve(warmupPromise).finally(() => {
+          if (settled) return;
+          settled = true;
+          signal?.removeEventListener('abort', onAbort);
+          resolve();
+        });
+      });
+    }
+
     const request = new AbortController();
     const abort = () => request.abort(signal?.reason);
     if (signal?.aborted) abort();
     else signal?.addEventListener('abort', abort, { once: true });
 
-    const isLocalHost =
-      typeof window !== 'undefined' &&
-      /^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname);
-    const timeoutMs = isLocalHost ? 3500 : 12000;
+    const isLocalHost = isLocalDevHost() && !getApiBase();
+    const timeoutMs = isLocalHost ? 3500 : 25000;
 
     let timedOut = false;
     const timeout = setTimeout(() => {
@@ -287,6 +414,7 @@ export class RAGService {
 
       const data = await res.json();
       if (data && (typeof data.answer === 'string' || typeof data.response === 'string')) {
+        setHealthState(RAG_HEALTH_STATE.READY);
         return data;
       }
       throw new Error('Invalid RAG payload');
@@ -302,16 +430,32 @@ export class RAGService {
     }
   }
 
-  static async checkHealth() {
+  static async checkHealth({ signal, timeoutMs = 15000 } = {}) {
+    const request = new AbortController();
+    const abort = () => request.abort(signal?.reason);
+    if (signal?.aborted) return null;
+    signal?.addEventListener('abort', abort, { once: true });
+
+    const timeout = timeoutMs > 0 ? setTimeout(() => request.abort(), timeoutMs) : null;
+
     try {
       const apiBase = getApiBase();
-      const res = await fetch(`${apiBase}/api/v1/health`);
+      const res = await fetch(`${apiBase}/api/v1/health`, {
+        method: 'GET',
+        signal: request.signal,
+        cache: 'no-store'
+      });
       if (res.ok) {
-        return await res.json();
+        const data = await res.json();
+        setHealthState(RAG_HEALTH_STATE.READY);
+        return data;
       }
       return null;
     } catch {
       return null;
+    } finally {
+      if (timeout) clearTimeout(timeout);
+      signal?.removeEventListener('abort', abort);
     }
   }
 }

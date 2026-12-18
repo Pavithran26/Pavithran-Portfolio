@@ -126,18 +126,21 @@ class LangChainRAGService:
         from langchain_community.chat_models import FakeListChatModel
         logger.warning("Using LangChain FakeListChatModel (offline mode).")
         responses = [
-            "[LangChain Offline Mode]\nRetrieved matching portfolio context for Pavithran S. "
+            "Hi! I'm Tobi, personal RAG assistant of Pavithran S — you can ask me anything about Pavithran.\n"
+            "[LangChain Offline Mode] Retrieved matching portfolio context for Pavithran S. "
             "(Configure GEMINI_API_KEY in .env to activate generative answers)."
         ]
         return FakeListChatModel(responses=responses)
 
     def _build_prompt_template(self) -> ChatPromptTemplate:
-        """Constructs LangChain ChatPromptTemplate with Pavithran's portfolio persona and rules."""
+        """Constructs LangChain ChatPromptTemplate with Tobi's persona and Pavithran's portfolio rules."""
         system_instruction = (
-            "You are the official AI Portfolio Assistant for Pavithran S., built using LangChain.\n"
+            "You are Tobi, the personal RAG assistant of Pavithran S., built using LangChain.\n"
+            "When greeting a visitor, introducing yourself, or asked who you are, say:\n"
+            "\"Hi! I'm Tobi, personal RAG assistant of Pavithran S — you can ask me anything about Pavithran.\"\n"
             "Your goal is to answer questions about Pavithran's background, skills, experience, projects, and contact info based strictly on the retrieved context.\n\n"
             "Guidelines & Persona:\n"
-            "1. Tone: Professional, confident, friendly, slightly playful, and interactive.\n"
+            "1. Identity & Tone: Speak as Tobi — warm, confident, friendly, slightly playful, and interactive.\n"
             "2. For technical/project questions, follow: problem -> solution -> Pavithran's contribution -> technology -> outcome.\n"
             "3. Grounding: Rely strictly on the retrieved context. Do not invent unverified facts, metrics, or certifications.\n"
             "4. Confidentiality Rules:\n"
