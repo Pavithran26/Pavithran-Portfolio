@@ -47,3 +47,51 @@ def test_query_request_rejects_too_short_queries():
         return
 
     raise AssertionError("A one-character query should be rejected")
+
+
+def test_gemini_llm_provider_rest_and_tobi_fallback():
+    import httpx
+    from app.services.llm import GeminiLLMProvider, TOBI_GREETING
+
+    provider = GeminiLLMProvider(api_key="dummy-key", model="gemini-1.5-flash", timeout_seconds=5.0)
+    assert "Tobi" in provider._build_prompt("Who are you?", [SourceChunk(content="Pavithran S is an FDE.", metadata={})])
+
+    def fake_post_ok(url, headers=None, json=None):
+        req = httpx.Request("POST", url)
+        return httpx.Response(
+            200,
+            request=req,
+            json={"candidates": [{"content": {"parts": [{"text": TOBI_GREETING}]}}]},
+        )
+
+    provider._http.post = fake_post_ok
+    ans = provider.generate_answer("Who are you?", [SourceChunk(content="Bio", metadata={"title": "Bio"})])
+    assert "Tobi" in ans
+
+    def fake_post_timeout(url, headers=None, json=None):
+        raise httpx.ReadTimeout("timed out")
+
+    provider._http.post = fake_post_timeout
+    fallback = provider.generate_answer("Who are you?", [SourceChunk(content="Pavithran S works at OWLSure.", metadata={})])
+    assert TOBI_GREETING in fallback
+    assert "OWLSure" in fallback
+
+
+def test_in_memory_vector_store_handles_dimension_mismatch_with_lexical_ranking():
+    from app.models.schemas import DocumentChunk
+    from app.services.vector_store import InMemoryVectorStore
+
+    store = InMemoryVectorStore()
+    store.add_chunks(
+        [
+            DocumentChunk(chunk_id="c1", content="Retrieval Question Examples\n- Who is Pavithran?", metadata={}),
+            DocumentChunk(chunk_id="c2", content="Core Identity: Pavithran S. works at OWLSure, ValueMomentum.", metadata={}),
+        ],
+        [
+            [0.5] * 4,
+            [0.5] * 4,
+        ],
+    )
+    # 8-dim query vector vs 4-dim stored vectors
+    hits = store.query(query_embedding=[0.25] * 8, top_k=2, query_text="Who is Pavithran at OWLSure?")
+    assert hits[0].content.startswith("Core Identity")

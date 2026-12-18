@@ -1,7 +1,7 @@
 import math
 import hashlib
 from abc import ABC, abstractmethod
-from typing import List
+from typing import List, Optional
 from app.core.config import Settings
 from app.core.logger import logger
 
@@ -63,10 +63,12 @@ class GeminiEmbeddingProvider(BaseEmbeddingProvider):
 
     def __init__(self, api_key: str, model: str = "models/text-embedding-004"):
         import google.generativeai as genai
-        genai.configure(api_key=api_key)
+        genai.configure(api_key=api_key, transport="rest")
         self.model = model
         self.client = genai
         self.fallback = MockEmbeddingProvider(dim=384)
+        self._resolved_query_model: Optional[str] = None
+        self._gemini_unavailable = False
         logger.info(f"Initialized GeminiEmbeddingProvider with model: {self.model}")
 
     def embed_documents(self, texts: List[str]) -> List[List[float]]:
@@ -74,7 +76,8 @@ class GeminiEmbeddingProvider(BaseEmbeddingProvider):
             res = self.client.embed_content(
                 model=self.model,
                 content=texts,
-                task_type="retrieval_document"
+                task_type="retrieval_document",
+                request_options={"timeout": 8},
             )
             emb = res.get("embedding") if isinstance(res, dict) else getattr(res, "embedding", None)
             if isinstance(emb, dict) and "values" in emb:
@@ -86,22 +89,34 @@ class GeminiEmbeddingProvider(BaseEmbeddingProvider):
         return self.fallback.embed_documents(texts)
 
     def embed_query(self, text: str) -> List[float]:
-        for candidate in [self.model, "models/embedding-001", "text-embedding-004", "embedding-001"]:
+        if self._gemini_unavailable:
+            return self.fallback.embed_query(text)
+
+        candidates = (
+            [self._resolved_query_model]
+            if self._resolved_query_model
+            else [self.model, "models/gemini-embedding-001", "models/embedding-001"]
+        )
+        for candidate in candidates:
             try:
                 res = self.client.embed_content(
                     model=candidate,
                     content=text,
-                    task_type="retrieval_query"
+                    task_type="retrieval_query",
+                    request_options={"timeout": 5},
                 )
                 emb = res.get("embedding") if isinstance(res, dict) else getattr(res, "embedding", None)
                 if isinstance(emb, dict) and "values" in emb:
+                    self._resolved_query_model = candidate
                     return emb["values"]
                 if emb:
+                    self._resolved_query_model = candidate
                     return emb
             except Exception as e:
                 logger.warning(f"Gemini query embedding with {candidate} failed: {e}")
                 continue
-        logger.warning("All Gemini embedding models failed. Using deterministic fallback embeddings.")
+        logger.warning("All Gemini embedding models failed. Caching deterministic fallback embeddings.")
+        self._gemini_unavailable = True
         return self.fallback.embed_query(text)
 
 

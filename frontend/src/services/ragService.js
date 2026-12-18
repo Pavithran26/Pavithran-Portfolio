@@ -386,7 +386,7 @@ export class RAGService {
     else signal?.addEventListener('abort', abort, { once: true });
 
     const isLocalHost = isLocalDevHost() && !getApiBase();
-    const timeoutMs = isLocalHost ? 3500 : 25000;
+    const timeoutMs = isLocalHost ? 3500 : 35000;
 
     let timedOut = false;
     const timeout = setTimeout(() => {

@@ -80,8 +80,10 @@ class RAGService:
         """Performs vector search to retrieve the most relevant context chunks."""
         k = top_k or self.settings.DEFAULT_TOP_K
         query_vector = self.embeddings.embed_query(query)
-        sources = self.vector_store.query(query_embedding=query_vector, top_k=k)
-        return sources
+        try:
+            return self.vector_store.query(query_embedding=query_vector, top_k=k, query_text=query)
+        except TypeError:
+            return self.vector_store.query(query_embedding=query_vector, top_k=k)
 
     def answer_query(self, query: str, top_k: Optional[int] = None) -> QueryResponse:
         """Full RAG Pipeline: Query -> Retrieve Context -> LLM Generation."""

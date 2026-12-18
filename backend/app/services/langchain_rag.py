@@ -197,18 +197,10 @@ class LangChainRAGService:
         return sources
 
     def answer_query(self, query: str, top_k: int = 4) -> QueryResponse:
-        """Executes LCEL (LangChain Expression Language) RAG Chain."""
+        """Executes LCEL (LangChain Expression Language) RAG Chain using a single retrieval pass."""
         retriever = self.vector_store.as_retriever(search_kwargs={"k": top_k})
 
-        # Build LCEL chain
-        rag_chain = (
-            {"context": retriever | format_docs, "question": RunnablePassthrough()}
-            | self.prompt_template
-            | self.llm
-            | StrOutputParser()
-        )
-
-        # Retrieve documents for citations
+        # Retrieve once and feed directly into the synthesis chain (avoids duplicate embedding calls).
         docs = retriever.invoke(query)
         sources = [
             SourceChunk(
@@ -219,8 +211,8 @@ class LangChainRAGService:
             for d in docs
         ]
 
-        # Generate answer through LCEL chain
-        answer = rag_chain.invoke(query)
+        synthesis_chain = self.prompt_template | self.llm | StrOutputParser()
+        answer = synthesis_chain.invoke({"context": format_docs(docs), "question": query})
 
         model_name = getattr(self.llm, "model_name", getattr(self.llm, "model", "langchain-llm"))
 

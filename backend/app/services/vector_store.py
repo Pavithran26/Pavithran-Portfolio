@@ -23,21 +23,40 @@ class InMemoryVectorStore:
         self,
         query_embedding: List[float],
         top_k: int = 4,
-        where_filter: Optional[Dict[str, Any]] = None
+        where_filter: Optional[Dict[str, Any]] = None,
+        query_text: Optional[str] = None
     ) -> List[SourceChunk]:
         if not self.chunks or not self.embeddings:
             return []
 
-        # Cosine similarity calculation
         import math
+        import re
+
+        query_tokens = (
+            {t for t in re.findall(r"[a-z0-9]{2,}", query_text.lower()) if t not in {"what", "who", "are", "the", "is", "did", "for", "can", "you", "about", "tell", "me", "how"}}
+            if query_text else set()
+        )
+        norm_a = math.sqrt(sum(a * a for a in query_embedding)) or 1.0
         scored = []
         for chunk, emb in zip(self.chunks, self.embeddings):
-            dot = sum(a * b for a, b in zip(query_embedding, emb))
-            norm_a = math.sqrt(sum(a * a for a in query_embedding)) or 1.0
-            norm_b = math.sqrt(sum(b * b for b in emb)) or 1.0
-            cosine_sim = dot / (norm_a * norm_b)
-            distance = round(1.0 - cosine_sim, 4)
-            scored.append((distance, chunk))
+            if len(query_embedding) == len(emb) and emb:
+                dot = sum(a * b for a, b in zip(query_embedding, emb))
+                norm_b = math.sqrt(sum(b * b for b in emb)) or 1.0
+                cosine_sim = dot / (norm_a * norm_b)
+                base_distance = 1.0 - cosine_sim
+            else:
+                base_distance = 1.0
+
+            lexical_bonus = 0.0
+            if query_tokens:
+                content_lower = chunk.content.lower()
+                hits = sum(1 for t in query_tokens if t in content_lower)
+                lexical_bonus = (hits / len(query_tokens)) * 0.45
+                if "retrieval question examples" in content_lower:
+                    lexical_bonus -= 0.15
+
+            effective_distance = round(max(0.0, base_distance - lexical_bonus), 4)
+            scored.append((effective_distance, chunk))
 
         scored.sort(key=lambda x: x[0])
         results = []
