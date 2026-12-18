@@ -68,7 +68,7 @@ const INTENT_RULES = [
   { pattern: /\b(award|awards|achievement|hackathon|kalam|mission|winner|prize|recognition)\b/i, tags: ['achievement'] },
   { pattern: /\b(cert|certificate|certification|anthropic|mcp|claude|training|java)\b/i, tags: ['certification'] },
   { pattern: /\b(contact|email|mail|mobile|phone|number|numbers|whatsapp|call|github|linkedin|leetcode|reach|hire|website|available|availability|freelance)\b/i, tags: ['contact', 'bio'] },
-  { pattern: /\b(goal|goals|future|ambition|roadmap|hobby|hobbies|game|games|gaming|play|racing|anime|movie|movies|series|show|shows|watch|watched|dj|fan|food|eat|curd|buttermilk|interest|interests|like|likes|philosophy|naruto|tobi|language|languages|tamil|english|city)\b/i, tags: ['ambition', 'interests', 'bio'] }
+  { pattern: /\b(goal|goals|future|ambition|roadmap|hobby|hobbies|game|games|gaming|play|racing|anime|movie|movies|series|show|shows|watch|watched|dj|fan|follow|follows|inspire|inspiration|nature|apj|kalam|vallalar|ramalinga|adigalar|food|eat|curd|buttermilk|interest|interests|like|likes|philosophy|naruto|tobi|language|languages|tamil|english|city)\b/i, tags: ['ambition', 'interests', 'bio'] }
 ];
 
 let cachedDocs = null;
@@ -198,10 +198,11 @@ function buildKnowledgeDocs() {
       `- **Movies & Series**: ${(PORTFOLIO_DATA.interests?.moviesAndSeries || []).join(', ')}`,
       `- **Coding**: ${PORTFOLIO_DATA.interests?.coding}`,
       `- **Fandom**: ${PORTFOLIO_DATA.interests?.fandom}`,
+      `- **Nature & Inspirations**: ${PORTFOLIO_DATA.interests?.natureAndInspirations}`,
       `- **Food Preferences**: ${PORTFOLIO_DATA.interests?.food}`,
       ...(PORTFOLIO_DATA.interests?.passions || []).map((p) => `- ${p}`)
     ].join('\n'),
-    searchText: `interests hobbies game games gaming play pokemon go clash of clans boom beach solo leveling arise racing anime movies series show watch watched dj fan food eat curd buttermilk demon slayer naruto attack on titan wind breaker transformers jujutsu kaisen fullmetal alchemist brotherhood vinland saga chainsaw man bleach thousand year blood war dragon ball z slime godfather money heist peaky blinders game of thrones pirates caribbean lord rings sandman moon knight harry potter leetcode ${(PORTFOLIO_DATA.interests?.passions || []).join(' ')}`
+    searchText: `interests hobbies game games gaming play pokemon go clash of clans boom beach solo leveling arise racing anime movies series show watch watched dj fan follow inspiration nature apj abdul kalam vallalar ramalinga adigalar food eat curd buttermilk demon slayer naruto attack on titan wind breaker transformers jujutsu kaisen fullmetal alchemist brotherhood vinland saga chainsaw man bleach thousand year blood war dragon ball z slime godfather money heist peaky blinders game of thrones pirates caribbean lord rings sandman moon knight harry potter leetcode ${(PORTFOLIO_DATA.interests?.passions || []).join(' ')}`
   });
 
   docs.push({

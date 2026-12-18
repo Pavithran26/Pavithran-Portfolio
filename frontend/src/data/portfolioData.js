@@ -215,7 +215,8 @@ export const PORTFOLIO_DATA = {
       "Moon Knight",
       "Harry Potter"
     ],
-    "fandom": "Not a fan of any specific celebrity or public figure (named Tobi after the character in Naruto).",
+    "fandom": "Not a fan of any specific celebrity or entertainment figure (named Tobi after the character in Naruto).",
+    "natureAndInspirations": "Loves nature, and follows Dr. A.P.J. Abdul Kalam (APJ Sir) and Vallalar (Ramalinga Adigalar).",
     "food": "Eats everything with no restrictions, except dislikes curd and buttermilk.",
     "passions": [
       "AI/RAG experimentation with local & cloud vector databases",

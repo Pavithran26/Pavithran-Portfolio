@@ -125,7 +125,8 @@ Project positioning: Built by the GTs, for the GTs.
 - Games played: Pokémon GO, Solo Leveling: ARISE, Boom Beach, and Clash of Clans.
 - Anime watched: Demon Slayer, Naruto, Attack on Titan, Wind Breaker, Transformers, Jujutsu Kaisen, Fullmetal Alchemist: Brotherhood, Vinland Saga, Chainsaw Man, Bleach & Bleach: Thousand-Year Blood War, Dragon Ball Z, and That Time I Got Reincarnated as a Slime.
 - Movies & Series watched: The Godfather, Money Heist, Peaky Blinders, Game of Thrones, Pirates of the Caribbean, The Lord of the Rings, The Sandman, Moon Knight, and Harry Potter.
-- Fandom stance: Not a fan of any specific celebrity or public figure (carries the Tobi assistant name purely because he liked the Tobi character in Naruto).
+- Fandom stance: Not a fan of any specific celebrity or entertainment figure (carries the Tobi assistant name purely because he liked the Tobi character in Naruto).
+- Nature & Inspirations: Loves nature, and follows and draws inspiration from Dr. A.P.J. Abdul Kalam (APJ Sir) and Vallalar (Ramalinga Adigalar).
 - Food preferences: Eats all kinds of food with no restrictions, except dislikes curd and buttermilk.
 - LeetCode: 100+ day streak reported by Pavithran.
 - Enjoys technology exploration, practical side projects, problem solving, and AI/RAG experimentation.
