@@ -32,7 +32,7 @@ class InMemoryVectorStore:
         import math
         import re
 
-        stopwords = {"what", "who", "are", "the", "is", "did", "for", "can", "you", "about", "tell", "me", "how", "share", "please", "give"}
+        stopwords = {"what", "who", "are", "the", "is", "did", "for", "can", "you", "about", "tell", "me", "how", "share", "please", "give", "pavi", "pavithran", "pavithrans"}
         synonyms = {
             "contact": {"email", "mail", "mobile", "phone", "whatsapp", "linkedin", "github", "links", "portfolio", "reach"},
             "reach": {"email", "mobile", "phone", "whatsapp", "linkedin", "contact"},
@@ -117,8 +117,14 @@ class InMemoryVectorStore:
             scored.append((effective_distance, chunk))
 
         scored.sort(key=lambda x: x[0])
+        if query_text:
+            relevant = [(dist, chunk) for dist, chunk in scored if dist < 0.99]
+            selected = relevant[:top_k]
+        else:
+            selected = scored[:top_k]
+
         results = []
-        for dist, chunk in scored[:top_k]:
+        for dist, chunk in selected:
             results.append(
                 SourceChunk(
                     content=chunk.content,

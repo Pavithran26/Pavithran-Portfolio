@@ -82,3 +82,17 @@ test('RAGService.query waits cleanly when warmup is in flight and serves live an
   assert.equal(response.answer, 'Forward Deployed Engineer at OWLSure.');
   assert.deepEqual(calls, ['/api/v1/health', '/api/v1/rag/query']);
 });
+
+test('RAGService.query returns polite out-of-scope apology instead of unrelated chunks when offline', async t => {
+  RAGService.resetHealthState();
+  t.after(() => RAGService.resetHealthState());
+
+  t.mock.method(globalThis, 'fetch', async () => {
+    throw new Error('Network offline');
+  });
+
+  const response = await RAGService.query('What is the weather on Mars tomorrow?', 4);
+  assert.match(response.answer, /sorry/i);
+  assert.match(response.answer, /soon as possible/i);
+  assert.deepEqual(response.sources, []);
+});

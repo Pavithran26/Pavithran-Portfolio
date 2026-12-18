@@ -72,9 +72,14 @@ def test_gemini_llm_provider_rest_and_tobi_fallback():
         raise httpx.ReadTimeout("timed out")
 
     provider._http.post = fake_post_timeout
-    fallback = provider.generate_answer("Who are you?", [SourceChunk(content="Pavithran S works at OWLSure.", metadata={})])
-    assert TOBI_GREETING in fallback
-    assert "OWLSure" in fallback
+    greeting_fallback = provider.generate_answer("Who are you?", [SourceChunk(content="Pavithran S works at OWLSure.", metadata={})])
+    assert greeting_fallback == TOBI_GREETING
+
+    apology_fallback = provider.generate_answer("Tell me about his projects", [SourceChunk(content="Pavithran S works at OWLSure.", metadata={})])
+    assert "sorry" in apology_fallback.lower()
+    assert "soon as possible" in apology_fallback.lower()
+    assert "model_used" != ""
+    assert provider.model_name.endswith(":fallback")
 
 
 def test_in_memory_vector_store_handles_dimension_mismatch_with_lexical_ranking():

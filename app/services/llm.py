@@ -16,22 +16,22 @@ def _format_context_chunks(context_chunks: List[SourceChunk]) -> str:
     )
 
 
-def _synthesize_grounded_fallback(query: str, context_chunks: List[SourceChunk]) -> str:
-    """Fast grounded response built directly from retrieved chunks when upstream LLM times out."""
-    q_lower = query.lower()
-    is_intro = any(
+def _is_greeting_query(query: str) -> bool:
+    q_lower = query.strip().lower()
+    return any(
         phrase in q_lower
         for phrase in ("who are you", "your name", "hello", "hi", "hey", "tobi", "introduce")
+    ) and len(q_lower.split()) <= 8
+
+
+def _synthesize_grounded_fallback(query: str, context_chunks: List[SourceChunk]) -> str:
+    """Polite conversational fallback when upstream LLM is unavailable or context cannot answer."""
+    if _is_greeting_query(query):
+        return TOBI_GREETING
+    return (
+        "I'm sorry, I can't help right now based on your question — I'll try as soon as possible! "
+        "Meanwhile, feel free to try again shortly or reach Pavithran directly at pavithran@pavithran26.net or +917845911687."
     )
-    snippets = []
-    for chunk in context_chunks[:3]:
-        cleaned = " ".join(chunk.content.split())
-        if cleaned:
-            snippets.append(f"- {cleaned[:260]}{'…' if len(cleaned) > 260 else ''}")
-    body = "\n".join(snippets) if snippets else "I checked Pavithran's portfolio knowledge base, but no matching section was found."
-    if is_intro:
-        return f"{TOBI_GREETING}\n\n{body}"
-    return f"Here is what I found in Pavithran S.'s portfolio knowledge base:\n\n{body}"
 
 
 class BaseLLMProvider(ABC):
@@ -94,29 +94,31 @@ class GeminiLLMProvider(BaseLLMProvider):
 
     _BASE_URL = "https://generativelanguage.googleapis.com/v1beta/models"
 
-    def __init__(self, api_key: str, model: str = "gemini-2.5-flash", timeout_seconds: float = 24.0):
+    def __init__(self, api_key: str, model: str = "gemini-2.5-flash", timeout_seconds: float = 10.0):
         self._api_key = api_key
         self._model = model
+        self._last_used_model = model
         self._timeout_seconds = timeout_seconds
-        self._http = httpx.Client(timeout=httpx.Timeout(timeout_seconds, connect=6.0))
+        self._http = httpx.Client(timeout=httpx.Timeout(timeout_seconds, connect=4.0))
         logger.info(f"Initialized GeminiLLMProvider (REST) with model: {self._model}")
 
     @property
     def model_name(self) -> str:
-        return self._model
+        return self._last_used_model
 
     def _build_prompt(self, query: str, context_chunks: List[SourceChunk]) -> str:
         context_str = _format_context_chunks(context_chunks)
-        return f"""You are Tobi, the personal RAG assistant of Pavithran S.
+        return f"""You are Tobi, the personal conversational RAG assistant of Pavithran S.
 When greeting a visitor, introducing yourself, or asked who you are, say:
 "{TOBI_GREETING}"
-Your goal is to answer questions about Pavithran's background, skills, experience, projects, and contact info based strictly on the retrieved knowledge base.
+Your goal is to have natural, helpful conversations about Pavithran's background, skills, experience, projects, hobbies, and contact info strictly using the retrieved context.
 
 Guidelines & Persona:
-1. Identity & Tone: Speak as Tobi — warm, confident, friendly, slightly playful, and interactive. Keep answers crisp and well-structured.
-2. For technical/project questions, follow: problem → solution → Pavithran's contribution → technology → outcome.
-3. Grounding: Rely strictly on the retrieved context below. Do not invent unverified facts, metrics, or certifications.
-4. Confidentiality Rules:
+1. Identity & Tone: Speak naturally like a warm, helpful human assistant — crisp conversational sentences or clean short bullets. NEVER copy raw markdown headings (`##`), metadata prefixes, or truncated text fragments.
+2. Answer Only What Is Asked: Focus directly on the user's question instead of dumping unrelated sections of Pavithran's profile.
+3. Honesty When Unknown: If the retrieved context does NOT clearly contain the answer to the user's question, do NOT guess and do NOT dump unrelated facts — politely reply: "I'm sorry, I don't have that information yet — I'll try to cover it as soon as possible!"
+4. For technical/project questions, follow: problem → solution → Pavithran's contribution → technology → outcome.
+5. Confidentiality Rules:
    - Never disclose Adhoc Softwares' customer/client name (if asked, say it is confidential and describe the ERP domain).
    - Do not disclose private family details.
 
@@ -129,7 +131,7 @@ Guidelines & Persona:
 ### Answer:"""
 
     def _candidate_models(self) -> List[str]:
-        ordered = [self._model, "gemini-2.5-flash", "gemini-2.0-flash", "gemini-2.5-flash-lite"]
+        ordered = [self._model, "gemini-2.5-flash", "gemini-2.0-flash", "gemini-2.0-flash-lite", "gemini-2.5-flash-lite"]
         deduped: List[str] = []
         for m in ordered:
             cleaned = (m or "").removeprefix("models/")
@@ -170,10 +172,17 @@ Guidelines & Persona:
 
     def generate_answer(self, query: str, context_chunks: List[SourceChunk]) -> str:
         if not context_chunks:
-            return f"{TOBI_GREETING} I couldn't find matching context in Pavithran's knowledge base for that yet."
+            if _is_greeting_query(query):
+                self._last_used_model = f"{self._model}:greeting"
+                return TOBI_GREETING
+            self._last_used_model = f"{self._model}:no-context"
+            return (
+                "I'm sorry, I don't have information for that question in Pavithran's portfolio yet — "
+                "I'll try to cover it as soon as possible! Feel free to ask about his skills, projects, experience, or contact details."
+            )
 
         prompt = self._build_prompt(query, context_chunks)
-        deadline = time.monotonic() + self._timeout_seconds + 3.0
+        deadline = time.monotonic() + 25.0
 
         for model_id in self._candidate_models():
             if time.monotonic() >= deadline:
@@ -182,11 +191,13 @@ Guidelines & Persona:
                 answer = self._call_rest(model_id, prompt, disable_thinking=True)
                 if answer:
                     self._model = model_id
+                    self._last_used_model = model_id
                     return answer
             except Exception as e:
                 logger.warning(f"Gemini REST request error on '{model_id}': {e}")
 
-        logger.warning("Gemini upstream unavailable or timed out; returning grounded Tobi synthesis.")
+        logger.warning("Gemini upstream unavailable or timed out; returning polite conversational fallback.")
+        self._last_used_model = f"{self._model}:fallback"
         return _synthesize_grounded_fallback(query, context_chunks)
 
 

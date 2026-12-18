@@ -49,7 +49,7 @@ const STOP_WORDS = new Set([
   'a', 'an', 'and', 'are', 'as', 'at', 'be', 'by', 'can', 'did', 'do', 'does',
   'for', 'from', 'how', 'i', 'in', 'is', 'it', 'me', 'my', 'of', 'on', 'or',
   'tell', 'that', 'the', 'this', 'to', 'what', 'when', 'where', 'which', 'who',
-  'why', 'with', 'you', 'your', 'about', 'pavithran', 'dawn', 'tobi'
+  'why', 'with', 'you', 'your', 'about', 'pavithran', 'pavi', 'dawn', 'tobi'
 ]);
 
 const tokenize = (text) =>
@@ -251,7 +251,7 @@ export function queryLocalKnowledgeBase(question, topK = 4) {
     });
 
     if (tokens.length === 0 && doc.tag === 'bio') score += 4;
-    if (doc.tag === 'bio' && intentTags.size === 0) score += 1.5;
+    if (doc.tag === 'bio' && intentTags.size === 0 && score > 0) score += 1.5;
 
     return { doc, score, idx };
   });
@@ -281,10 +281,22 @@ export function queryLocalKnowledgeBase(question, topK = 4) {
     }
   }
 
-  const finalDocs = selected.length ? selected : scored.slice(0, Math.min(2, scored.length)).map((item) => item.doc);
-
   const isGreeting = /\b(hi|hello|hey|who are you|tobi|introduce|assistant)\b/i.test(qLower) || tokens.length === 0;
   const introLine = "Hi! I'm Tobi, personal RAG assistant of Pavithran S — you can ask me anything about Pavithran.";
+  const topScore = scored[0]?.score || 0;
+
+  if (!isGreeting && topScore <= 0) {
+    return {
+      answer: "I'm sorry, I can't help right now based on your question — I'll try as soon as possible! Meanwhile, feel free to ask about Pavithran's work, projects, skills, interests, or contact details.",
+      sources: [],
+      mode: 'local-fallback'
+    };
+  }
+
+  const finalDocs = selected.length ? selected : [];
+  if (!finalDocs.length && isGreeting) {
+    return { answer: introLine, sources: [], mode: 'local-knowledge-base' };
+  }
   const bodyText = finalDocs.map((doc) => doc.body).join('\n\n');
   const answer = isGreeting ? `${introLine}\n\n${bodyText}` : bodyText;
   const sources = finalDocs.map((doc) => ({
