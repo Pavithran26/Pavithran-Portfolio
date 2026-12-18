@@ -94,11 +94,11 @@ class GeminiLLMProvider(BaseLLMProvider):
 
     _BASE_URL = "https://generativelanguage.googleapis.com/v1beta/models"
 
-    def __init__(self, api_key: str, model: str = "gemini-2.5-flash", timeout_seconds: float = 12.0):
+    def __init__(self, api_key: str, model: str = "gemini-2.5-flash", timeout_seconds: float = 24.0):
         self._api_key = api_key
         self._model = model
         self._timeout_seconds = timeout_seconds
-        self._http = httpx.Client(timeout=httpx.Timeout(timeout_seconds, connect=4.0))
+        self._http = httpx.Client(timeout=httpx.Timeout(timeout_seconds, connect=6.0))
         logger.info(f"Initialized GeminiLLMProvider (REST) with model: {self._model}")
 
     @property
@@ -129,7 +129,7 @@ Guidelines & Persona:
 ### Answer:"""
 
     def _candidate_models(self) -> List[str]:
-        ordered = [self._model, "gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"]
+        ordered = [self._model, "gemini-2.5-flash", "gemini-2.0-flash", "gemini-2.5-flash-lite"]
         deduped: List[str] = []
         for m in ordered:
             cleaned = (m or "").removeprefix("models/")
@@ -139,7 +139,7 @@ Guidelines & Persona:
 
     def _call_rest(self, model_id: str, prompt: str, *, disable_thinking: bool) -> Optional[str]:
         gen_cfg: dict = {"temperature": 0.2, "maxOutputTokens": 650}
-        if disable_thinking and "2.5" in model_id:
+        if disable_thinking and ("2.5" in model_id or model_id.startswith("gemini-3")):
             gen_cfg["thinkingConfig"] = {"thinkingBudget": 0}
 
         url = f"{self._BASE_URL}/{model_id}:generateContent"

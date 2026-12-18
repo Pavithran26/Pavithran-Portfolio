@@ -53,7 +53,7 @@ class InMemoryVectorStore:
                 hits = sum(1 for t in query_tokens if t in content_lower)
                 lexical_bonus = (hits / len(query_tokens)) * 0.45
                 if "retrieval question examples" in content_lower:
-                    lexical_bonus -= 0.15
+                    lexical_bonus -= 0.55
 
             effective_distance = round(max(0.0, base_distance - lexical_bonus), 4)
             scored.append((effective_distance, chunk))
