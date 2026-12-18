@@ -68,7 +68,7 @@ const INTENT_RULES = [
   { pattern: /\b(award|awards|achievement|hackathon|kalam|mission|winner|prize|recognition)\b/i, tags: ['achievement'] },
   { pattern: /\b(cert|certificate|certification|anthropic|mcp|claude|training|java)\b/i, tags: ['certification'] },
   { pattern: /\b(contact|email|mail|mobile|phone|number|numbers|whatsapp|call|github|linkedin|leetcode|reach|hire|website|available|availability|freelance)\b/i, tags: ['contact', 'bio'] },
-  { pattern: /\b(goal|goals|future|ambition|roadmap|hobby|hobbies|gaming|interest|philosophy|naruto|tobi|language|languages|tamil|english|city)\b/i, tags: ['ambition', 'interests', 'bio'] }
+  { pattern: /\b(goal|goals|future|ambition|roadmap|hobby|hobbies|gaming|racing|anime|dj|fan|food|eat|curd|buttermilk|interest|interests|like|likes|philosophy|naruto|tobi|language|languages|tamil|english|city)\b/i, tags: ['ambition', 'interests', 'bio'] }
 ];
 
 let cachedDocs = null;
@@ -188,15 +188,18 @@ function buildKnowledgeDocs() {
 
   docs.push({
     tag: 'interests',
-    title: 'Interests Beyond Code',
-    snippet: PORTFOLIO_DATA.interests?.coding || '',
+    title: 'Interests, Hobbies & Personal Preferences',
+    snippet: 'Gaming, coding, racing, anime, DJ — not a celebrity fan.',
     body: [
-      `**Beyond Code**:`,
-      `- ${PORTFOLIO_DATA.interests?.coding}`,
-      `- **Gaming**: ${(PORTFOLIO_DATA.interests?.gaming || []).map((g) => `${g.name} (${g.type})`).join(', ')}`,
+      `**Hobbies & Beyond Code**:`,
+      `- **Hobbies**: ${(PORTFOLIO_DATA.interests?.hobbies || ['Gaming', 'Coding', 'Racing', 'Anime', 'DJ']).join(', ')}`,
+      `- **Coding & Gaming**: ${PORTFOLIO_DATA.interests?.coding} · ${(PORTFOLIO_DATA.interests?.gaming || []).map((g) => `${g.name} (${g.type})`).join(', ')}`,
+      `- **Anime Watched**: ${(PORTFOLIO_DATA.interests?.anime || []).join(', ')}`,
+      `- **Fandom**: ${PORTFOLIO_DATA.interests?.fandom}`,
+      `- **Food Preferences**: ${PORTFOLIO_DATA.interests?.food}`,
       ...(PORTFOLIO_DATA.interests?.passions || []).map((p) => `- ${p}`)
     ].join('\n'),
-    searchText: `interests hobbies gaming leetcode boom beach solo leveling ${(PORTFOLIO_DATA.interests?.passions || []).join(' ')}`
+    searchText: `interests hobbies gaming racing anime dj fan food eat curd buttermilk demon slayer naruto attack on titan wind breaker transformers jujutsu kaisen leetcode boom beach solo leveling ${(PORTFOLIO_DATA.interests?.passions || []).join(' ')}`
   });
 
   docs.push({

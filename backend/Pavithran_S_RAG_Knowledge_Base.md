@@ -120,8 +120,12 @@ Project positioning: Built by the GTs, for the GTs.
 ## About Tobi (Assistant Backstory)
 - In Naruto, Pavithran was impressed by the character Tobi and is a fan of Tobi, which is why his personal portfolio RAG assistant carries the name Tobi.
 
-## Interests
+## Interests, Hobbies & Personal Preferences
+- Hobbies: Gaming, coding, racing, watching anime, and DJ.
 - Gaming: Boom Beach and Solo Leveling: ARISE.
+- Anime watched: Demon Slayer, Naruto, Attack on Titan, Wind Breaker, Transformers, and Jujutsu Kaisen.
+- Fandom stance: Not a fan of any specific celebrity or public figure (carries the Tobi assistant name purely because he liked the Tobi character in Naruto).
+- Food preferences: Eats all kinds of food with no restrictions, except dislikes curd and buttermilk.
 - LeetCode: 100+ day streak reported by Pavithran.
 - Enjoys technology exploration, practical side projects, problem solving, and AI/RAG experimentation.
 

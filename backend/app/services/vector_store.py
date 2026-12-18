@@ -53,6 +53,15 @@ class InMemoryVectorStore:
             "freelance": {"availability", "open", "consulting"},
             "language": {"languages", "tamil", "english"},
             "languages": {"tamil", "english"},
+            "hobby": {"hobbies", "gaming", "coding", "racing", "anime", "dj", "interests"},
+            "hobbies": {"hobby", "gaming", "coding", "racing", "anime", "dj", "interests"},
+            "fan": {"fandom", "celebrity", "naruto", "tobi"},
+            "anime": {"naruto", "demon", "slayer", "titan", "jujutsu", "kaisen", "wind", "breaker", "transformers"},
+            "food": {"eat", "curd", "buttermilk", "restrictions", "preferences"},
+            "eat": {"food", "curd", "buttermilk", "preferences"},
+            "like": {"likes", "interests", "hobbies", "anime", "food", "gaming"},
+            "likes": {"like", "interests", "hobbies", "anime", "food", "gaming"},
+            "pudikum": {"interests", "hobbies", "anime", "food"},
         }
 
         query_tokens = set()

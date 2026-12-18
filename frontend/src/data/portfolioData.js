@@ -179,6 +179,10 @@ export const PORTFOLIO_DATA = {
       }
     ],
     "coding": "100+ Day LeetCode Streak, algorithmic problem solving, building practical open-source utilities.",
+    "hobbies": ["Gaming", "Coding", "Racing", "Anime", "DJ"],
+    "anime": ["Demon Slayer", "Naruto", "Attack on Titan", "Wind Breaker", "Transformers", "Jujutsu Kaisen"],
+    "fandom": "Not a fan of any specific celebrity or public figure (named Tobi after the character in Naruto).",
+    "food": "Eats everything with no restrictions, except dislikes curd and buttermilk.",
     "passions": [
       "AI/RAG experimentation with local & cloud vector databases",
       "Interactive 3D WebGL interfaces with Three.js",
