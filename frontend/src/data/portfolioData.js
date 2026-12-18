@@ -168,19 +168,53 @@ export const PORTFOLIO_DATA = {
   "interests": {
     "gaming": [
       {
-        "name": "Boom Beach",
-        "type": "Strategic Base Combat",
-        "tag": "Strategy"
+        "name": "Pokémon GO",
+        "type": "Location-Based AR RPG",
+        "tag": "AR Mobile"
       },
       {
         "name": "Solo Leveling: ARISE",
         "type": "Action RPG & Hunter Progression",
         "tag": "Action RPG"
+      },
+      {
+        "name": "Boom Beach",
+        "type": "Strategic Base Combat",
+        "tag": "Strategy"
+      },
+      {
+        "name": "Clash of Clans",
+        "type": "Base Strategy & Clan Wars",
+        "tag": "Strategy"
       }
     ],
     "coding": "100+ Day LeetCode Streak, algorithmic problem solving, building practical open-source utilities.",
-    "hobbies": ["Gaming", "Coding", "Racing", "Anime", "DJ"],
-    "anime": ["Demon Slayer", "Naruto", "Attack on Titan", "Wind Breaker", "Transformers", "Jujutsu Kaisen"],
+    "hobbies": ["Gaming", "Coding", "Racing", "Anime", "Movies & Series", "DJ"],
+    "anime": [
+      "Demon Slayer",
+      "Naruto",
+      "Attack on Titan",
+      "Wind Breaker",
+      "Transformers",
+      "Jujutsu Kaisen",
+      "Fullmetal Alchemist: Brotherhood",
+      "Vinland Saga",
+      "Chainsaw Man",
+      "Bleach & Bleach: Thousand-Year Blood War",
+      "Dragon Ball Z",
+      "That Time I Got Reincarnated as a Slime"
+    ],
+    "moviesAndSeries": [
+      "The Godfather",
+      "Money Heist",
+      "Peaky Blinders",
+      "Game of Thrones",
+      "Pirates of the Caribbean",
+      "The Lord of the Rings",
+      "The Sandman",
+      "Moon Knight",
+      "Harry Potter"
+    ],
     "fandom": "Not a fan of any specific celebrity or public figure (named Tobi after the character in Naruto).",
     "food": "Eats everything with no restrictions, except dislikes curd and buttermilk.",
     "passions": [
