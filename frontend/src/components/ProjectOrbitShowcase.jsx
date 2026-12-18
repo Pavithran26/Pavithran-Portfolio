@@ -140,7 +140,7 @@ export function ProjectOrbitShowcase({ projects = [] }) {
   const technologies = (openProject?.technologies || []).slice(0, 8);
   // Foreground-priority orbit layout:
   // Ring 8 (outermost front): ClanSure
-  // Ring 7: Meet My Cow (PasuCare)
+  // Ring 7: PasuCare
   // Ring 6: PrismIQ
   // Rings 1..5: remaining catalog in existing order.
   const featuredRingIds = { 7: "clansure", 6: "my-cow", 5: "prismiq" };

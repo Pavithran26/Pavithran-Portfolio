@@ -152,7 +152,7 @@ export const PROJECTS_DATA = [
   },
   {
     "id": "my-cow",
-    "title": "Meet My Cow",
+    "title": "PasuCare",
     "tagline": "A clearer picture of every cow, calf, and milestone.",
     "category": "Mobile & Agriculture",
     "badge": "Mobile Application",
@@ -175,7 +175,7 @@ export const PROJECTS_DATA = [
       "Track injection history and calculate monthly pregnancy milestones.",
       "Use Firestore subscriptions to update the React Native herd list."
     ],
-    "liveUrl": "https://mycow-pavithran26.web.app/",
+    "liveUrl": "https://pasucare.pavithran26.net/",
     "githubUrl": null,
     "implementationNote": "The current web frontend uses preview-only herd data; its Firestore cow-data sync is pending model-mapping and security-rule verification. The existing React Native app includes Firestore integration. Source repositories are private."
   },
