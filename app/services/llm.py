@@ -1,6 +1,7 @@
+import re
 import time
 from abc import ABC, abstractmethod
-from typing import List, Optional
+from typing import Dict, List, Optional, Tuple
 import httpx
 from app.core.config import Settings
 from app.models.schemas import SourceChunk
@@ -8,6 +9,10 @@ from app.core.logger import logger
 
 
 TOBI_GREETING = "Hi! I'm Tobi, personal RAG assistant of Pavithran S — you can ask me anything about Pavithran."
+APOLOGY_FALLBACK = (
+    "I'm sorry, I can't help right now based on your question — I'll try as soon as possible! "
+    "Meanwhile, feel free to ask about Pavithran's work, projects, skills, interests, or reach him at pavithran@pavithran26.net or +917845911687."
+)
 
 
 def _format_context_chunks(context_chunks: List[SourceChunk]) -> str:
@@ -21,17 +26,91 @@ def _is_greeting_query(query: str) -> bool:
     return any(
         phrase in q_lower
         for phrase in ("who are you", "your name", "hello", "hi", "hey", "tobi", "introduce")
-    ) and len(q_lower.split()) <= 8
+    ) and len(q_lower.split()) <= 8 and "why" not in q_lower
+
+
+def _extract_clean_facts(context_chunks: List[SourceChunk]) -> List[Tuple[str, str]]:
+    """Extracts clean (section, fact_line) pairs while dropping clipped mid-word chunk prefixes."""
+    facts: List[Tuple[str, str]] = []
+    seen = set()
+    for chunk in context_chunks:
+        text = chunk.content.replace("\r\n", "\n").strip()
+        # Split inline '## Heading' markers onto separate lines so clean lines parse uniformly.
+        text = re.sub(r"\s+(#{2,3}\s+)", r"\n\1", text)
+        current_section = "Profile"
+        for idx, raw_line in enumerate(text.splitlines()):
+            line = raw_line.strip()
+            if not line:
+                continue
+            if line.startswith("#"):
+                current_section = line.lstrip("#").strip()
+                continue
+            # Drop clipped mid-sentence/mid-word opening fragments from chunk overlap.
+            if idx == 0 and not line.startswith("-") and line[0].islower():
+                continue
+            clean = line.lstrip("-").strip()
+            if len(clean) < 8 or "retrieval question examples" in current_section.lower():
+                continue
+            if clean not in seen:
+                seen.add(clean)
+                facts.append((current_section, clean))
+    return facts
 
 
 def _synthesize_grounded_fallback(query: str, context_chunks: List[SourceChunk]) -> str:
-    """Polite conversational fallback when upstream LLM is unavailable or context cannot answer."""
+    """Conversational synthesis from retrieved chunks when upstream LLM fails, or polite apology if out of scope."""
     if _is_greeting_query(query):
         return TOBI_GREETING
-    return (
-        "I'm sorry, I can't help right now based on your question — I'll try as soon as possible! "
-        "Meanwhile, feel free to try again shortly or reach Pavithran directly at pavithran@pavithran26.net or +917845911687."
-    )
+
+    if not context_chunks:
+        return APOLOGY_FALLBACK
+
+    q_lower = query.lower()
+    facts = _extract_clean_facts(context_chunks)
+    if not facts:
+        return APOLOGY_FALLBACK
+
+    # Map natural questions to focused conversational slices rather than dumping raw chunks.
+    topic_Matchers = [
+        (("anime", "animes"), lambda s, l: l.lower().startswith("anime watched:")),
+        (("movie", "movies", "series", "show", "shows"), lambda s, l: l.lower().startswith("movies & series watched:")),
+        (("game", "games", "gaming", "play"), lambda s, l: l.lower().startswith("games played:")),
+        (("food", "eat", "curd", "buttermilk", "diet"), lambda s, l: l.lower().startswith("food preferences:")),
+        (("nature", "follow", "follows", "inspiration", "apj", "kalam sir", "vallalar", "ramalinga"), lambda s, l: "apj" in l.lower() or "vallalar" in l.lower() or l.lower().startswith("nature & inspirations:")),
+        (("fan", "fandom", "celebrity"), lambda s, l: "fandom stance:" in l.lower() or "apj" in l.lower() or "tobi" in s.lower()),
+        (("like", "likes", "hobby", "hobbies", "enjoy", "free time", "interest", "interests", "pudikum"), lambda s, l: any(k in l.lower() for k in ("hobbies:", "games played:", "anime watched:", "movies & series watched:", "nature & inspirations:", "food preferences:", "leetcode:"))),
+        (("contact", "email", "mail", "mobile", "phone", "whatsapp", "number", "reach", "hire"), lambda s, l: any(k in l.lower() for k in ("email:", "mobile", "github:", "linkedin:", "portfolio:"))),
+        (("tobi", "naruto"), lambda s, l: "naruto" in l.lower() or "about tobi" in s.lower()),
+        (("sattam", "law", "legal"), lambda s, l: "sattam" in s.lower() or "tamil nadu" in l.lower()),
+        (("clansure",), lambda s, l: "clansure" in s.lower()),
+        (("gt companion", "companion"), lambda s, l: "gt companion" in s.lower()),
+        (("prismiq", "mission possible"), lambda s, l: "prismiq" in s.lower() or "mission possible" in s.lower()),
+        (("kalam 2025", "hackathon", "achievement", "award"), lambda s, l: "achievements" in s.lower() or "kalam 2025" in l.lower()),
+        (("cert", "certificate", "certificates", "certification", "certifications", "anthropic", "training"), lambda s, l: "certifications" in s.lower() or "anthropic" in l.lower() or "internship studio" in l.lower()),
+        (("work", "owlsure", "adhoc", "company", "experience", "role", "job", "fde"), lambda s, l: any(k in s.lower() for k in ("experience", "owlsure", "adhoc", "core identity")) or any(k in l.lower() for k in ("current role:", "current organization:", "personal engineering identity:", "period:", "worked on"))),
+        (("education", "college", "school", "degree", "ngp", "psg"), lambda s, l: "education" in s.lower() or any(k in l.lower() for k in ("college", "school"))),
+        (("skill", "skills", "stack", "tech", "language", "languages"), lambda s, l: "skills" in s.lower() or l.lower().startswith("languages spoken:")),
+    ]
+
+    matched_lines: List[str] = []
+    matched_any_intent = False
+    for triggers, predicate in topic_Matchers:
+        if any(t in q_lower for t in triggers):
+            matched_any_intent = True
+            for sec, line in facts:
+                if predicate(sec, line) and line not in matched_lines:
+                    matched_lines.append(line)
+
+    if matched_lines:
+        if len(matched_lines) == 1:
+            return matched_lines[0]
+        bullets = "\n".join(f"- {item}" for item in matched_lines[:6])
+        return f"Here are the details from Pavithran's profile:\n\n{bullets}"
+
+    # If the question was not matched cleanly to any known topic, apologize cleanly instead of dumping unrelated chunks.
+    if not matched_any_intent:
+        return APOLOGY_FALLBACK
+    return APOLOGY_FALLBACK
 
 
 class BaseLLMProvider(ABC):
@@ -99,7 +178,6 @@ class GeminiLLMProvider(BaseLLMProvider):
         self._model = model
         self._last_used_model = model
         self._timeout_seconds = timeout_seconds
-        self._http = httpx.Client(timeout=httpx.Timeout(timeout_seconds, connect=4.0))
         logger.info(f"Initialized GeminiLLMProvider (REST) with model: {self._model}")
 
     @property
@@ -139,13 +217,14 @@ Guidelines & Persona:
                 deduped.append(cleaned)
         return deduped
 
-    def _call_rest(self, model_id: str, prompt: str, *, disable_thinking: bool) -> Optional[str]:
+    def _call_rest(self, client: httpx.Client, model_id: str, prompt: str, *, disable_thinking: bool) -> Tuple[Optional[str], Optional[str]]:
         gen_cfg: dict = {"temperature": 0.2, "maxOutputTokens": 650}
         if disable_thinking and ("2.5" in model_id or model_id.startswith("gemini-3")):
+            # Disabling reasoning tokens keeps flash models low-latency for interactive chat.
             gen_cfg["thinkingConfig"] = {"thinkingBudget": 0}
 
         url = f"{self._BASE_URL}/{model_id}:generateContent"
-        resp = self._http.post(
+        resp = client.post(
             url,
             headers={
                 "Content-Type": "application/json",
@@ -157,18 +236,18 @@ Guidelines & Persona:
             },
         )
         if resp.status_code == 400 and disable_thinking and "thinkingConfig" in resp.text:
-            return self._call_rest(model_id, prompt, disable_thinking=False)
+            return self._call_rest(client, model_id, prompt, disable_thinking=False)
         if resp.status_code >= 400:
             logger.warning(f"Gemini REST model '{model_id}' returned HTTP {resp.status_code}")
-            return None
+            return None, f"http_{resp.status_code}"
 
         payload = resp.json()
         candidates = payload.get("candidates") or []
         if not candidates:
-            return None
+            return None, "empty_candidates"
         parts = (candidates[0].get("content") or {}).get("parts") or []
         text = "".join(p.get("text", "") for p in parts if isinstance(p, dict)).strip()
-        return text or None
+        return (text, None) if text else (None, "empty_text")
 
     def generate_answer(self, query: str, context_chunks: List[SourceChunk]) -> str:
         if not context_chunks:
@@ -176,28 +255,31 @@ Guidelines & Persona:
                 self._last_used_model = f"{self._model}:greeting"
                 return TOBI_GREETING
             self._last_used_model = f"{self._model}:no-context"
-            return (
-                "I'm sorry, I don't have information for that question in Pavithran's portfolio yet — "
-                "I'll try to cover it as soon as possible! Feel free to ask about his skills, projects, experience, or contact details."
-            )
+            return APOLOGY_FALLBACK
 
         prompt = self._build_prompt(query, context_chunks)
         deadline = time.monotonic() + 25.0
+        last_reason = "unknown"
 
-        for model_id in self._candidate_models():
-            if time.monotonic() >= deadline:
-                break
-            try:
-                answer = self._call_rest(model_id, prompt, disable_thinking=True)
-                if answer:
-                    self._model = model_id
-                    self._last_used_model = model_id
-                    return answer
-            except Exception as e:
-                logger.warning(f"Gemini REST request error on '{model_id}': {e}")
+        with httpx.Client(timeout=httpx.Timeout(self._timeout_seconds, connect=4.0)) as client:
+            for model_id in self._candidate_models():
+                if time.monotonic() >= deadline:
+                    last_reason = "deadline"
+                    break
+                try:
+                    answer, reason = self._call_rest(client, model_id, prompt, disable_thinking=True)
+                    if answer:
+                        self._model = model_id
+                        self._last_used_model = model_id
+                        return answer
+                    if reason:
+                        last_reason = reason
+                except Exception as e:
+                    last_reason = type(e).__name__
+                    logger.warning(f"Gemini REST request error on '{model_id}': {e}")
 
-        logger.warning("Gemini upstream unavailable or timed out; returning polite conversational fallback.")
-        self._last_used_model = f"{self._model}:fallback"
+        logger.warning(f"Gemini upstream unavailable ({last_reason}); returning conversational fallback.")
+        self._last_used_model = f"{self._model}:fallback({last_reason})"
         return _synthesize_grounded_fallback(query, context_chunks)
 
 

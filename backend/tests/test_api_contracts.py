@@ -50,36 +50,38 @@ def test_query_request_rejects_too_short_queries():
 
 
 def test_gemini_llm_provider_rest_and_tobi_fallback():
-    import httpx
     from app.services.llm import GeminiLLMProvider, TOBI_GREETING
 
     provider = GeminiLLMProvider(api_key="dummy-key", model="gemini-1.5-flash", timeout_seconds=5.0)
     assert "Tobi" in provider._build_prompt("Who are you?", [SourceChunk(content="Pavithran S is an FDE.", metadata={})])
 
-    def fake_post_ok(url, headers=None, json=None):
-        req = httpx.Request("POST", url)
-        return httpx.Response(
-            200,
-            request=req,
-            json={"candidates": [{"content": {"parts": [{"text": TOBI_GREETING}]}}]},
-        )
+    def fake_rest_ok(client, model_id, prompt, *, disable_thinking=True):
+        return (TOBI_GREETING, None)
 
-    provider._http.post = fake_post_ok
+    provider._call_rest = fake_rest_ok
     ans = provider.generate_answer("Who are you?", [SourceChunk(content="Bio", metadata={"title": "Bio"})])
     assert "Tobi" in ans
 
-    def fake_post_timeout(url, headers=None, json=None):
-        raise httpx.ReadTimeout("timed out")
+    def fake_rest_timeout(client, model_id, prompt, *, disable_thinking=True):
+        return (None, "http_429")
 
-    provider._http.post = fake_post_timeout
+    provider._call_rest = fake_rest_timeout
     greeting_fallback = provider.generate_answer("Who are you?", [SourceChunk(content="Pavithran S works at OWLSure.", metadata={})])
     assert greeting_fallback == TOBI_GREETING
 
-    apology_fallback = provider.generate_answer("Tell me about his projects", [SourceChunk(content="Pavithran S works at OWLSure.", metadata={})])
+    anime_fallback = provider.generate_answer(
+        "What anime has he watched?",
+        [SourceChunk(content="- Anime watched: Demon Slayer, Naruto, Attack on Titan.", metadata={})],
+    )
+    assert "Naruto" in anime_fallback
+
+    apology_fallback = provider.generate_answer(
+        "What is his favorite color?",
+        [SourceChunk(content="- Current role: Software Engineer", metadata={})],
+    )
     assert "sorry" in apology_fallback.lower()
     assert "soon as possible" in apology_fallback.lower()
-    assert "model_used" != ""
-    assert provider.model_name.endswith(":fallback")
+    assert "fallback(http_429)" in provider.model_name
 
 
 def test_in_memory_vector_store_handles_dimension_mismatch_with_lexical_ranking():

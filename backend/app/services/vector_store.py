@@ -70,6 +70,8 @@ class InMemoryVectorStore:
             "apj": {"kalam", "vallalar", "ramalinga", "adigalar", "inspiration"},
             "vallalar": {"ramalinga", "adigalar", "apj", "kalam", "inspiration"},
             "anime": {"naruto", "demon", "slayer", "titan", "jujutsu", "kaisen", "wind", "breaker", "transformers", "fullmetal", "vinland", "chainsaw", "bleach", "dragon", "slime"},
+            "animes": {"anime", "naruto", "demon", "slayer", "titan", "jujutsu", "kaisen", "wind", "breaker", "transformers", "fullmetal", "vinland", "chainsaw", "bleach", "dragon", "slime"},
+            "watcheed": {"watched", "anime", "movies", "series"},
             "movie": {"movies", "series", "godfather", "heist", "blinders", "thrones", "caribbean", "rings", "sandman", "knight", "harry", "potter", "watched"},
             "movies": {"movie", "series", "godfather", "heist", "blinders", "thrones", "caribbean", "rings", "sandman", "knight", "harry", "potter", "watched"},
             "series": {"movie", "movies", "godfather", "heist", "blinders", "thrones", "sandman", "knight", "watched"},
